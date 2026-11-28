@@ -1,0 +1,2 @@
+# WAV clips (~100 MB) stay local; regenerate with generate_audio.py. MP3s are committed.
+audio/wav/
