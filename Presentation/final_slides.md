@@ -1,6 +1,6 @@
-# See2Hear Final Presentation — Architecture, User Flow, and Implementation
+# See2Hear Final Presentation — Background, Architecture, User Flow, and Implementation
 
-Fourteen Pecha Kucha slides at 20 seconds each (4:40 total for these three sections). Put each **Slide title** into the Google Slides title field and drop in the linked 16:9 SVG as the sole figure — SVGs intentionally omit slide titles, numbers, and footers.
+Eighteen Pecha Kucha slides, including the title slide, at 20 seconds each (6:00 total for these four sections). Put each **Slide title** into the Google Slides title field and drop in the linked 16:9 SVG as the sole figure — SVGs intentionally omit slide titles, numbers, and footers.
 
 To regenerate every SVG reproducibly from the repository root (zero external Python dependencies):
 
@@ -9,6 +9,31 @@ python3 Presentation/scripts/build_final_presentation.py
 ```
 
 For Section 2 (User Interaction), both a **real airport photo mockup** (`svg/user_interaction/photo/`) and a **pure vector illustration** (`svg/user_interaction/vector/`) variant are generated side-by-side so you can choose your preferred visual style.
+
+---
+
+## Title Slide
+
+**Figure:** [title](svg/background/00_title.svg) (full slide; leave the Google Slides title field empty)
+
+---
+
+## Section 0 — Background & Problem Description (3 Slides)
+
+### 0.1 — Airport assistance stops at the gate
+**Slide title:** Airport assistance stops at the gate  
+**Figure:** [assistance gap](svg/background/01_assistance_gap.svg)  
+**20-second script:** Imagine flying with low vision. Family helps you to the entrance, and airport staff help you through check-in. But once you reach the gate area, that assistance stops. Finding your gate, a washroom, or food now means reading airport signs, which is exactly what you cannot easily do yourself.
+
+### 0.2 — Envisioning our system
+**Slide title:** Envisioning our system  
+**Figure:** [envisioned system](svg/background/02_envisioned_system.svg)  
+**20-second script:** This is how we envisioned helping, together with our client, DeafAI, at Waterloo International Airport. A passenger points their phone toward a sign. Vision detects and classifies it, and audio speaks the sign’s information aloud. Everything runs on the phone itself, so no internet connection or extra hardware is needed.
+
+### 0.3 — We chose task-specific modules over one unified model
+**Slide title:** We chose task-specific modules over one unified model  
+**Figure:** [architecture families](svg/background/03_architecture_families.svg)  
+**20-second script:** Our proposal compared two architecture families. A unified model handles vision, language, and reasoning together. Task-specific modules divide that work into smaller pieces, which we can train on airport signs, test separately, and run on a phone. So See2Hear adapts this first approach, starting with how its subsystems interact.
 
 ---
 

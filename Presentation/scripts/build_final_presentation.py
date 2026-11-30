@@ -1,6 +1,7 @@
 """Master reproducible builder for See2Hear final presentation SVGs.
 
-Generates all 18 SVGs across:
+Generates all 22 SVGs across:
+  - Presentation/svg/background/                 (title + 3 slides)
   - Presentation/svg/interactions/               (2 slides)
   - Presentation/svg/user_interaction/photo/     (4 slides — real airport frames)
   - Presentation/svg/user_interaction/vector/    (4 slides — pure vector art)
@@ -16,6 +17,7 @@ import re
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
+import build_background
 import build_implementation
 import build_interactions
 import build_user_interaction
@@ -42,6 +44,7 @@ def validate_svg(path: Path) -> int:
 
 def main() -> None:
     paths: list[Path] = []
+    paths.extend(build_background.build_all())
     paths.extend(build_interactions.build_all())
     paths.extend(build_user_interaction.build_all())
     paths.extend(build_implementation.build_all())
