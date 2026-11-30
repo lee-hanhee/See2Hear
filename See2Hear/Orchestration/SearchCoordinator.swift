@@ -14,6 +14,7 @@ final class SearchCoordinator {
     private(set) var isEnabled = false
     var isLoadingModel: Bool { speech.isLoadingModel }
     var heardText: String { speech.heardText }
+    var listeningStatus: String { speech.isLoadingModel ? "Loading model…" : speech.activity.status }
 
     /// Debug aid: what the detector found in the latest processed frame.
     struct ScanPreview {
@@ -34,16 +35,19 @@ final class SearchCoordinator {
     private let haptics: any HapticControlling
     private let logger = Logger(subsystem: "See2Hear", category: "Orchestration")
     private let pulseDuration: Duration
+    private let searchReminderInterval: Duration
     private var sessionTask: Task<Void, Never>?
     private var roundTask: Task<Void, Error>?
 
     init(camera: any FrameCapturing, speech: any SpeechInterfacing, vision: any VisionModelInvoking,
-         haptics: any HapticControlling, pulseDuration: Duration = .seconds(2)) {
+         haptics: any HapticControlling, pulseDuration: Duration = .seconds(2),
+         searchReminderInterval: Duration = .seconds(10)) {
         self.camera = camera
         self.speech = speech
         self.vision = vision
         self.haptics = haptics
         self.pulseDuration = pulseDuration
+        self.searchReminderInterval = searchReminderInterval
     }
 
     func start() {
@@ -194,10 +198,12 @@ final class SearchCoordinator {
         try await speech.speak(SpeechFeedback(query: query, event: event))
     }
 
-    /// Searches until the same sign appears in consecutive detector outputs, then pauses a recorded source on it.
+    /// Searches until two consecutive detector outputs contain a sign, then pauses a recorded source.
     private func findSign(for query: SignQuery, rejected: inout RejectedSigns) async throws -> [Sighting] {
         var streak = SightingStreak()
+        var nextReminder = ContinuousClock.now.advanced(by: searchReminderInterval)
         detectionTimes = []
+        detectionRate = nil
         camera.setPaused(false)
         defer { camera.discardFrames() }
         for try await sample in camera.frames() {
@@ -212,6 +218,20 @@ final class SearchCoordinator {
                 return sightings
             }
             haptics.apply(HapticFeedback(strength: box.map { .guiding(closeness: $0.centeringCloseness) } ?? .off))
+            if ContinuousClock.now >= nextReminder {
+                let announcedAt = ContinuousClock.now
+                try await announce(.stillSearching, for: query)
+                try Task.checkCancellation()
+                phase = .searching
+                streak = SightingStreak()
+                detectionTimes = []
+                detectionRate = nil
+                // Keep a ten-second cadence while skipping intervals occupied by long playback.
+                nextReminder = announcedAt.advanced(by: searchReminderInterval)
+                if nextReminder <= .now {
+                    nextReminder = .now.advanced(by: searchReminderInterval)
+                }
+            }
         }
         try Task.checkCancellation()
         throw CaptureError.unavailable

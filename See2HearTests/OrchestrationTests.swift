@@ -5,6 +5,82 @@ import Testing
 
 @MainActor
 struct OrchestrationTests {
+    @Test("Language activity distinguishes processing and clarification from microphone capture")
+    func languageActivityStatus() throws {
+        let rig = try RoundFixture(label: .washroom)
+        #expect(rig.coordinator.listeningStatus == "Listening for your request")
+        rig.language.activity = .processing
+        #expect(rig.coordinator.listeningStatus == "Understanding your request")
+        rig.language.activity = .speaking
+        #expect(rig.coordinator.listeningStatus == "Speaking to you")
+        rig.language.isLoadingModel = true
+        #expect(rig.coordinator.listeningStatus == "Loading model…")
+    }
+
+    @Test("Long searches repeat reminders and then read the acquired sign")
+    func searchReminders() async throws {
+        let scan = StreamScript(frames:
+            Array(repeating: FramePrediction(boxes: [], detectionDelay: .milliseconds(35)), count: 4)
+            + [FramePrediction(boxes: [box(31)], distance: .near), FramePrediction(boxes: [box(32)], distance: .medium)])
+        let rig = try RoundFixture(label: .washroom, scripts: [scan],
+                                   searchReminderInterval: .milliseconds(50))
+        rig.start()
+        defer { rig.coordinator.stop() }
+        try await until { rig.language.listenCount == 2 }
+        #expect(rig.language.events == [
+            .searchStarted, .stillSearching, .stillSearching,
+            .recognized(arrowDirection: nil, distanceToSign: nil)
+        ])
+        #expect(rig.language.spoken.allSatisfy { $0.query.queryID == rig.query.queryID })
+        #expect(rig.camera.searchTimes.count == 1)
+        #expect(await rig.vision.readBoxes == [31, 32])
+    }
+
+    @Test("Reminder playback pauses scanning and supports resumption, stop, interruption, and round cancellation",
+          arguments: ["resume", "stop", "interrupt", "round"])
+    func searchReminderPlayback(action: String) async throws {
+        let scan = StreamScript(frames: [
+            FramePrediction(boxes: [box(30)], detectionDelay: .milliseconds(60)),
+            FramePrediction(boxes: [box(31)], distance: .near), FramePrediction(boxes: [box(32)], distance: .medium)
+        ])
+        let rig = try RoundFixture(label: .washroom, scripts: [scan],
+                                   searchReminderInterval: .milliseconds(50))
+        rig.language.heldEvent = .stillSearching
+        rig.start()
+        defer { rig.coordinator.stop() }
+        try await until { rig.language.events.last == .stillSearching }
+        #expect(rig.coordinator.phase == .speaking)
+        #expect(rig.haptics.changes.last?.strength == .off)
+        try await Task.sleep(for: .milliseconds(120))
+        #expect(await rig.vision.detectCount == 1)
+        #expect(rig.language.events == [.searchStarted, .stillSearching])
+        switch action {
+        case "resume":
+            rig.language.heldEvent = nil
+            rig.language.releasePlayback()
+            try await until { rig.language.listenCount == 2 }
+            #expect(rig.language.events == [
+                .searchStarted, .stillSearching, .recognized(arrowDirection: nil, distanceToSign: nil)
+            ])
+            #expect(rig.camera.searchTimes.count == 1)
+            // The pre-reminder sighting must not be read with a post-reminder frame.
+            #expect(await rig.vision.readBoxes == [31, 32])
+            return
+        case "round":
+            rig.coordinator.cancelRound()
+            try await until { rig.language.listenCount == 2 }
+        case "interrupt":
+            rig.coordinator.stop(reason: "Interrupted")
+            try await until { rig.coordinator.phase == .suspended("Interrupted") }
+        default:
+            rig.coordinator.stop()
+            try await until { rig.coordinator.phase == .stopped }
+        }
+        #expect(rig.language.playbackWasCancelled)
+        #expect(await rig.vision.readBoxes.isEmpty)
+        #expect(rig.language.events == [.searchStarted, .stillSearching])
+    }
+
     @Test("Search start precedes detection; two consecutive sightings are read in place and playback follows the pulse")
     func successfulRound() async throws {
         let rig = try RoundFixture(label: .washroom)
@@ -164,7 +240,8 @@ struct OrchestrationTests {
         }
         let first = streak.observe(box(0), in: sample(0.2))
         #expect(first == nil)
-        let sightings = try #require(streak.observe(box(70), in: sample(0.3)))
+        let confirmed = streak.observe(box(70), in: sample(0.3))
+        let sightings = try #require(confirmed)
         #expect(sightings.map(\.track.box.x) == [0, 70])
     }
 
@@ -380,6 +457,7 @@ private struct FramePrediction {
     var boxes: [SignBoundingBox]
     var reading: SignReading?
     var distance: SignDistanceBand = .near
+    var detectionDelay: Duration = .zero
 }
 
 private func testImage() throws -> CGImage {
@@ -472,9 +550,11 @@ private actor VisionFixture: VisionModelInvoking {
         try #require(predictions[ObjectIdentifier(frame.image)])
     }
 
-    func detect(frame: CameraFrame, category: SignLabel) throws -> [SignBoundingBox] {
+    func detect(frame: CameraFrame, category: SignLabel) async throws -> [SignBoundingBox] {
+        let prediction = try prediction(for: frame)
         detectCount += 1
-        return try prediction(for: frame).boxes
+        if prediction.detectionDelay > .zero { try await Task.sleep(for: prediction.detectionDelay) }
+        return prediction.boxes
     }
 
     func readSign(frame: CameraFrame, category: SignLabel, box: SignBoundingBox) async throws -> SignReading? {
@@ -494,6 +574,7 @@ private final class LanguageFixture: SpeechInterfacing {
     var invalidInput = false
     var heldEvent: SearchFeedbackEvent?
     var isLoadingModel = false
+    var activity: SpeechActivity = .listening
     var heardText = ""
     var events: [SearchFeedbackEvent] { spoken.map(\.event) }
     private var playback: AsyncStream<Void>.Continuation?
@@ -571,7 +652,7 @@ private struct RoundFixture {
     let pulse = Duration.milliseconds(50)
 
     init(label: SignLabel, requestedGate: Int? = nil, delayReaders: Bool = false,
-         scripts: [StreamScript]? = nil) throws {
+         scripts: [StreamScript]? = nil, searchReminderInterval: Duration = .seconds(10)) throws {
         query = try #require(SignQuery(queryID: UUID(), label: label, requestedGateID: requestedGate))
         language = LanguageFixture(query: query)
         // A sighting, a miss, then two overlapping sightings that start the read.
@@ -584,7 +665,8 @@ private struct RoundFixture {
         let streams = scripts ?? [guidance]
         camera = try CameraFixture(scripts: streams)
         vision = VisionFixture(frameIDs: camera.allFrames.map { ObjectIdentifier($0.frame.image) }, predictions: streams.flatMap(\.frames), delayReaders: delayReaders)
-        coordinator = SearchCoordinator(camera: camera, speech: language, vision: vision, haptics: haptics, pulseDuration: pulse)
+        coordinator = SearchCoordinator(camera: camera, speech: language, vision: vision, haptics: haptics,
+                                        pulseDuration: pulse, searchReminderInterval: searchReminderInterval)
     }
 
     func start() { coordinator.start() }

@@ -237,6 +237,7 @@ final class TestVideoRequests: SpeechInterfacing {
     }
 
     var isLoadingModel: Bool { speech.isLoadingModel }
+    var activity: SpeechActivity { speech.activity }
     var heardText: String { speech.heardText }
 
     func listenForQuery() async throws -> SignQuery? {
