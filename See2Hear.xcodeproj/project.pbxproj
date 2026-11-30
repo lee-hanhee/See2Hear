@@ -1,9 +1,28 @@
 // !$*UTF8*$!
 {
 	archiveVersion = 1;
-	classes = {};
+	classes = {
+	};
 	objectVersion = 77;
 	objects = {
+
+/* Begin PBXBuildFile section */
+		160000000000000000000000 /* vision_experiments/detection/models/gate.mlpackage in Sources */ = {isa = PBXBuildFile; fileRef = 150000000000000000000000 /* vision_experiments/detection/models/gate.mlpackage */; };
+		160000000000000000000001 /* vision_experiments/detection/models/restaurant.mlpackage in Sources */ = {isa = PBXBuildFile; fileRef = 150000000000000000000001 /* vision_experiments/detection/models/restaurant.mlpackage */; };
+		160000000000000000000002 /* vision_experiments/detection/models/washroom.mlpackage in Sources */ = {isa = PBXBuildFile; fileRef = 150000000000000000000002 /* vision_experiments/detection/models/washroom.mlpackage */; };
+		160000000000000000000003 /* vision_experiments/readers/models/gate_distance.mlpackage in Sources */ = {isa = PBXBuildFile; fileRef = 150000000000000000000003 /* vision_experiments/readers/models/gate_distance.mlpackage */; };
+		160000000000000000000004 /* vision_experiments/readers/models/gate_sign.mlpackage in Sources */ = {isa = PBXBuildFile; fileRef = 150000000000000000000004 /* vision_experiments/readers/models/gate_sign.mlpackage */; };
+		160000000000000000000005 /* vision_experiments/readers/models/restaurant_distance.mlpackage in Sources */ = {isa = PBXBuildFile; fileRef = 150000000000000000000005 /* vision_experiments/readers/models/restaurant_distance.mlpackage */; };
+		160000000000000000000006 /* vision_experiments/readers/models/restaurant_sign.mlpackage in Sources */ = {isa = PBXBuildFile; fileRef = 150000000000000000000006 /* vision_experiments/readers/models/restaurant_sign.mlpackage */; };
+		160000000000000000000007 /* vision_experiments/readers/models/washroom_distance.mlpackage in Sources */ = {isa = PBXBuildFile; fileRef = 150000000000000000000007 /* vision_experiments/readers/models/washroom_distance.mlpackage */; };
+		160000000000000000000008 /* vision_experiments/readers/models/washroom_sign.mlpackage in Sources */ = {isa = PBXBuildFile; fileRef = 150000000000000000000008 /* vision_experiments/readers/models/washroom_sign.mlpackage */; };
+		170000000000000000000010 /* MLXLLM in Frameworks */ = {isa = PBXBuildFile; productRef = 140000000000000000000010 /* MLXLLM */; };
+		170000000000000000000011 /* MLXLMCommon in Frameworks */ = {isa = PBXBuildFile; productRef = 140000000000000000000011 /* MLXLMCommon */; };
+		190000000000000000000000 /* vision_experiments/apple/Benchmark.swift in Sources */ = {isa = PBXBuildFile; fileRef = 180000000000000000000000 /* vision_experiments/apple/Benchmark.swift */; };
+		190000000000000000000001 /* test_data/vision/frames in Resources */ = {isa = PBXBuildFile; fileRef = 180000000000000000000001 /* test_data/vision/frames */; };
+		190000000000000000000002 /* test_data/vision/labels.json in Resources */ = {isa = PBXBuildFile; fileRef = 180000000000000000000002 /* test_data/vision/labels.json */; };
+		190000000000000000000003 /* test_data/vision/IMG_8458.MOV in Resources */ = {isa = PBXBuildFile; fileRef = 180000000000000000000003 /* test_data/vision/IMG_8458.MOV */; };
+/* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
 		140000000000000000000018 /* PBXContainerItemProxy */ = {
@@ -15,38 +34,22 @@
 		};
 /* End PBXContainerItemProxy section */
 
-/* Begin PBXBuildFile section */
-		160000000000000000000000 /* gate.mlpackage in Sources */ = {isa = PBXBuildFile; fileRef = 150000000000000000000000 /* gate.mlpackage */; };
-		160000000000000000000001 /* restaurant.mlpackage in Sources */ = {isa = PBXBuildFile; fileRef = 150000000000000000000001 /* restaurant.mlpackage */; };
-		160000000000000000000002 /* washroom.mlpackage in Sources */ = {isa = PBXBuildFile; fileRef = 150000000000000000000002 /* washroom.mlpackage */; };
-		160000000000000000000003 /* gate_distance.mlpackage in Sources */ = {isa = PBXBuildFile; fileRef = 150000000000000000000003 /* gate_distance.mlpackage */; };
-		160000000000000000000004 /* gate_sign.mlpackage in Sources */ = {isa = PBXBuildFile; fileRef = 150000000000000000000004 /* gate_sign.mlpackage */; };
-		160000000000000000000005 /* restaurant_distance.mlpackage in Sources */ = {isa = PBXBuildFile; fileRef = 150000000000000000000005 /* restaurant_distance.mlpackage */; };
-		160000000000000000000006 /* restaurant_sign.mlpackage in Sources */ = {isa = PBXBuildFile; fileRef = 150000000000000000000006 /* restaurant_sign.mlpackage */; };
-		160000000000000000000007 /* washroom_distance.mlpackage in Sources */ = {isa = PBXBuildFile; fileRef = 150000000000000000000007 /* washroom_distance.mlpackage */; };
-		160000000000000000000008 /* washroom_sign.mlpackage in Sources */ = {isa = PBXBuildFile; fileRef = 150000000000000000000008 /* washroom_sign.mlpackage */; };
-		170000000000000000000010 /* MLXLLM in Frameworks */ = {isa = PBXBuildFile; productRef = 140000000000000000000010 /* MLXLLM */; };
-		170000000000000000000011 /* MLXLMCommon in Frameworks */ = {isa = PBXBuildFile; productRef = 140000000000000000000011 /* MLXLMCommon */; };
-		190000000000000000000000 /* Benchmark.swift in Sources */ = {isa = PBXBuildFile; fileRef = 180000000000000000000000 /* Benchmark.swift */; };
-		190000000000000000000001 /* frames in Resources */ = {isa = PBXBuildFile; fileRef = 180000000000000000000001 /* frames */; };
-		190000000000000000000002 /* labels.json in Resources */ = {isa = PBXBuildFile; fileRef = 180000000000000000000002 /* labels.json */; };
-/* End PBXBuildFile section */
-
 /* Begin PBXFileReference section */
-		150000000000000000000000 /* gate.mlpackage */ = {isa = PBXFileReference; lastKnownFileType = folder.mlpackage; path = vision_experiments/detection/models/gate.mlpackage; sourceTree = SOURCE_ROOT; };
-		150000000000000000000001 /* restaurant.mlpackage */ = {isa = PBXFileReference; lastKnownFileType = folder.mlpackage; path = vision_experiments/detection/models/restaurant.mlpackage; sourceTree = SOURCE_ROOT; };
-		150000000000000000000002 /* washroom.mlpackage */ = {isa = PBXFileReference; lastKnownFileType = folder.mlpackage; path = vision_experiments/detection/models/washroom.mlpackage; sourceTree = SOURCE_ROOT; };
-		150000000000000000000003 /* gate_distance.mlpackage */ = {isa = PBXFileReference; lastKnownFileType = folder.mlpackage; path = vision_experiments/readers/models/gate_distance.mlpackage; sourceTree = SOURCE_ROOT; };
-		150000000000000000000004 /* gate_sign.mlpackage */ = {isa = PBXFileReference; lastKnownFileType = folder.mlpackage; path = vision_experiments/readers/models/gate_sign.mlpackage; sourceTree = SOURCE_ROOT; };
-		150000000000000000000005 /* restaurant_distance.mlpackage */ = {isa = PBXFileReference; lastKnownFileType = folder.mlpackage; path = vision_experiments/readers/models/restaurant_distance.mlpackage; sourceTree = SOURCE_ROOT; };
-		150000000000000000000006 /* restaurant_sign.mlpackage */ = {isa = PBXFileReference; lastKnownFileType = folder.mlpackage; path = vision_experiments/readers/models/restaurant_sign.mlpackage; sourceTree = SOURCE_ROOT; };
-		150000000000000000000007 /* washroom_distance.mlpackage */ = {isa = PBXFileReference; lastKnownFileType = folder.mlpackage; path = vision_experiments/readers/models/washroom_distance.mlpackage; sourceTree = SOURCE_ROOT; };
-		150000000000000000000008 /* washroom_sign.mlpackage */ = {isa = PBXFileReference; lastKnownFileType = folder.mlpackage; path = vision_experiments/readers/models/washroom_sign.mlpackage; sourceTree = SOURCE_ROOT; };
 		140000000000000000000001 /* See2Hear.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = See2Hear.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		140000000000000000000012 /* See2HearTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = See2HearTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
-		180000000000000000000000 /* Benchmark.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = vision_experiments/apple/Benchmark.swift; sourceTree = SOURCE_ROOT; };
-		180000000000000000000001 /* frames */ = {isa = PBXFileReference; lastKnownFileType = folder; path = test_data/vision/frames; sourceTree = SOURCE_ROOT; };
-		180000000000000000000002 /* labels.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = test_data/vision/labels.json; sourceTree = SOURCE_ROOT; };
+		150000000000000000000000 /* vision_experiments/detection/models/gate.mlpackage */ = {isa = PBXFileReference; lastKnownFileType = folder.mlpackage; path = vision_experiments/detection/models/gate.mlpackage; sourceTree = SOURCE_ROOT; };
+		150000000000000000000001 /* vision_experiments/detection/models/restaurant.mlpackage */ = {isa = PBXFileReference; lastKnownFileType = folder.mlpackage; path = vision_experiments/detection/models/restaurant.mlpackage; sourceTree = SOURCE_ROOT; };
+		150000000000000000000002 /* vision_experiments/detection/models/washroom.mlpackage */ = {isa = PBXFileReference; lastKnownFileType = folder.mlpackage; path = vision_experiments/detection/models/washroom.mlpackage; sourceTree = SOURCE_ROOT; };
+		150000000000000000000003 /* vision_experiments/readers/models/gate_distance.mlpackage */ = {isa = PBXFileReference; lastKnownFileType = folder.mlpackage; path = vision_experiments/readers/models/gate_distance.mlpackage; sourceTree = SOURCE_ROOT; };
+		150000000000000000000004 /* vision_experiments/readers/models/gate_sign.mlpackage */ = {isa = PBXFileReference; lastKnownFileType = folder.mlpackage; path = vision_experiments/readers/models/gate_sign.mlpackage; sourceTree = SOURCE_ROOT; };
+		150000000000000000000005 /* vision_experiments/readers/models/restaurant_distance.mlpackage */ = {isa = PBXFileReference; lastKnownFileType = folder.mlpackage; path = vision_experiments/readers/models/restaurant_distance.mlpackage; sourceTree = SOURCE_ROOT; };
+		150000000000000000000006 /* vision_experiments/readers/models/restaurant_sign.mlpackage */ = {isa = PBXFileReference; lastKnownFileType = folder.mlpackage; path = vision_experiments/readers/models/restaurant_sign.mlpackage; sourceTree = SOURCE_ROOT; };
+		150000000000000000000007 /* vision_experiments/readers/models/washroom_distance.mlpackage */ = {isa = PBXFileReference; lastKnownFileType = folder.mlpackage; path = vision_experiments/readers/models/washroom_distance.mlpackage; sourceTree = SOURCE_ROOT; };
+		150000000000000000000008 /* vision_experiments/readers/models/washroom_sign.mlpackage */ = {isa = PBXFileReference; lastKnownFileType = folder.mlpackage; path = vision_experiments/readers/models/washroom_sign.mlpackage; sourceTree = SOURCE_ROOT; };
+		180000000000000000000000 /* vision_experiments/apple/Benchmark.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = vision_experiments/apple/Benchmark.swift; sourceTree = SOURCE_ROOT; };
+		180000000000000000000001 /* test_data/vision/frames */ = {isa = PBXFileReference; lastKnownFileType = folder; path = test_data/vision/frames; sourceTree = SOURCE_ROOT; };
+		180000000000000000000002 /* test_data/vision/labels.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = test_data/vision/labels.json; sourceTree = SOURCE_ROOT; };
+		180000000000000000000003 /* test_data/vision/IMG_8458.MOV */ = {isa = PBXFileReference; lastKnownFileType = video.quicktime; path = test_data/vision/IMG_8458.MOV; sourceTree = SOURCE_ROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -63,39 +66,18 @@
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
-		170000000000000000000001 /* Frameworks */ = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (
-			170000000000000000000010 /* MLXLLM in Frameworks */,
-			170000000000000000000011 /* MLXLMCommon in Frameworks */,
-		); runOnlyForDeploymentPostprocessing = 0; };
+		170000000000000000000001 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				170000000000000000000010 /* MLXLLM in Frameworks */,
+				170000000000000000000011 /* MLXLMCommon in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
-		1800000000000000000000FF /* Vision Benchmark */ = {
-			isa = PBXGroup;
-			children = (
-				180000000000000000000000 /* Benchmark.swift */,
-				180000000000000000000001 /* frames */,
-				180000000000000000000002 /* labels.json */,
-			);
-			name = "Vision Benchmark";
-			sourceTree = "<group>";
-		};
-		1500000000000000000000FF /* Vision Models */ = {
-			isa = PBXGroup;
-			children = (
-				150000000000000000000000 /* gate.mlpackage */,
-				150000000000000000000001 /* restaurant.mlpackage */,
-				150000000000000000000002 /* washroom.mlpackage */,
-				150000000000000000000003 /* gate_distance.mlpackage */,
-				150000000000000000000004 /* gate_sign.mlpackage */,
-				150000000000000000000005 /* restaurant_distance.mlpackage */,
-				150000000000000000000006 /* restaurant_sign.mlpackage */,
-				150000000000000000000007 /* washroom_distance.mlpackage */,
-				150000000000000000000008 /* washroom_sign.mlpackage */,
-			);
-			name = "Vision Models";
-			sourceTree = "<group>";
-		};
 		140000000000000000000003 = {
 			isa = PBXGroup;
 			children = (
@@ -116,20 +98,51 @@
 			name = Products;
 			sourceTree = "<group>";
 		};
+		1500000000000000000000FF /* Vision Models */ = {
+			isa = PBXGroup;
+			children = (
+				150000000000000000000000 /* vision_experiments/detection/models/gate.mlpackage */,
+				150000000000000000000001 /* vision_experiments/detection/models/restaurant.mlpackage */,
+				150000000000000000000002 /* vision_experiments/detection/models/washroom.mlpackage */,
+				150000000000000000000003 /* vision_experiments/readers/models/gate_distance.mlpackage */,
+				150000000000000000000004 /* vision_experiments/readers/models/gate_sign.mlpackage */,
+				150000000000000000000005 /* vision_experiments/readers/models/restaurant_distance.mlpackage */,
+				150000000000000000000006 /* vision_experiments/readers/models/restaurant_sign.mlpackage */,
+				150000000000000000000007 /* vision_experiments/readers/models/washroom_distance.mlpackage */,
+				150000000000000000000008 /* vision_experiments/readers/models/washroom_sign.mlpackage */,
+			);
+			name = "Vision Models";
+			sourceTree = "<group>";
+		};
+		1800000000000000000000FF /* Vision Benchmark */ = {
+			isa = PBXGroup;
+			children = (
+				180000000000000000000000 /* vision_experiments/apple/Benchmark.swift */,
+				180000000000000000000001 /* test_data/vision/frames */,
+				180000000000000000000002 /* test_data/vision/labels.json */,
+				180000000000000000000003 /* test_data/vision/IMG_8458.MOV */,
+			);
+			name = "Vision Benchmark";
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
 		140000000000000000000005 /* See2Hear */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 14000000000000000000000A;
+			buildConfigurationList = 14000000000000000000000A /* Build configuration list for PBXNativeTarget "See2Hear" */;
 			buildPhases = (
 				140000000000000000000007 /* Sources */,
 				170000000000000000000001 /* Frameworks */,
 				140000000000000000000008 /* Resources */,
 			);
-			buildRules = ();
-			dependencies = ();
-			fileSystemSynchronizedGroups = (140000000000000000000002 /* See2Hear */);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				140000000000000000000002 /* See2Hear */,
+			);
 			name = See2Hear;
 			packageProductDependencies = (
 				140000000000000000000010 /* MLXLLM */,
@@ -141,16 +154,19 @@
 		};
 		140000000000000000000014 /* See2HearTests */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 140000000000000000000019;
+			buildConfigurationList = 140000000000000000000019 /* Build configuration list for PBXNativeTarget "See2HearTests" */;
 			buildPhases = (
 				140000000000000000000015 /* Sources */,
 				140000000000000000000016 /* Resources */,
 			);
-			buildRules = ();
+			buildRules = (
+			);
 			dependencies = (
 				140000000000000000000017 /* PBXTargetDependency */,
 			);
-			fileSystemSynchronizedGroups = (140000000000000000000013 /* See2HearTests */);
+			fileSystemSynchronizedGroups = (
+				140000000000000000000013 /* See2HearTests */,
+			);
 			name = See2HearTests;
 			productName = See2HearTests;
 			productReference = 140000000000000000000012 /* See2HearTests.xctest */;
@@ -169,9 +185,13 @@
 					};
 				};
 			};
-			buildConfigurationList = 140000000000000000000009;
+			buildConfigurationList = 140000000000000000000009 /* Build configuration list for PBXProject "See2Hear" */;
 			developmentRegion = en;
-			knownRegions = (en, Base);
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
 			mainGroup = 140000000000000000000003;
 			packageReferences = (
 				14000000000000000000000F /* XCRemoteSwiftPackageReference "mlx-swift-lm" */,
@@ -187,25 +207,52 @@
 		};
 /* End PBXProject section */
 
-/* Begin PBXSourcesBuildPhase section */
-		140000000000000000000007 /* Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (
-				160000000000000000000000 /* gate.mlpackage in Sources */,
-				160000000000000000000001 /* restaurant.mlpackage in Sources */,
-				160000000000000000000002 /* washroom.mlpackage in Sources */,
-				160000000000000000000003 /* gate_distance.mlpackage in Sources */,
-				160000000000000000000004 /* gate_sign.mlpackage in Sources */,
-				160000000000000000000005 /* restaurant_distance.mlpackage in Sources */,
-				160000000000000000000006 /* restaurant_sign.mlpackage in Sources */,
-				160000000000000000000007 /* washroom_distance.mlpackage in Sources */,
-				160000000000000000000008 /* washroom_sign.mlpackage in Sources */,
-			); runOnlyForDeploymentPostprocessing = 0; };
-		140000000000000000000015 /* Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (190000000000000000000000 /* Benchmark.swift in Sources */, ); runOnlyForDeploymentPostprocessing = 0; };
-/* End PBXSourcesBuildPhase section */
-
 /* Begin PBXResourcesBuildPhase section */
-		140000000000000000000008 /* Resources */ = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
-		140000000000000000000016 /* Resources */ = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (190000000000000000000002 /* labels.json in Resources */, 190000000000000000000001 /* frames in Resources */, ); runOnlyForDeploymentPostprocessing = 0; };
+		140000000000000000000008 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				190000000000000000000003 /* test_data/vision/IMG_8458.MOV in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		140000000000000000000016 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				190000000000000000000002 /* test_data/vision/labels.json in Resources */,
+				190000000000000000000001 /* test_data/vision/frames in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		140000000000000000000007 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				160000000000000000000000 /* vision_experiments/detection/models/gate.mlpackage in Sources */,
+				160000000000000000000001 /* vision_experiments/detection/models/restaurant.mlpackage in Sources */,
+				160000000000000000000002 /* vision_experiments/detection/models/washroom.mlpackage in Sources */,
+				160000000000000000000003 /* vision_experiments/readers/models/gate_distance.mlpackage in Sources */,
+				160000000000000000000004 /* vision_experiments/readers/models/gate_sign.mlpackage in Sources */,
+				160000000000000000000005 /* vision_experiments/readers/models/restaurant_distance.mlpackage in Sources */,
+				160000000000000000000006 /* vision_experiments/readers/models/restaurant_sign.mlpackage in Sources */,
+				160000000000000000000007 /* vision_experiments/readers/models/washroom_distance.mlpackage in Sources */,
+				160000000000000000000008 /* vision_experiments/readers/models/washroom_sign.mlpackage in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		140000000000000000000015 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				190000000000000000000000 /* vision_experiments/apple/Benchmark.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
 		140000000000000000000017 /* PBXTargetDependency */ = {
@@ -244,6 +291,7 @@
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 6WKU7R88W4;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_NSCameraUsageDescription = "See2Hear uses the camera to find the sign you request.";
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "See2Hear uses the microphone to listen for the sign you want to find.";
@@ -264,6 +312,7 @@
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 6WKU7R88W4;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_NSCameraUsageDescription = "See2Hear uses the camera to find the sign you request.";
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "See2Hear uses the microphone to listen for the sign you want to find.";
@@ -316,21 +365,30 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		140000000000000000000009 = {
+		140000000000000000000009 /* Build configuration list for PBXProject "See2Hear" */ = {
 			isa = XCConfigurationList;
-			buildConfigurations = (14000000000000000000000B /* Debug */, 14000000000000000000000C /* Release */);
+			buildConfigurations = (
+				14000000000000000000000B /* Debug */,
+				14000000000000000000000C /* Release */,
+			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		14000000000000000000000A = {
+		14000000000000000000000A /* Build configuration list for PBXNativeTarget "See2Hear" */ = {
 			isa = XCConfigurationList;
-			buildConfigurations = (14000000000000000000000D /* Debug */, 14000000000000000000000E /* Release */);
+			buildConfigurations = (
+				14000000000000000000000D /* Debug */,
+				14000000000000000000000E /* Release */,
+			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		140000000000000000000019 = {
+		140000000000000000000019 /* Build configuration list for PBXNativeTarget "See2HearTests" */ = {
 			isa = XCConfigurationList;
-			buildConfigurations = (14000000000000000000001A /* Debug */, 14000000000000000000001B /* Release */);
+			buildConfigurations = (
+				14000000000000000000001A /* Debug */,
+				14000000000000000000001B /* Release */,
+			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
