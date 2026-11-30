@@ -3,15 +3,15 @@
 Defines what the app should do for each kind of spoken request. Once agreed, each
 case gets several query wordings, and the wordings become audio.
 
-Expected behaviour follows the rules in `See2Hear/Language/SpeechInterface.swift`, plus
-what the team has agreed. Rows marked **PROMPT GAP**
+Expected behaviour follows the rules in `See2Hear/Language/SpeechInterface.swift`. 
+Rows marked **PROMPT GAP**
 (G7, F4, V3, N6, T11, T12, T13, T14, T15, T16, S15) need changes to the LLM prompt in
 `See2Hear/Language/SpeechInterface.swift`, and may fail until those are made. S15 and T13
 may also need speech recognition changes, because it can drop an inaudible word entirely.
 
-**The airport has gates 1 through 6 only.** A request for any other gate is a mistake or
+Supports gates 1 through 6 only. A request for any other gate is a mistake or
 was misheard, so out-of-range cases focus on those. Lettered gates, such as
-B4 or 3B, are treated as invalid gates. Terminals are not tested.
+B4 or 3B, are treated as invalid gates. 
 
 ## Labels
 
@@ -123,7 +123,8 @@ Each kind of follow-up question has its own label
 
 ### Conversations
 
-Play each turn only after the app has answered the previous one.
+Play each turn only after the app has answered the previous one. If a turn gets the
+wrong label, stop and mark the remaining turns **not run**.
 
 | Case | Situation | Turns and labels |
 |---|---|---|
