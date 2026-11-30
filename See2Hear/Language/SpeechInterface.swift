@@ -139,11 +139,24 @@ final class SpeechInterface: SpeechInterfacing {
         activeListenSession = session
         defer { activeListenSession = nil }
 
-        return try await withTaskCancellationHandler {
-            try await session.run()
-        } onCancel: {
-            session.cancel()
+        do {
+            return try await withTaskCancellationHandler {
+                try await session.run()
+            } onCancel: {
+                session.cancel()
+            }
+        } catch where Self.isTransientRecognitionError(error) {
+            // The system speech process dropped the connection, often under memory pressure.
+            // An empty utterance makes the conversation listen again; the pause avoids a tight retry loop.
+            try await Task.sleep(for: .milliseconds(500))
+            return ""
         }
+    }
+
+    /// kAFAssistantErrorDomain 1101 and 1107: the connection to the speech process was invalidated or interrupted.
+    private static func isTransientRecognitionError(_ error: Error) -> Bool {
+        let error = error as NSError
+        return error.domain == "kAFAssistantErrorDomain" && [1101, 1107].contains(error.code)
     }
 
     func speak(_ feedback: SpeechFeedback) async throws {

@@ -200,7 +200,7 @@ final class SearchCoordinator {
             let box = rejected.eligible(boxes, at: sample.timestamp).first
             scanPreview = ScanPreview(detections: boxes, target: box)
             if let target = streak.observe(box, at: sample.timestamp) { return target }
-            haptics.apply(HapticFeedback(strength: box == nil ? .off : .low))
+            haptics.apply(HapticFeedback(strength: box.map { .guiding(closeness: $0.centeringCloseness) } ?? .off))
             if ContinuousClock.now >= nextReminder {
                 let announcedAt = ContinuousClock.now
                 try await announce(.stillSearching, for: query)

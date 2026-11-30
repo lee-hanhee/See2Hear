@@ -18,8 +18,13 @@ final class HapticController: HapticControlling, @unchecked Sendable {
         /// Added to `Pulse.baseSharpness` by Core Haptics.
         let sharpnessOffset: Float
 
-        static let low = Level(intensity: 0.4, sharpnessOffset: 0)
-        static let high = Level(intensity: 1, sharpnessOffset: 0.4)
+        /// Guiding feedback rises linearly from a faint, soft pulse at a frame corner
+        /// to a strong pulse when centered. High stays stronger and crisper than any guiding level.
+        static func guiding(closeness: Double) -> Level {
+            let closeness = Float(closeness)
+            return Level(intensity: 0.1 + 0.65 * closeness, sharpnessOffset: 0.3 * closeness)
+        }
+        static let high = Level(intensity: 1, sharpnessOffset: 0.6)
     }
 
     private let queue = DispatchQueue(label: "See2Hear.HapticController")
@@ -67,8 +72,8 @@ final class HapticController: HapticControlling, @unchecked Sendable {
             case .off:
                 try player?.stop(atTime: CHHapticTimeImmediate)
                 player = nil
-            case .low:
-                try play(.low)
+            case .guiding(let closeness):
+                try play(.guiding(closeness: closeness))
             case .high:
                 try play(.high)
             }

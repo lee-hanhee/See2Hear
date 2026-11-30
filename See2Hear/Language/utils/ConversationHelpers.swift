@@ -60,6 +60,8 @@ func resolveQueryConversation(
         let utterance = try await capture().trimmingCharacters(in: .whitespacesAndNewlines)
         try Task.checkCancellation()
         if utterance.isEmpty { continue }
+        // A clear request ("I am looking for gate one") skips the model, which is slower and less reliable.
+        if case .matched(let query) = parseQuery(utterance) { return query }
         let response = try await respond(utterance)
         try Task.checkCancellation()
         switch try decodeConversationReply(response) {

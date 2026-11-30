@@ -95,7 +95,7 @@ struct OrchestrationTests {
         #expect(feedback.event == .recognized(arrowDirection: .left, distanceToSign: nil))
         #expect(rig.language.spoken.count == 2)
         #expect(await rig.vision.readBoxes == [32, 33, 34, 35, 36])
-        #expect(rig.haptics.changes.map(\.strength).starts(with: [.off, .low, .off, .low, .high, .off]))
+        #expect(rig.haptics.changes.map { HapticStage($0.strength) }.starts(with: [.off, .guiding, .off, .guiding, .high, .off]))
         let high = try #require(rig.haptics.changes.first { $0.strength == .high })
         let end = try #require(rig.haptics.changes.first { $0.strength == .off && $0.time > high.time })
         #expect(high.time.duration(to: end.time) >= rig.pulse)
@@ -421,6 +421,18 @@ struct OrchestrationTests {
         guard case .lostCandidate = batch.outcome(for: query) else { Issue.record("Expected reacquisition"); return }
     }
 
+    @Test("Guiding closeness rises linearly toward center and is full inside the centered zone")
+    func centeringCloseness() {
+        let corner = SignBoundingBox(x: 0, y: 0, width: 0, height: 0, frameWidth: 100, frameHeight: 100)
+        #expect(abs(corner.centeringCloseness) < 1e-9)
+        // box(x) is vertically centered; its horizontal offset from center is |x + 20 - 50| / 100.
+        #expect(box(30).centeringCloseness == 1)
+        #expect(box(42).centeringCloseness == 1)
+        let steps = [0, 5, 10].map { box($0).centeringCloseness }
+        #expect(steps == steps.sorted() && Set(steps).count == 3)
+        #expect(abs((steps[1] - steps[0]) - (steps[2] - steps[1])) < 1e-9)
+    }
+
     private func until(_ condition: () -> Bool) async throws {
         let deadline = ContinuousClock.now.advanced(by: .seconds(4))
         while !condition() && ContinuousClock.now < deadline { try await Task.sleep(for: .milliseconds(5)) }
@@ -591,10 +603,26 @@ private final class LanguageFixture: SpeechInterfacing {
     }
 }
 
+/// Guiding closeness changes every frame, so the fixture records only changes of stage.
+private enum HapticStage {
+    case off, guiding, high
+
+    init(_ strength: HapticFeedback.Strength) {
+        switch strength {
+        case .off: self = .off
+        case .guiding: self = .guiding
+        case .high: self = .high
+        }
+    }
+}
+
 private final class HapticFixture: HapticControlling {
+    /// Each entry is the first strength of a new stage.
     var changes: [(strength: HapticFeedback.Strength, time: ContinuousClock.Instant)] = []
     func apply(_ feedback: HapticFeedback) {
-        if feedback.strength != changes.last?.strength { changes.append((feedback.strength, .now)) }
+        if changes.last.map({ HapticStage($0.strength) }) != HapticStage(feedback.strength) {
+            changes.append((feedback.strength, .now))
+        }
     }
 }
 

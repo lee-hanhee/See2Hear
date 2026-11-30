@@ -73,6 +73,7 @@ print(String(decoding: try JSONSerialization.data(withJSONObject: output), as: U
     subprocess.run([
         "xcrun", "swiftc", "-swift-version", "6",
         str(ROOT / "See2Hear/Contracts/SignQuery.swift"),
+        str(ROOT / "See2Hear/Language/utils/QueryHelpers.swift"),
         str(ROOT / "See2Hear/Language/utils/ConversationHelpers.swift"),
         str(source), "-o", str(executable),
     ], check=True)

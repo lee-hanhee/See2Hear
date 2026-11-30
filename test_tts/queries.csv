@@ -1,0 +1,101 @@
+id,turn,transcript,expected_kind,expected_label,expected_gate_id,category,notes
+w01,1,Where is the washroom?,ready,washroom,,washroom,
+w02,1,Find a bathroom,ready,washroom,,washroom,example in LLM prompt
+w03,1,I need a restroom,ready,washroom,,washroom,synonym
+w04,1,Where's the nearest toilet?,ready,washroom,,washroom,synonym
+w05,1,Men's room please,ready,washroom,,washroom,synonym
+w06,1,Where is the ladies room?,ready,washroom,,washroom,synonym
+w07,1,Is there a WC around here?,ready,washroom,,washroom,abbreviation
+w08,1,I need to pee,ready,washroom,,washroom,indirect intent
+w09,1,Is there a bathroom close by?,ready,washroom,,washroom,
+w10,1,"Excuse me, could you please help me find the nearest washroom, thank you so much",ready,washroom,,washroom,long polite sentence
+w11,1,Where can I wash my hands?,ready,washroom,,washroom,indirect intent
+w12,1,"Where's the nearest loo, please?",ready,washroom,,washroom,British slang
+r01,1,Where can I get food?,ready,restaurant,,restaurant,
+r02,1,Find a restaurant,ready,restaurant,,restaurant,
+r03,1,"I'm really hungry, where can I go?",ready,restaurant,,restaurant,indirect intent
+r04,1,I want a coffee,ready,restaurant,,restaurant,DECISION: does a cafe count as restaurant
+r05,1,Somewhere to eat lunch,ready,restaurant,,restaurant,
+r06,1,Is there a cafe nearby?,ready,restaurant,,restaurant,DECISION: does a cafe count as restaurant
+r07,1,I need a snack,ready,restaurant,,restaurant,
+r08,1,Take me to a place to grab dinner,ready,restaurant,,restaurant,
+r09,1,Can you take me to the food court?,ready,restaurant,,restaurant,
+r10,1,I'm looking for a restaurant,ready,restaurant,,restaurant,plain request
+r11,1,Where can I get a burger?,ready,restaurant,,restaurant,specific food
+r12,1,"I'm thirsty, where can I get a drink?",ready,restaurant,,restaurant,DECISION: does a drink count as restaurant
+g01,1,I'm looking for gate 3,ready,gate,3,gate_valid,
+g02,1,Take me to gate five,ready,gate,5,gate_valid,number word
+g03,1,Gate number 1,ready,gate,1,gate_valid,"""gate number N"""
+g04,1,Where is gate six?,ready,gate,6,gate_valid,upper bound
+g05,1,I need to get to gate 2,ready,gate,2,gate_valid,"""to"" before gate must not be read as 2"
+g06,1,Gate one please,ready,gate,1,gate_valid,lower bound
+g07,1,My gate is 4,ready,gate,4,gate_valid,number not right after gate
+g08,1,The third gate,ready,gate,3,gate_valid,DECISION: ordinal could mean gate 3 or the third gate in a row
+g09,1,"Gate two, I think",ready,gate,2,gate_valid,hedged answer
+g10,1,Is gate four this way?,ready,gate,4,gate_valid,asked as a direction question
+g11,1,Can you take me to gate three?,ready,gate,3,gate_valid,polite request
+g12,1,"Gate 3, my flight leaves at 5",ready,gate,3,gate_valid,must ignore the time
+g13,1,Which way is gate 6?,ready,gate,6,gate_valid,direction question
+g14,1,Gate... uh... five,ready,gate,5,gate_valid,hesitation between gate and number
+m01,1,I need to find a gate,clarify,,,gate_missing_number,ask for gate number
+m02,1,Where is my gate?,clarify,,,gate_missing_number,ask for gate number
+m03,1,Take me to the gates,clarify,,,gate_missing_number,ask for gate number
+m04,1,Where is the boarding gate?,clarify,,,gate_missing_number,ask for gate number
+m05,1,I need my flight,clarify,,,flight_info,example in LLM prompt
+m06,1,My flight is AC 845,clarify,,,flight_info,must not infer a gate from flight number
+m07,1,My flight leaves at 6,clarify,,,flight_info,must not infer gate 6 from the time
+m08,1,When does my flight board?,clarify,,,flight_info,no flight lookup
+o01,1,Can you take me to gate 7?,clarify,,,gate_out_of_range,just above range; example in LLM prompt
+o02,1,Which way to gate 8?,clarify,,,gate_out_of_range,just above range
+o03,1,Where is gate 12?,clarify,,,gate_out_of_range,
+o04,1,Take me to gate 99 please,clarify,,,gate_out_of_range,
+o05,1,I need to get to gate B4,clarify,,,gate_out_of_range,DECISION: letter prefix
+o06,1,Where is gate 3B?,clarify,,,gate_out_of_range,DECISION: letter suffix
+o07,1,I need to go to gate 14,clarify,,,gate_out_of_range,realistic gate at a bigger airport
+o08,1,Gate twenty three,clarify,,,gate_out_of_range,large number as words
+u01,1,Where is baggage claim?,clarify,,,unsupported_destination,
+u02,1,Find the exit,clarify,,,unsupported_destination,
+u03,1,Where's the security checkpoint?,clarify,,,unsupported_destination,
+u04,1,I need a taxi,clarify,,,unsupported_destination,
+u05,1,Where can I charge my phone?,clarify,,,unsupported_destination,
+u06,1,Find the information desk,clarify,,,unsupported_destination,
+u07,1,Take me to the lounge,clarify,,,unsupported_destination,
+u08,1,Where do I check in?,clarify,,,unsupported_destination,
+u09,1,Is there a water fountain?,clarify,,,unsupported_destination,close to a supported need
+u10,1,Where's the pharmacy?,clarify,,,unsupported_destination,
+u11,1,Where's the duty free shop?,clarify,,,unsupported_destination,
+v01,1,I need help,clarify,,,vague,example in LLM prompt
+v02,1,"Hello, can you help me out?",clarify,,,vague,
+v03,1,"Um, I'm not really sure",clarify,,,vague,filler word then no request
+v04,1,"Yes, okay, that sounds good",clarify,,,vague,answer with no question
+v05,1,Where do I go from here?,clarify,,,vague,
+v06,1,"Never mind, I don't need anything",clarify,,,vague,passenger backs out
+v08,1,Can you hear me?,clarify,,,vague,talking to the app
+v07,1,"Thanks, that's all for now",clarify,,,vague,no request
+a01,1,A restaurant or maybe a washroom,clarify,,,ambiguous,example in LLM prompt
+a02,1,Bathroom and then food,clarify,,,ambiguous,two destinations
+a03,1,Gate 2 or gate 3,clarify,,,ambiguous,two gate numbers
+a06,1,Washroom or gate 4,clarify,,,ambiguous,two destinations
+a04,1,Washroom near gate 3,ready,washroom,,ambiguous,DECISION: gate as a landmark vs a second destination
+a05,1,Is there food near gate 5?,ready,restaurant,,ambiguous,DECISION: gate as a landmark vs a second destination
+n01,1,"I don't need a washroom, I need food",ready,restaurant,,correction,negation
+n02,1,"Gate 2, no wait, gate 5",ready,gate,5,correction,self-correction
+n03,1,"Not the restaurant, the washroom",ready,washroom,,correction,negation
+n04,1,"Gate 7, sorry I mean gate 4",ready,gate,4,correction,correct out-of-range to valid
+n05,1,"Gate 5, actually no, I want food first",ready,restaurant,,correction,switch from gate to food
+t01,1,I need my gate,clarify,,,multi_turn,
+t01,2,It's gate three,ready,gate,3,multi_turn,number given as a follow-up answer
+t02,1,Take me to my gate,clarify,,,multi_turn,
+t02,2,Gate number six,ready,gate,6,multi_turn,
+t03,1,Can you help me?,clarify,,,multi_turn,
+t03,2,Somewhere to eat,ready,restaurant,,multi_turn,
+t04,1,A restaurant or a washroom,clarify,,,multi_turn,example in LLM prompt
+t04,2,"Actually, gate three",ready,gate,3,multi_turn,change of destination
+t05,1,I need to go to gate 9,clarify,,,multi_turn,
+t05,2,"Okay, gate 1",ready,gate,1,multi_turn,recover after out-of-range
+t06,1,Where's my gate?,clarify,,,multi_turn,
+t06,2,My flight is at 4,clarify,,,multi_turn,must not infer gate 4
+t06,3,"Oh wait, it's gate two",ready,gate,2,multi_turn,
+t07,1,Where is my gate?,clarify,,,multi_turn,
+t07,2,I think it's seven,clarify,,,multi_turn,out of range on follow-up
+t07,3,"Fine, the washroom then",ready,washroom,,multi_turn,switch destination
