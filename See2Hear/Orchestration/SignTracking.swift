@@ -50,11 +50,10 @@ struct RejectedSigns {
 
 private extension SignBoundingBox {
     var rect: CGRect { CGRect(x: x, y: y, width: width, height: height) }
-    var centered: Bool { centeringOffset.x <= Self.centeredTolerance && centeringOffset.y <= Self.centeredTolerance }
 }
 
 extension SignBoundingBox {
-    /// Fraction of the frame size that still counts as centered on each axis.
+    /// Fraction of the frame size that gives full guiding strength on each axis.
     fileprivate static let centeredTolerance = 0.12
 
     /// Distance of the box center from the frame center on each axis, as a fraction of the frame size (0...0.5).
@@ -73,44 +72,47 @@ extension SignBoundingBox {
     }
 }
 
-struct CenteringStreak {
-    private var last: TrackedSign?
-    private var count = 0
+/// A detector box together with the frame it was found in, kept so the frame can be read later.
+struct Sighting {
+    let frame: CameraFrame
+    let track: TrackedSign
+}
 
-    mutating func observe(_ box: SignBoundingBox?, at time: TimeInterval) -> TrackedSign? {
-        guard let box, box.centered else {
-            last = nil
-            count = 0
+/// Confirms a candidate once consecutive detector outputs each contain a box, wherever the boxes are.
+struct SightingStreak {
+    static let length = 2
+    private var sightings: [Sighting] = []
+
+    /// Returns the streak's sightings, oldest first, once it is long enough.
+    mutating func observe(_ box: SignBoundingBox?, in sample: CapturedFrame) -> [Sighting]? {
+        guard let box else {
+            sightings = []
             return nil
         }
-        let overlap = last?.overlap(with: box, at: time) ?? 0
-        count = overlap >= 0.40 ? count + 1 : 1
-        last = TrackedSign(box: box, timestamp: time)
-        return count >= 3 ? last : nil
+        sightings.append(Sighting(frame: sample.frame, track: TrackedSign(box: box, timestamp: sample.timestamp)))
+        return sightings.count >= Self.length ? Array(sightings.suffix(Self.length)) : nil
     }
 }
 
-/// A slot with no matching box abstains on every field. All votes still require three of five.
+/// Votes over the reads of one sighting streak. A value wins only with more than half of all reads,
+/// so an abstaining read counts against it; with two reads, both must agree.
 struct SignBatch {
-    static let size = 5
     struct Observation {
         let reading: SignReading?
         let distance: SignDistanceBand
     }
     enum Outcome {
         case speak(SpeechFeedback)
-        case lostCandidate
         case unreadableGate
         case wrongGate(Int)
     }
     var observations: [Observation] = []
 
     private func majority<T: Equatable>(_ values: [T]) -> T? {
-        values.first { value in values.filter { $0 == value }.count >= 3 }
+        values.first { value in values.filter { $0 == value }.count * 2 > observations.count }
     }
 
     func outcome(for query: SignQuery) -> Outcome {
-        guard observations.count >= 3 else { return .lostCandidate }
         let voters: [Observation]
         var arrow: ArrowDirection?
         switch query.label {

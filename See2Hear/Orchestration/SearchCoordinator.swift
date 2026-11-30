@@ -22,6 +22,9 @@ final class SearchCoordinator {
         let target: SignBoundingBox?
     }
     private(set) var scanPreview: ScanPreview?
+    /// Debug aid: detector calls per second over the most recent calls of the current search or read.
+    private(set) var detectionRate: Double?
+    private var detectionTimes: [ContinuousClock.Instant] = []
     private var suspensionReason: String?
     /// Recovery requested while the previous session was still cleaning up.
     private var resumeAfterCleanup = false
@@ -135,8 +138,20 @@ final class SearchCoordinator {
 
     private func resetOutputs() {
         camera.discardFrames()
+        camera.setPaused(false)
         haptics.apply(HapticFeedback(strength: .off))
         scanPreview = nil
+        detectionRate = nil
+        detectionTimes = []
+    }
+
+    /// Measures only within one search or read loop, so speech and pulse pauses don't drag the rate down.
+    private func recordDetection() {
+        let now = ContinuousClock.now
+        detectionTimes.append(now)
+        if detectionTimes.count > 10 { detectionTimes.removeFirst() }
+        guard let first = detectionTimes.first, detectionTimes.count > 1 else { return }
+        detectionRate = Double(detectionTimes.count - 1) / ((now - first) / .seconds(1))
     }
 
     private func runRound() async throws {
@@ -145,35 +160,29 @@ final class SearchCoordinator {
         try Task.checkCancellation()
         try await announce(.searchStarted, for: query)
         var rejected = RejectedSigns()
-        search: while true {
+        var attempt = 1
+        while true {
             try Task.checkCancellation()
             phase = .searching
-            var target = try await findCenteredSign(for: query, rejected: &rejected)
-            for attempt in 1...3 {
-                try Task.checkCancellation()
-                phase = .reading
-                let result = try await readWithPulse(for: query, target: target,
-                                                     afterPlayback: attempt > 1, rejected: &rejected)
-                target = result.track
-                try Task.checkCancellation()
-                switch result.batch.outcome(for: query) {
-                case .lostCandidate:
-                    try await announce(.lostSightOfSign, for: query)
-                    continue search
-                case .wrongGate(let number):
-                    rejected.tracks.append(target)
-                    try await announce(.wrongGate(observedGateID: number), for: query)
-                    continue search
-                case .unreadableGate:
-                    if attempt == 3 {
-                        try await announce(.recognitionFailed, for: query)
-                        return
-                    }
-                    try await announce(.retryingRecognition(retryNumber: attempt == 1 ? .first : .second), for: query)
-                case .speak(let feedback):
-                    try await announce(feedback.event, for: query)
+            let sightings = try await findSign(for: query, rejected: &rejected)
+            phase = .reading
+            let batch = try await readWithPulse(sightings, for: query)
+            try Task.checkCancellation()
+            switch batch.outcome(for: query) {
+            case .wrongGate(let number):
+                if let last = sightings.last { rejected.tracks.append(last.track) }
+                attempt = 1
+                try await announce(.wrongGate(observedGateID: number), for: query)
+            case .unreadableGate:
+                if attempt == 3 {
+                    try await announce(.recognitionFailed, for: query)
                     return
                 }
+                try await announce(.retryingRecognition(retryNumber: attempt == 1 ? .first : .second), for: query)
+                attempt += 1
+            case .speak(let feedback):
+                try await announce(feedback.event, for: query)
+                return
             }
         }
     }
@@ -185,54 +194,45 @@ final class SearchCoordinator {
         try await speech.speak(SpeechFeedback(query: query, event: event))
     }
 
-    private func findCenteredSign(for query: SignQuery, rejected: inout RejectedSigns) async throws -> TrackedSign {
-        var streak = CenteringStreak()
+    /// Searches until the same sign appears in consecutive detector outputs, then pauses a recorded source on it.
+    private func findSign(for query: SignQuery, rejected: inout RejectedSigns) async throws -> [Sighting] {
+        var streak = SightingStreak()
+        detectionTimes = []
+        camera.setPaused(false)
         defer { camera.discardFrames() }
-        for try await sample in camera.frames(.latest) {
+        for try await sample in camera.frames() {
             try Task.checkCancellation()
             let boxes = try await vision.detect(frame: sample.frame, category: query.label)
             try Task.checkCancellation()
+            recordDetection()
             let box = rejected.eligible(boxes, at: sample.timestamp).first
             scanPreview = ScanPreview(detections: boxes, target: box)
-            if let target = streak.observe(box, at: sample.timestamp) { return target }
+            if let sightings = streak.observe(box, in: sample) {
+                camera.setPaused(true)
+                return sightings
+            }
             haptics.apply(HapticFeedback(strength: box.map { .guiding(closeness: $0.centeringCloseness) } ?? .off))
         }
         try Task.checkCancellation()
         throw CaptureError.unavailable
     }
 
-    private func readWithPulse(for query: SignQuery, target: TrackedSign, afterPlayback: Bool,
-                               rejected: inout RejectedSigns) async throws -> (batch: SignBatch, track: TrackedSign) {
+    /// Reads the sighting frames themselves, so no new frames are captured while the pulse plays.
+    private func readWithPulse(_ sightings: [Sighting], for query: SignQuery) async throws -> SignBatch {
         haptics.apply(HapticFeedback(strength: .high))
         let deadline = ContinuousClock.now.advanced(by: pulseDuration)
         async let pulse: Void = finishPulse(at: deadline)
-        var track = target
-        var reanchor = afterPlayback
         var batch = SignBatch()
-        var received = 0
-        defer { camera.discardFrames() }
-        for try await sample in camera.frames(.fiveConsecutive) {
+        for sighting in sightings {
+            let box = sighting.track.box
+            let reading = try await vision.readSign(frame: sighting.frame, category: query.label, box: box)
             try Task.checkCancellation()
-            received += 1
-            let boxes = try await vision.detect(frame: sample.frame, category: query.label)
+            let distance = try await vision.estimateDistance(frame: sighting.frame, category: query.label, box: box)
             try Task.checkCancellation()
-            let eligible = rejected.eligible(boxes, at: sample.timestamp)
-            let matching = track.matching(eligible, at: sample.timestamp, afterPlayback: reanchor)
-            scanPreview = ScanPreview(detections: boxes, target: matching?.box)
-            if let matched = matching {
-                track = matched
-                reanchor = false
-                let reading = try await vision.readSign(frame: sample.frame, category: query.label, box: matched.box)
-                try Task.checkCancellation()
-                let distance = try await vision.estimateDistance(frame: sample.frame, category: query.label, box: matched.box)
-                batch.observations.append(.init(reading: reading, distance: distance))
-            }
-            if received == SignBatch.size { break }
+            batch.observations.append(.init(reading: reading, distance: distance))
         }
-        try Task.checkCancellation()
-        guard received == SignBatch.size else { throw CaptureError.unavailable }
         try await pulse
-        return (batch, track)
+        return batch
     }
 
     private func finishPulse(at deadline: ContinuousClock.Instant) async throws {

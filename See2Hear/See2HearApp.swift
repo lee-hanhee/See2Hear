@@ -6,43 +6,66 @@ import SwiftUI
 @main
 struct See2HearApp: App {
     private let camera: CameraCapture
-    private let coordinator: SearchCoordinator
+    private let testVideo: TestVideoPlayback
+    private let real: SearchCoordinator
+    private let test: SearchCoordinator
 
     init() {
         let camera = CameraCapture()
+        let testVideo = TestVideoPlayback()
+        let speech = SpeechInterface(listeningHaptics: false)
+        // Only one mode runs at a time, so both coordinators share the models and haptics.
+        let vision = CoreMLSignRecognizer()
+        let haptics = HapticController()
         self.camera = camera
-        coordinator = SearchCoordinator(camera: camera, speech: SpeechInterface(listeningHaptics: false),
-                                        vision: CoreMLSignRecognizer(), haptics: HapticController())
+        self.testVideo = testVideo
+        real = SearchCoordinator(camera: camera, speech: speech, vision: vision, haptics: haptics)
+        // Test mode searches the recorded test video, restarted for every request, instead of the live camera.
+        test = SearchCoordinator(camera: testVideo, speech: TestVideoRequests(speech: speech, video: testVideo),
+                                 vision: vision, haptics: haptics)
     }
 
     var body: some Scene {
-        WindowGroup { SearchView(coordinator: coordinator, session: camera.session) }
+        WindowGroup { SearchView(real: real, test: test, session: camera.session, testVideo: testVideo.preview) }
     }
+}
+
+private enum SearchMode {
+    case test, real
 }
 
 private struct SearchView: View {
     @Environment(\.scenePhase) private var scenePhase
-    let coordinator: SearchCoordinator
+    let real: SearchCoordinator
+    let test: SearchCoordinator
     let session: AVCaptureSession
+    let testVideo: TestVideoPreview
+    /// The mode started last. Stop, interruptions and automatic resume apply to it.
+    @State private var mode = SearchMode.test
     @State private var cameraInterrupted = false
     @State private var audioInterrupted = false
 
     @ScaledMetric(relativeTo: .largeTitle) private var actionSize: CGFloat = 72
 
     // Fixed colours keep white text above 7:1 contrast in light and dark mode.
-    private static let startColor = Color(red: 0.0, green: 0.25, blue: 0.70)
+    private static let testColor = Color(red: 0.30, green: 0.10, blue: 0.50)
+    private static let realColor = Color(red: 0.0, green: 0.25, blue: 0.70)
     private static let stopColor = Color(red: 0.65, green: 0.05, blue: 0.05)
+
+    private var coordinator: SearchCoordinator { coordinator(for: mode) }
+
+    private func coordinator(for mode: SearchMode) -> SearchCoordinator {
+        switch mode {
+        case .test: test
+        case .real: real
+        }
+    }
 
     private var canStart: Bool {
         switch coordinator.phase {
         case .stopped, .suspended: true
         case .starting, .listening, .searching, .reading, .speaking, .stopping: false
         }
-    }
-
-    private var actionLabel: String {
-        if coordinator.phase == .stopping { return "Stopping…" }
-        return canStart ? "Start" : "Stop"
     }
 
     private var status: String {
@@ -58,15 +81,21 @@ private struct SearchView: View {
         }
     }
 
-    private var isDisabled: Bool {
-        coordinator.phase == .stopping || (canStart && (cameraInterrupted || audioInterrupted))
-    }
+    private var isInterrupted: Bool { cameraInterrupted || audioInterrupted }
 
     var body: some View {
         ZStack(alignment: .bottom) {
-            actionButton
+            if canStart {
+                VStack(spacing: 0) {
+                    startButton(.test, title: "Test", detail: "Recorded video", color: Self.testColor)
+                    startButton(.real, title: "Real", detail: "Live camera", color: Self.realColor)
+                }
+                .ignoresSafeArea()
+            } else {
+                stopButton
+            }
             // Debug aid: shows exactly what speech recognition heard. It stays inside the
-            // safe area above the home indicator, and taps pass through to the button.
+            // safe area above the home indicator, and taps pass through to the buttons.
             if !coordinator.heardText.isEmpty {
                 Text("Heard: \u{201C}\(coordinator.heardText)\u{201D}")
                     .font(.body)
@@ -82,45 +111,17 @@ private struct SearchView: View {
         .overlay(alignment: .topTrailing) {
             // Stays attached to the session and is only hidden, because attaching or detaching a
             // preview layer reconfigures the capture session on the main thread and stalls taps.
-            ScanPreviewView(session: session, preview: coordinator.scanPreview)
+            ScanPreviewView(session: session, testVideo: mode == .test ? testVideo : nil, preview: coordinator.scanPreview,
+                            detectionRate: coordinator.detectionRate)
                 .padding(12)
                 .opacity(coordinator.phase == .searching || coordinator.phase == .reading ? 1 : 0)
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
         }
-    }
-
-    private var actionButton: some View {
-        Button(action: toggle) {
-            VStack(spacing: 24) {
-                Text(actionLabel)
-                    .font(.system(size: actionSize, weight: .bold, design: .rounded))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.4)
-                Text(status)
-                    .font(.title2)
-                    .minimumScaleFactor(0.6)
-            }
-            .multilineTextAlignment(.center)
-            .padding(32)
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .foregroundStyle(.white)
-            // Stays red while stopping and turns blue once cleanup finishes.
-            .background(canStart ? Self.startColor : Self.stopColor)
-            .transaction { $0.animation = nil }
-            .contentShape(Rectangle())
+        // The two-finger double-tap stops a session, or starts the mode used last.
+        .accessibilityAction(.magicTap) {
+            if canStart { start(mode) } else if coordinator.phase != .stopping { coordinator.stop() }
         }
-        .buttonStyle(.plain)
-        .ignoresSafeArea()
-        .disabled(isDisabled)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(actionLabel)
-        .accessibilityValue(status)
-        .accessibilityHint(canStart ? "Starts listening for a sign request" : "Ends the current session")
-        // VoiceOver stays quiet after Start so it doesn't talk over the microphone or the app's speech.
-        .accessibilityAddTraits(canStart ? .startsMediaSession : [])
-        // The two-finger double-tap toggles the session from anywhere on screen.
-        .accessibilityAction(.magicTap) { if !isDisabled { toggle() } }
         // The app speaks its own search feedback; VoiceOver only announces why a session ended unexpectedly.
         .onChange(of: coordinator.phase) { _, phase in
             if case .suspended(let reason) = phase {
@@ -151,37 +152,110 @@ private struct SearchView: View {
                 resumeIfAvailable()
             }
         }
-        .onDisappear { coordinator.stop() }
+        .onDisappear {
+            test.stop()
+            real.stop()
+        }
+    }
+
+    private func startButton(_ mode: SearchMode, title: String, detail: String, color: Color) -> some View {
+        // Only the mode that ended unexpectedly shows its reason.
+        let reason: String? = if mode == self.mode, case .suspended(let why) = coordinator.phase { why } else { nil }
+        return Button { start(mode) } label: {
+            VStack(spacing: 12) {
+                Text(title)
+                    .font(.system(size: actionSize, weight: .bold, design: .rounded))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.4)
+                Text(detail)
+                    .font(.title2)
+                    .minimumScaleFactor(0.6)
+                if let reason {
+                    Text(reason)
+                        .font(.body)
+                        .minimumScaleFactor(0.6)
+                }
+            }
+            .multilineTextAlignment(.center)
+            .padding(24)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .foregroundStyle(.white)
+            .background(color)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(isInterrupted)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Start \(title.lowercased()) mode")
+        .accessibilityValue(reason ?? detail)
+        .accessibilityHint("Starts listening for a sign request using the \(detail.lowercased())")
+        // VoiceOver stays quiet after Start so it doesn't talk over the microphone or the app's speech.
+        .accessibilityAddTraits(.startsMediaSession)
+    }
+
+    private var stopButton: some View {
+        let stopping = coordinator.phase == .stopping
+        return Button { coordinator.stop() } label: {
+            VStack(spacing: 24) {
+                Text(stopping ? "Stopping…" : "Stop")
+                    .font(.system(size: actionSize, weight: .bold, design: .rounded))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.4)
+                Text(status)
+                    .font(.title2)
+                    .minimumScaleFactor(0.6)
+                Text(mode == .test ? "Test · recorded video" : "Real · live camera")
+                    .font(.body)
+            }
+            .multilineTextAlignment(.center)
+            .padding(32)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .foregroundStyle(.white)
+            .background(Self.stopColor)
+            .transaction { $0.animation = nil }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .ignoresSafeArea()
+        .disabled(stopping)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(stopping ? "Stopping…" : "Stop")
+        .accessibilityValue(status)
+        .accessibilityHint("Ends the current session")
     }
 
     private func notifications(_ name: Notification.Name, from object: AnyObject) -> some Publisher<Notification, Never> {
         NotificationCenter.default.publisher(for: name, object: object).receive(on: DispatchQueue.main)
     }
 
-    private func toggle() {
-        if canStart {
-            if scenePhase == .active && !cameraInterrupted && !audioInterrupted { coordinator.start() }
-        } else {
-            coordinator.stop()
-        }
+    private func start(_ mode: SearchMode) {
+        guard scenePhase == .active, !isInterrupted else { return }
+        // Clears a suspended session in the other mode so automatic resume can't revive it.
+        coordinator(for: mode == .test ? .real : .test).stop()
+        self.mode = mode
+        coordinator(for: mode).start()
     }
 
     private func resumeIfAvailable() {
-        if scenePhase == .active && !cameraInterrupted && !audioInterrupted { coordinator.resumeIfEnabled() }
+        if scenePhase == .active && !isInterrupted { coordinator.resumeIfEnabled() }
     }
 }
 
 /// Debug aid: the live camera feed, with the latest detections outlined and the target in yellow.
 /// Detections update at the detector's pace, so they can trail the live video slightly.
+/// In test mode it shows the test video frames instead of the camera.
 private struct ScanPreviewView: View {
     let session: AVCaptureSession
+    let testVideo: TestVideoPreview?
     let preview: SearchCoordinator.ScanPreview?
+    /// Detector calls per second, shown under the feed.
+    let detectionRate: Double?
 
     var body: some View {
         // Capture frames are 1080 × 1920 when upright, so the preview uses the same 9:16 shape.
-        CameraPreview(session: session)
+        feed
             .aspectRatio(9 / 16, contentMode: .fit)
-            .frame(width: 120)
+            .frame(width: 180)
             .background(.black)
             .overlay {
                 GeometryReader { geometry in
@@ -195,8 +269,32 @@ private struct ScanPreviewView: View {
                     }
                 }
             }
+            .overlay(alignment: .bottom) {
+                if let detectionRate {
+                    Text(String(format: "%.1f fps", detectionRate))
+                        .font(.caption.monospacedDigit().bold())
+                        .foregroundStyle(.yellow)
+                        .padding(.horizontal, 4)
+                        .background(.black.opacity(0.6))
+                        .padding(.bottom, 4)
+                }
+            }
             .clipShape(RoundedRectangle(cornerRadius: 8))
             .overlay(RoundedRectangle(cornerRadius: 8).stroke(.white, lineWidth: 2))
+    }
+
+    /// The camera preview stays attached in both modes; in test mode the video frame covers it.
+    private var feed: some View {
+        ZStack {
+            CameraPreview(session: session)
+            if let testVideo {
+                if let image = testVideo.image {
+                    Image(decorative: image, scale: 1).resizable()
+                } else {
+                    Color.black
+                }
+            }
+        }
     }
 
     private func outline(_ box: SignBoundingBox, in size: CGSize, color: Color, width: CGFloat) -> some View {
