@@ -2,16 +2,19 @@ import AVFoundation
 import CoreImage
 import ImageIO
 
-enum FrameDelivery {
-    case latest
-    case fiveConsecutive
-}
-
 protocol FrameCapturing: Sendable {
     func start() async throws
-    func frames(_ delivery: FrameDelivery) -> AsyncThrowingStream<CapturedFrame, Error>
+    /// Delivers the newest frame each time the consumer asks; frames that arrive in between are dropped.
+    func frames() -> AsyncThrowingStream<CapturedFrame, Error>
     func discardFrames()
+    /// Holds a recorded source at its current position while a sign is read. Frames are not delivered while paused.
+    func setPaused(_ paused: Bool)
     func stop()
+}
+
+extension FrameCapturing {
+    /// A live camera cannot pause the scene, so it keeps running.
+    func setPaused(_ paused: Bool) {}
 }
 
 enum CaptureError: LocalizedError {
@@ -34,7 +37,6 @@ final class CameraCapture: NSObject, FrameCapturing, AVCaptureVideoDataOutputSam
     private let context = CIContext()
     private var rotation: AVCaptureDevice.RotationCoordinator?
     private var consumer: AsyncThrowingStream<CapturedFrame, Error>.Continuation?
-    private var remaining: Int?
 
     func start() async throws {
         guard let deviceID = AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: .back)?.uniqueID
@@ -82,9 +84,8 @@ final class CameraCapture: NSObject, FrameCapturing, AVCaptureVideoDataOutputSam
         output.setSampleBufferDelegate(self, queue: queue)
     }
 
-    func frames(_ delivery: FrameDelivery) -> AsyncThrowingStream<CapturedFrame, Error> {
-        let batch = delivery == .fiveConsecutive
-        return AsyncThrowingStream(bufferingPolicy: batch ? .bufferingOldest(SignBatch.size) : .bufferingNewest(1)) { sink in
+    func frames() -> AsyncThrowingStream<CapturedFrame, Error> {
+        AsyncThrowingStream(bufferingPolicy: .bufferingNewest(1)) { sink in
             queue.async {
                 self.consumer?.finish()
                 guard self.session.isRunning else {
@@ -92,7 +93,6 @@ final class CameraCapture: NSObject, FrameCapturing, AVCaptureVideoDataOutputSam
                     return
                 }
                 self.consumer = sink
-                self.remaining = batch ? SignBatch.size : nil
             }
         }
     }
@@ -111,7 +111,6 @@ final class CameraCapture: NSObject, FrameCapturing, AVCaptureVideoDataOutputSam
     private func finishStream(throwing error: Error? = nil) {
         consumer?.finish(throwing: error)
         consumer = nil
-        remaining = nil
     }
 
     func captureOutput(_ output: AVCaptureOutput, didOutput sampleBuffer: CMSampleBuffer, from connection: AVCaptureConnection) {
@@ -129,9 +128,5 @@ final class CameraCapture: NSObject, FrameCapturing, AVCaptureVideoDataOutputSam
             return
         }
         consumer.yield(CapturedFrame(frame: CameraFrame(image: rgb), timestamp: timestamp))
-        if let remaining {
-            self.remaining = remaining - 1
-            if remaining == 1 { finishStream() }
-        }
     }
 }

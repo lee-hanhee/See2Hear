@@ -19,10 +19,10 @@ struct OrchestrationTests {
 
     @Test("Long searches repeat reminders and then read the acquired sign")
     func searchReminders() async throws {
-        let scan = StreamScript(delivery: .latest, frames:
+        let scan = StreamScript(frames:
             Array(repeating: FramePrediction(boxes: [], detectionDelay: .milliseconds(35)), count: 4)
-            + Array(repeating: FramePrediction(boxes: [box(30)]), count: 3))
-        let rig = try RoundFixture(label: .washroom, scripts: [scan, .read()],
+            + [FramePrediction(boxes: [box(31)], distance: .near), FramePrediction(boxes: [box(32)], distance: .medium)])
+        let rig = try RoundFixture(label: .washroom, scripts: [scan],
                                    searchReminderInterval: .milliseconds(50))
         rig.start()
         defer { rig.coordinator.stop() }
@@ -32,17 +32,18 @@ struct OrchestrationTests {
             .recognized(arrowDirection: nil, distanceToSign: nil)
         ])
         #expect(rig.language.spoken.allSatisfy { $0.query.queryID == rig.query.queryID })
-        #expect(rig.camera.batchTimes.count == 1)
+        #expect(rig.camera.searchTimes.count == 1)
+        #expect(await rig.vision.readBoxes == [31, 32])
     }
 
     @Test("Reminder playback pauses scanning and supports resumption, stop, interruption, and round cancellation",
           arguments: ["resume", "stop", "interrupt", "round"])
     func searchReminderPlayback(action: String) async throws {
-        let scan = StreamScript(delivery: .latest, frames: [
+        let scan = StreamScript(frames: [
             FramePrediction(boxes: [box(30)], detectionDelay: .milliseconds(60)),
-            FramePrediction(boxes: [box(30)]), FramePrediction(boxes: [box(30)]), FramePrediction(boxes: [box(30)])
+            FramePrediction(boxes: [box(31)], distance: .near), FramePrediction(boxes: [box(32)], distance: .medium)
         ])
-        let rig = try RoundFixture(label: .washroom, scripts: [scan, .read()],
+        let rig = try RoundFixture(label: .washroom, scripts: [scan],
                                    searchReminderInterval: .milliseconds(50))
         rig.language.heldEvent = .stillSearching
         rig.start()
@@ -61,7 +62,9 @@ struct OrchestrationTests {
             #expect(rig.language.events == [
                 .searchStarted, .stillSearching, .recognized(arrowDirection: nil, distanceToSign: nil)
             ])
-            #expect(rig.camera.batchTimes.count == 1)
+            #expect(rig.camera.searchTimes.count == 1)
+            // The pre-reminder sighting must not be read with a post-reminder frame.
+            #expect(await rig.vision.readBoxes == [31, 32])
             return
         case "round":
             rig.coordinator.cancelRound()
@@ -74,18 +77,18 @@ struct OrchestrationTests {
             try await until { rig.coordinator.phase == .stopped }
         }
         #expect(rig.language.playbackWasCancelled)
-        #expect(rig.camera.batchTimes.isEmpty)
+        #expect(await rig.vision.readBoxes.isEmpty)
         #expect(rig.language.events == [.searchStarted, .stillSearching])
     }
 
-    @Test("Search start precedes detection; result playback follows five fresh frames and the pulse")
+    @Test("Search start precedes detection; two consecutive sightings are read in place and playback follows the pulse")
     func successfulRound() async throws {
         let rig = try RoundFixture(label: .washroom)
         rig.language.heldEvent = .searchStarted
         rig.start()
         defer { rig.coordinator.stop() }
         try await until { rig.language.events == [.searchStarted] }
-        #expect(rig.camera.batchTimes.isEmpty)
+        #expect(rig.camera.searchTimes.isEmpty)
         #expect(await rig.vision.readBoxes.isEmpty)
         #expect(await rig.vision.detectCount == 0)
         rig.language.releasePlayback()
@@ -94,7 +97,10 @@ struct OrchestrationTests {
         #expect(feedback.query.queryID == rig.query.queryID)
         #expect(feedback.event == .recognized(arrowDirection: .left, distanceToSign: nil))
         #expect(rig.language.spoken.count == 2)
-        #expect(await rig.vision.readBoxes == [32, 33, 34, 35, 36])
+        #expect(await rig.vision.readBoxes == [31, 32])
+        #expect(rig.camera.searchTimes.count == 1)
+        // A recorded source resumes for the search, pauses on the sightings, and resumes once the round ends.
+        #expect(rig.camera.pauses == [false, true, false])
         #expect(rig.haptics.changes.map { HapticStage($0.strength) }.starts(with: [.off, .guiding, .off, .guiding, .high, .off]))
         let high = try #require(rig.haptics.changes.first { $0.strength == .high })
         let end = try #require(rig.haptics.changes.first { $0.strength == .off && $0.time > high.time })
@@ -147,9 +153,8 @@ struct OrchestrationTests {
         let wrong = box(20)
         let requested = box(40)
         let rig = try RoundFixture(label: .gate, requestedGate: 2, scripts: [
-            .search([wrong]), .read(Array(repeating: .gate(1), count: 5), boxes: [wrong]),
-            .search([wrong, requested], gap: 2),
-            .read(Array(repeating: .gate(2), count: 5), boxes: [wrong, requested])
+            .search([wrong], readings: [.gate(1), .gate(1)]),
+            .search([wrong, requested], readings: [.gate(2), .gate(2)], gap: 2)
         ])
         rig.start()
         defer { rig.coordinator.stop() }
@@ -158,7 +163,7 @@ struct OrchestrationTests {
             .searchStarted, .wrongGate(observedGateID: 1), .recognized(arrowDirection: nil, distanceToSign: nil)
         ])
         #expect(rig.language.spoken.allSatisfy { $0.query.queryID == rig.query.queryID })
-        #expect(await rig.vision.readBoxes == Array(repeating: 20, count: 5) + Array(repeating: 40, count: 5))
+        #expect(await rig.vision.readBoxes == [20, 20, 40, 40])
     }
 
     @Test("Suppressed candidates follow movement and become eligible after disappearing")
@@ -169,12 +174,12 @@ struct OrchestrationTests {
         #expect(rejected.eligible([box(22)], at: 4).map(\.x) == [22])
     }
 
-    @Test("Unreadable attempts use fresh votes and can succeed on the third attempt")
+    @Test("Unreadable attempts search again for fresh sightings and can succeed on the third attempt")
     func retrySuccess() async throws {
-        let unreadable: [SignReading?] = [.gate(1), .gate(1), nil, nil, nil]
+        let unreadable: [SignReading?] = [.gate(1), nil]
         let rig = try RoundFixture(label: .gate, requestedGate: 1, scripts: [
-            .search(), .read(unreadable), .read(unreadable, gap: 1),
-            .read(Array(repeating: .gate(1), count: 5), gap: 1)
+            .search(readings: unreadable), .search(readings: unreadable, gap: 1),
+            .search(readings: [.gate(1), .gate(1)], gap: 1)
         ])
         rig.start()
         defer { rig.coordinator.stop() }
@@ -183,14 +188,14 @@ struct OrchestrationTests {
             .searchStarted, .retryingRecognition(retryNumber: .first), .retryingRecognition(retryNumber: .second),
             .recognized(arrowDirection: nil, distanceToSign: nil)
         ])
-        #expect(rig.camera.batchTimes.count == 3)
-        #expect(await rig.vision.readBoxes.count == 15)
+        #expect(rig.camera.searchTimes.count == 3)
+        #expect(await rig.vision.readBoxes.count == 6)
     }
 
     @Test("The third unreadable attempt announces failure and returns to listening")
     func retryFailure() async throws {
         let rig = try RoundFixture(label: .gate, requestedGate: 1, scripts: [
-            .search(), .read(), .read(gap: 1), .read(gap: 1)
+            .search(), .search(gap: 1), .search(gap: 1)
         ])
         rig.start()
         defer { rig.coordinator.stop() }
@@ -199,63 +204,60 @@ struct OrchestrationTests {
             .searchStarted, .retryingRecognition(retryNumber: .first),
             .retryingRecognition(retryNumber: .second), .recognitionFailed
         ])
-        #expect(rig.camera.batchTimes.count == 3)
+        #expect(rig.camera.searchTimes.count == 3)
     }
 
-    @Test("A retry waits for speech and follows the candidate after a playback-length gap")
+    @Test("A retry keeps the source paused during speech and searches again only afterwards")
     func retryPlaybackOrdering() async throws {
         let rig = try RoundFixture(label: .gate, requestedGate: 1, scripts: [
-            .search(), .read(), .read(Array(repeating: .gate(1), count: 5), gap: 1)
+            .search(), .search(readings: [.gate(1), .gate(1)], gap: 1)
         ])
         rig.language.heldEvent = .retryingRecognition(retryNumber: .first)
         rig.start()
         defer { rig.coordinator.stop() }
         try await until { rig.language.events.last == .retryingRecognition(retryNumber: .first) }
-        #expect(rig.camera.batchTimes.count == 1)
+        #expect(rig.camera.searchTimes.count == 1)
+        #expect(rig.camera.pauses.last == true)
         #expect(rig.haptics.changes.last?.strength == .off)
         let releasedAt = ContinuousClock.now
         rig.language.releasePlayback()
         try await until { rig.language.listenCount == 2 }
-        #expect(rig.camera.batchTimes.count == 2)
-        #expect(rig.camera.batchTimes[1] >= releasedAt)
+        #expect(rig.camera.searchTimes.count == 2)
+        #expect(rig.camera.searchTimes[1] >= releasedAt)
         #expect(rig.language.events.last == .recognized(arrowDirection: nil, distanceToSign: nil))
     }
 
-    @Test("Candidate loss announces once and resets attempts before reacquisition")
-    func candidateLoss() async throws {
-        let lost = StreamScript(delivery: .fiveConsecutive, frames: [
-            FramePrediction(boxes: [box(30)], reading: .gate(1)),
-            FramePrediction(boxes: [box(30)], reading: .gate(1)),
-            FramePrediction(boxes: []), FramePrediction(boxes: []), FramePrediction(boxes: [])
-        ], gap: 1)
-        let rig = try RoundFixture(label: .gate, requestedGate: 1, scripts: [
-            .search(), .read(), lost, .search([box(40)]), .read(boxes: [box(40)]),
-            .read(Array(repeating: .gate(1), count: 5), boxes: [box(40)], gap: 1)
-        ])
-        rig.start()
-        defer { rig.coordinator.stop() }
-        try await until { rig.language.listenCount == 2 }
-        #expect(rig.language.events == [
-            .searchStarted, .retryingRecognition(retryNumber: .first), .lostSightOfSign,
-            .retryingRecognition(retryNumber: .first), .recognized(arrowDirection: nil, distanceToSign: nil)
-        ])
-        #expect(rig.camera.batchTimes.count == 4)
-        #expect(rig.language.spoken.allSatisfy { $0.query.queryID == rig.query.queryID })
+    @Test("Reading starts once two consecutive detector outputs contain a box, wherever the boxes are")
+    func sightingStreak() throws {
+        let image = try testImage()
+        func sample(_ time: TimeInterval) -> CapturedFrame { CapturedFrame(frame: CameraFrame(image: image), timestamp: time) }
+        var streak = SightingStreak()
+        // Only a miss restarts the streak; the two boxes need not overlap.
+        let early: [(SignBoundingBox?, TimeInterval)] = [(box(10), 0.0), (nil, 0.1)]
+        for (candidate, time) in early {
+            let confirmed = streak.observe(candidate, in: sample(time))
+            #expect(confirmed == nil)
+        }
+        let first = streak.observe(box(0), in: sample(0.2))
+        #expect(first == nil)
+        let confirmed = streak.observe(box(70), in: sample(0.3))
+        let sightings = try #require(confirmed)
+        #expect(sightings.map(\.track.box.x) == [0, 70])
     }
 
     @Test("Stop during search-start or retry speech prevents further capture",
           arguments: [SearchFeedbackEvent.searchStarted, .retryingRecognition(retryNumber: .first)])
     func stopDuringAnnouncement(event: SearchFeedbackEvent) async throws {
-        let rig = try RoundFixture(label: .gate, requestedGate: 1, scripts: [.search(), .read()])
+        let rig = try RoundFixture(label: .gate, requestedGate: 1, scripts: [.search()])
         rig.language.heldEvent = event
         rig.start()
         defer { rig.coordinator.stop() }
         try await until { rig.language.events.last == event }
-        let batchesBeforeStop = rig.camera.batchTimes.count
+        let searchesBeforeStop = rig.camera.searchTimes.count
         rig.coordinator.stop()
         try await until { rig.coordinator.phase == .stopped }
         #expect(rig.language.playbackWasCancelled)
-        #expect(rig.camera.batchTimes.count == batchesBeforeStop)
+        #expect(rig.camera.searchTimes.count == searchesBeforeStop)
         #expect(!rig.coordinator.isEnabled)
         #expect(rig.haptics.changes.last?.strength == .off)
     }
@@ -392,33 +394,40 @@ struct OrchestrationTests {
         #expect(rig.language.listenCount == 1)
     }
 
-    @Test("A numbered gate only uses distance votes from matching digits")
+    @Test("A numbered gate is confirmed only when both reads agree")
     func gateVotes() throws {
         let query = try #require(SignQuery(queryID: UUID(), label: .gate, requestedGateID: 4))
         var batch = SignBatch(observations: [
-            .init(reading: .gate(4), distance: .medium), .init(reading: .gate(4), distance: .near),
-            .init(reading: .gate(4), distance: .medium), .init(reading: .gate(1), distance: .medium),
+            .init(reading: .gate(4), distance: .medium), .init(reading: .gate(4), distance: .medium)
         ])
         guard case .speak(let feedback) = batch.outcome(for: query) else {
             Issue.record("Expected a confirmed Gate 4")
             return
         }
-        #expect(feedback.event == .recognized(arrowDirection: nil, distanceToSign: nil))
-        batch.observations.removeFirst()
-        guard case .unreadableGate = batch.outcome(for: query) else { Issue.record("Expected unreadable digits"); return }
+        #expect(feedback.event == .recognized(arrowDirection: nil, distanceToSign: .medium))
+        batch.observations[1] = .init(reading: nil, distance: .medium)
+        guard case .unreadableGate = batch.outcome(for: query) else { Issue.record("Expected an abstention to block"); return }
+        batch.observations[1] = .init(reading: .gate(1), distance: .medium)
+        guard case .unreadableGate = batch.outcome(for: query) else { Issue.record("Expected disagreeing digits"); return }
+        batch.observations[0] = .init(reading: .gate(1), distance: .medium)
+        guard case .wrongGate(1) = batch.outcome(for: query) else { Issue.record("Expected Gate 1"); return }
     }
 
-    @Test("A stable destination with an unreadable arrow can be announced, while a lost candidate returns to search")
+    @Test("An unreadable arrow still announces the destination, and disagreeing distances are omitted")
     func missingMetadata() throws {
         let query = try #require(SignQuery(queryID: UUID(), label: .restaurant))
-        var batch = SignBatch(observations: Array(repeating: .init(reading: nil, distance: .near), count: 3))
+        var batch = SignBatch(observations: Array(repeating: .init(reading: nil, distance: .near), count: 2))
         guard case .speak(let feedback) = batch.outcome(for: query) else {
             Issue.record("Expected a visible restaurant")
             return
         }
         #expect(feedback.event == .recognized(arrowDirection: nil, distanceToSign: .near))
-        batch.observations.removeLast()
-        guard case .lostCandidate = batch.outcome(for: query) else { Issue.record("Expected reacquisition"); return }
+        batch.observations[1] = .init(reading: nil, distance: .far)
+        guard case .speak(let unsure) = batch.outcome(for: query) else {
+            Issue.record("Expected a visible restaurant")
+            return
+        }
+        #expect(unsure.event == .recognized(arrowDirection: nil, distanceToSign: nil))
     }
 
     @Test("Guiding closeness rises linearly toward center and is full inside the centered zone")
@@ -451,19 +460,23 @@ private struct FramePrediction {
     var detectionDelay: Duration = .zero
 }
 
+private func testImage() throws -> CGImage {
+    let context = try #require(CGContext(data: nil, width: 100, height: 100, bitsPerComponent: 8,
+                                         bytesPerRow: 400, space: CGColorSpaceCreateDeviceRGB(),
+                                         bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue))
+    return try #require(context.makeImage())
+}
+
+/// One search stream. Each frame carries what the detector finds and what a read of that frame returns.
 private struct StreamScript {
-    let delivery: FrameDelivery
     let frames: [FramePrediction]
     var gap: TimeInterval = 1.0 / 30
 
-    static func search(_ boxes: [SignBoundingBox] = [box(30)], gap: TimeInterval = 1.0 / 30) -> Self {
-        Self(delivery: .latest, frames: Array(repeating: FramePrediction(boxes: boxes), count: 3), gap: gap)
-    }
-
-    static func read(_ readings: [SignReading?] = Array(repeating: nil, count: 5),
-                     boxes: [SignBoundingBox] = [box(30)], gap: TimeInterval = 1.0 / 30) -> Self {
-        let distances: [SignDistanceBand] = [.near, .near, .medium, .medium, .far]
-        return Self(delivery: .fiveConsecutive, frames: readings.enumerated().map { index, reading in
+    /// Two consecutive sightings of the same boxes, which start a read.
+    static func search(_ boxes: [SignBoundingBox] = [box(30)], readings: [SignReading?] = [nil, nil],
+                       gap: TimeInterval = 1.0 / 30) -> Self {
+        let distances: [SignDistanceBand] = [.near, .medium]
+        return Self(frames: readings.enumerated().map { index, reading in
             FramePrediction(boxes: boxes, reading: reading, distance: distances[index])
         }, gap: gap)
     }
@@ -471,34 +484,36 @@ private struct StreamScript {
 
 private final class CameraFixture: FrameCapturing, @unchecked Sendable {
     private let lock = NSLock()
-    private var streams: [(delivery: FrameDelivery, frames: [CapturedFrame])] = []
+    private var streams: [[CapturedFrame]] = []
     private var times: [ContinuousClock.Instant] = []
-    var batchTimes: [ContinuousClock.Instant] { lock.withLock { times } }
+    private var pauseCalls: [Bool] = []
+    /// Frames are distinct images, so the vision fixture can tell which frame a read uses.
+    let allFrames: [CapturedFrame]
+    var searchTimes: [ContinuousClock.Instant] { lock.withLock { times } }
+    var pauses: [Bool] { lock.withLock { pauseCalls } }
 
     init(scripts: [StreamScript]) throws {
-        let context = try #require(CGContext(data: nil, width: 100, height: 100, bitsPerComponent: 8,
-                                             bytesPerRow: 400, space: CGColorSpaceCreateDeviceRGB(),
-                                             bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue))
-        let image = try #require(context.makeImage())
         var timestamp = 0.0
         for script in scripts {
             timestamp += script.gap
             var frames: [CapturedFrame] = []
             for _ in script.frames {
-                frames.append(CapturedFrame(frame: CameraFrame(image: image), timestamp: timestamp))
+                frames.append(CapturedFrame(frame: CameraFrame(image: try testImage()), timestamp: timestamp))
                 timestamp += 1.0 / 30
             }
-            streams.append((script.delivery, frames))
+            streams.append(frames)
         }
+        allFrames = streams.flatMap { $0 }
     }
 
     func start() async throws {}
     func stop() {}
     func discardFrames() {}
+    func setPaused(_ paused: Bool) { lock.withLock { pauseCalls.append(paused) } }
 
-    func frames(_ delivery: FrameDelivery) -> AsyncThrowingStream<CapturedFrame, Error> {
-        let next = lock.withLock { () -> (delivery: FrameDelivery, frames: [CapturedFrame])? in
-            if delivery == .fiveConsecutive { times.append(.now) }
+    func frames() -> AsyncThrowingStream<CapturedFrame, Error> {
+        let next = lock.withLock { () -> [CapturedFrame]? in
+            times.append(.now)
             return streams.isEmpty ? nil : streams.removeFirst()
         }
         return AsyncThrowingStream { continuation in
@@ -507,23 +522,21 @@ private final class CameraFixture: FrameCapturing, @unchecked Sendable {
                 continuation.finish(throwing: CaptureError.unavailable)
                 return
             }
-            #expect(delivery == next.delivery)
-            for frame in next.frames { continuation.yield(frame) }
+            for frame in next { continuation.yield(frame) }
             continuation.finish()
         }
     }
 }
 
 private actor VisionFixture: VisionModelInvoking {
-    private var predictions: [FramePrediction]
-    private var current: FramePrediction?
+    private var predictions: [ObjectIdentifier: FramePrediction]
     private var delay: Bool
     private var pending: CheckedContinuation<Void, Never>?
     private(set) var readBoxes: [Int] = []
     private(set) var detectCount = 0
 
-    init(predictions: [FramePrediction], delayReaders: Bool) {
-        self.predictions = predictions
+    init(frameIDs: [ObjectIdentifier], predictions: [FramePrediction], delayReaders: Bool) {
+        self.predictions = Dictionary(uniqueKeysWithValues: zip(frameIDs, predictions))
         delay = delayReaders
     }
 
@@ -533,10 +546,12 @@ private actor VisionFixture: VisionModelInvoking {
         pending = nil
     }
 
+    private func prediction(for frame: CameraFrame) throws -> FramePrediction {
+        try #require(predictions[ObjectIdentifier(frame.image)])
+    }
+
     func detect(frame: CameraFrame, category: SignLabel) async throws -> [SignBoundingBox] {
-        let prediction = try #require(predictions.first)
-        predictions.removeFirst()
-        current = prediction
+        let prediction = try prediction(for: frame)
         detectCount += 1
         if prediction.detectionDelay > .zero { try await Task.sleep(for: prediction.detectionDelay) }
         return prediction.boxes
@@ -545,11 +560,11 @@ private actor VisionFixture: VisionModelInvoking {
     func readSign(frame: CameraFrame, category: SignLabel, box: SignBoundingBox) async throws -> SignReading? {
         if delay { await withCheckedContinuation { pending = $0 } }
         readBoxes.append(box.x)
-        return try #require(current).reading
+        return try prediction(for: frame).reading
     }
 
     func estimateDistance(frame: CameraFrame, category: SignLabel, box: SignBoundingBox) throws -> SignDistanceBand {
-        try #require(current).distance
+        try prediction(for: frame).distance
     }
 }
 
@@ -640,19 +655,16 @@ private struct RoundFixture {
          scripts: [StreamScript]? = nil, searchReminderInterval: Duration = .seconds(10)) throws {
         query = try #require(SignQuery(queryID: UUID(), label: label, requestedGateID: requestedGate))
         language = LanguageFixture(query: query)
-        let guidance = StreamScript(delivery: .latest, frames: [
-            FramePrediction(boxes: [box(30)]), FramePrediction(boxes: [box(30)]), FramePrediction(boxes: []),
-            FramePrediction(boxes: [box(30)]), FramePrediction(boxes: [box(30)]), FramePrediction(boxes: [box(30)])
+        // A sighting, a miss, then two overlapping sightings that start the read.
+        let readings: [SignReading?] = label == .gate ? [.gate(1), .gate(1)] : [.arrow(.left), .arrow(.left)]
+        let guidance = StreamScript(frames: [
+            FramePrediction(boxes: [box(30)]), FramePrediction(boxes: []),
+            FramePrediction(boxes: [box(31)], reading: readings[0], distance: .near),
+            FramePrediction(boxes: [box(32)], reading: readings[1], distance: .medium)
         ])
-        let readings: [SignReading?] = label == .gate ? Array(repeating: .gate(1), count: 5)
-            : [.arrow(.left), .arrow(.left), .arrow(.left), nil, nil]
-        let distances: [SignDistanceBand] = [.near, .near, .medium, .medium, .far]
-        let read = StreamScript(delivery: .fiveConsecutive, frames: readings.enumerated().map { index, reading in
-            FramePrediction(boxes: [box(0), box(32 + index)], reading: reading, distance: distances[index])
-        })
-        let streams = scripts ?? [guidance, read]
+        let streams = scripts ?? [guidance]
         camera = try CameraFixture(scripts: streams)
-        vision = VisionFixture(predictions: streams.flatMap(\.frames), delayReaders: delayReaders)
+        vision = VisionFixture(frameIDs: camera.allFrames.map { ObjectIdentifier($0.frame.image) }, predictions: streams.flatMap(\.frames), delayReaders: delayReaders)
         coordinator = SearchCoordinator(camera: camera, speech: language, vision: vision, haptics: haptics,
                                         pulseDuration: pulse, searchReminderInterval: searchReminderInterval)
     }
