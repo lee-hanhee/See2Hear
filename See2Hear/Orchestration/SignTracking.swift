@@ -50,9 +50,26 @@ struct RejectedSigns {
 
 private extension SignBoundingBox {
     var rect: CGRect { CGRect(x: x, y: y, width: width, height: height) }
-    var centered: Bool {
-        abs(rect.midX / Double(frameWidth) - 0.5) <= 0.12
-            && abs(rect.midY / Double(frameHeight) - 0.5) <= 0.12
+    var centered: Bool { centeringOffset.x <= Self.centeredTolerance && centeringOffset.y <= Self.centeredTolerance }
+}
+
+extension SignBoundingBox {
+    /// Fraction of the frame size that still counts as centered on each axis.
+    fileprivate static let centeredTolerance = 0.12
+
+    /// Distance of the box center from the frame center on each axis, as a fraction of the frame size (0...0.5).
+    fileprivate var centeringOffset: (x: Double, y: Double) {
+        (abs((Double(x) + Double(width) / 2) / Double(frameWidth) - 0.5),
+         abs((Double(y) + Double(height) / 2) / Double(frameHeight) - 0.5))
+    }
+
+    /// 1 inside the centered zone, falling linearly to 0 at a frame corner.
+    /// Both axes count, so moving toward center along either one strengthens the feedback.
+    var centeringCloseness: Double {
+        let excessX = max(0, centeringOffset.x - Self.centeredTolerance)
+        let excessY = max(0, centeringOffset.y - Self.centeredTolerance)
+        let maxExcess = (0.5 - Self.centeredTolerance) * 2.0.squareRoot()
+        return 1 - (excessX * excessX + excessY * excessY).squareRoot() / maxExcess
     }
 }
 

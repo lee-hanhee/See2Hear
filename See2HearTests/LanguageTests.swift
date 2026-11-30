@@ -62,7 +62,7 @@ struct LanguageTests {
     }
 
     @Test("Scripted conversations order capture, model replies, and playback", arguments: [
-        (["find a washroom"], [#"{"kind":"ready","label":"washroom"}"#], SignLabel.washroom, Optional<Int>.none),
+        (["somewhere to wash my hands"], [#"{"kind":"ready","label":"washroom"}"#], SignLabel.washroom, Optional<Int>.none),
         (["I need help", "A gate", "Five"], [
             #"{"kind":"clarify","message":"Which destination?"}"#,
             #"{"kind":"clarify","message":"Which gate number?"}"#,
@@ -143,6 +143,36 @@ struct LanguageTests {
         #expect(heard == ["I need a gate", "Five"])
         #expect(questions == ["Which gate number?"])
         #expect(query.requestedGateID == 5)
+    }
+
+    @Test("Clear spoken requests resolve without the model", arguments: [
+        ("i am looking for gate one", SignLabel.gate, Optional(1)),
+        ("I'm looking for Gate 1.", .gate, 1),
+        ("take me to gate number six", .gate, 6),
+        ("gate no. 3", .gate, 3),
+        ("the first gate", .gate, nil),
+        ("gate first", .gate, 1),
+        ("Gate 2nd", .gate, 2),
+        ("gate won", .gate, 1),
+        ("where is the bathroom", .washroom, nil),
+        ("I want to eat", .restaurant, nil)
+    ])
+    @MainActor
+    func clearRequestsSkipModel(transcript: String, label: SignLabel, gateID: Int?) async throws {
+        var utterances = [transcript, "Gate 4"]
+        var responded = 0
+        let query = try await resolveQueryConversation(
+            capture: { try #require(utterances.isEmpty ? nil : utterances.removeFirst()) },
+            respond: { _ in
+                responded += 1
+                return #"{"kind":"clarify","message":"Which gate number?"}"#
+            },
+            speak: { _ in }
+        )
+        #expect(query.label == label)
+        // "the first gate" has no number after "gate", so the model asks and the follow-up resolves it.
+        #expect(query.requestedGateID == (gateID ?? (label == .gate ? 4 : nil)))
+        #expect(responded == (gateID == nil && label == .gate ? 1 : 0))
     }
 
     @Test("Invalid replies end the conversation without another capture or playback")
@@ -233,7 +263,7 @@ struct LanguageTests {
         var response: CheckedContinuation<String, Never>?
         let task = Task {
             try await resolveQueryConversation(
-                capture: { "Gate five" },
+                capture: { "A gate" },
                 respond: { _ in
                     await withCheckedContinuation {
                         response = $0
