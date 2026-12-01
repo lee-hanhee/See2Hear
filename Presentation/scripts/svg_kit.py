@@ -87,8 +87,9 @@ ICON_SHAPES: dict[str, str] = {
     "arrow_up": '<path d="M0 12 V-11 M-9 -3 L0 -12 L9 -3"/>',
     "arrow_right": '<path d="M-12 0 H11 M3 -9 L12 0 L3 9"/>',
     "gate": (
-        '<rect x="-16" y="-12" width="32" height="24" rx="4"/>'
-        '<path d="M-16 -2 H16 M-8 5 H8"/>'
+        '<rect x="-16" y="-14" width="32" height="21" rx="3"/>'
+        '<path d="M0 7 V13 M-6 13 H6"/>'
+        '<path d="M0 -10 V3 M-8 -3 L0 -6 L8 -3 M-3 2 L0 0 L3 2"/>'
     ),
     "restaurant": (
         '<path d="M-9 -14 V-3 A4 4 0 0 0 -5 1 V14 M-13 -14 V-5 M-5 -14 V-5"/>'
