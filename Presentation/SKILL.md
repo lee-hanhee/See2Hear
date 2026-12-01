@@ -16,19 +16,20 @@ Plug every new section directly into the existing reproducible pipeline (zero ex
 ```text
 Presentation/
   scripts/
-    svg_kit.py                  # Shared design kit (palette, icons, embedded Lato WOFF2, primitives)
-    build_background.py         # (TODO) Section 0 -> svg/background/      (4 slides)
-    build_dataset.py            # (TODO) Section 1 -> svg/dataset/         (4 slides)
-    build_interactions.py       # Done   Section 2 -> svg/interactions/    (2 slides)
+    svg_kit.py                  # Shared design kit (palette, 31 icons, embedded Lato WOFF2, primitives)
+    build_background.py         # Done   Section 0 -> svg/background/       (title + 3 slides)
+    build_dataset.py            # Done*  Section 1 -> svg/dataset/          (Video 3 done; Audio 2 TODO)
+    build_interactions.py       # Done   Section 2 -> svg/interactions/     (2 slides)
     build_user_interaction.py   # Done   Section 3 -> svg/user_interaction/ (4 slides x photo/ & vector/)
-    build_implementation.py     # Done   Section 4 -> svg/implementation/  (8 slides)
-    build_evaluation.py         # (TODO) Section 5 -> svg/evaluation/      (8 slides)
-    build_final_presentation.py # Master runner: builds all sections + validates XML/viewBox/Lato/words
-  svg/<section>/                # Generated 1600x900 SVGs (one per slide)
+    build_implementation.py     # Done   Section 4 -> svg/implementation/   (8 slides)
+    build_evaluation.py         # (TODO) Section 5 -> svg/evaluation/       (7 slides)
+    build_final_presentation.py # Master runner: builds SVGs, enforces <=20w cap, exports --png
+  svg/<section>/                # Generated 1600x900 SVGs (plus standalone icons in svg/icons/)
+  png/<section>/                # Generated 1600x900 PNGs ready to drag into Google Slides
   final_slides.md               # Single source of truth for claim titles, SVG links, and 20s scripts
 ```
 
-**Integration rule:** Every `build_<section>.py` must expose `build_all() -> list[Path]`, register itself inside `build_final_presentation.py`, and append its slides to `Presentation/final_slides.md`.
+**Integration rule:** Every `build_<section>.py` must expose `build_all() -> list[Path]`, register itself inside `build_final_presentation.py`, and append its slides to `Presentation/final_slides.md`. Run with `--png` to refresh `Presentation/png/<section>/`.
 
 ---
 
@@ -51,20 +52,19 @@ Never invent ad-hoc hex colors, external fonts, or matplotlib styles for new fin
 
 ---
 
-## 3. Visual Concision & Goldilocks Balance Rules
+## 3. Visual Concision & Icon-First Rules (**≤ 20 Words MAX**)
 
-Aim for **~35–60 words inside an SVG** — *concise, never cryptic, never dumbed down*. Apply these hard-won lessons from our review passes:
+Every SVG **MUST stay at 20 words MAXIMUM — ideally under 10 words**. Let icons, real photos, waveforms, charts, and visual layouts carry the picture while the **20-second spoken transcript** fills in all context:
 
-1. **No reading-vs-listening competition:** Never put paragraphs or walls of full sentences inside an SVG. Where real spoken examples help comprehension (like `04_language_feedback.svg`), show **at most 1 short verbatim quote per row** (3 total, not 6).
-2. **Never strip the "why" to hit a word count:** Keep short functional anchors so a listener who zones back in mid-slide still understands immediately:
-   - Use **active verbs** inside controller/hub boxes (`Tracks active request`, `Routes frames to Vision`, `Triggers speech & haptics` — NOT bare nouns like `Active request` or cryptic `Track · Lock · Vote`).
-   - Keep **concurrency & purpose cues** (`Parallel`, `Hold steady`, `Context / Clarity / Scale`, `User / See2Hear`).
-   - Keep **plain-English arrow labels** (`Frame + target`, `Sign info`, `Live camera frames`, `Vibration`) rather than Swift class/struct names (`SearchCoordinator`, `SignQuery`, `.latest`).
-3. **Collapse repetition, keep exact math:** If 3 categories flow through the same model architecture, merge arrows into one shared node with a clear count pill (`YOLO11n Sign Detector · 3 category models`, `3 + 3 + 3 = 9 Core ML Models`) instead of repeating identical boxes three times.
-4. **One consistent unit convention per slide:** Never mix `Med` on one element and `5–15 m` on another (`05_orchestration_centering_voting.svg` uses `5–15 m` / `> 15 m` on both the 5 vote tiles and the verdict card).
-5. **Show mechanics visually instead of generic icons:** Draw 3 layered overlapping boxes (`t1`, `t2`, `t3`) inside the `Middle 24% zone` rather than generic checkmark boxes; draw actual waveforms & progression bars for signal/haptic/latency slides.
-6. **Wayfinding for re-entry:** Multi-step sequences use a persistent top step bar (`draw_step_bar`) or subtle top-right section/subsystem breadcrumb (`draw_zoom_breadcrumb`) so anyone who loses track can re-orient in < 1 second.
-7. **Strict technical honesty:** Match the shipped codebase and real measurements. Never claim unmeasured physical-iPhone latency as measured, never fabricate numbers, and position See2Hear accurately as an **adapted Approach 1 task-specific on-device pipeline** (never a hybrid VLR).
+1. **Icon-first replacement wherever self-evident:** Use the 31 crisp stroked vector icons in `svg_kit.py` (also exported standalone to `Presentation/svg/icons/`):
+   - Universal icons (`mic`, `camera`, `eye`, `speaker`, `vibrate`, `washroom`, `restaurant`, `gate`, `plane`, `wifi_off`, `check`, `cross`, `retry`, `lock`, `← ↑ →`) replace words completely (**0 words**).
+   - Abstract engineering concepts (`YOLO11n`, `Parser`, `Qwen2.5-1.5B`, `+450 Synth`, `5–15 m`, `2 / 2`) pair an icon with a **1–2 word technical anchor** so viewers never have to guess.
+2. **Icon-only wayfinding chrome (0 words):** Use `draw_step_bar` (4 icon circles) and `draw_zoom_breadcrumb` (4 icon circles) so wayfinding adds **0 words**, and `draw_subsystem_minimap` (4 subsystem icons + 1-word names = **4 words total**).
+3. **No sentences or prose subtitles:** Never put full sentences, bullet lists, or explainer subtitles inside boxes. For spoken examples (`04_language_feedback`), show 2–3 word snippets and speak the full verbatim line aloud.
+4. **One consistent unit convention per slide:** Never mix `Med` on one tile and `5–15 m` on another.
+5. **Show mechanics visually:** Draw 2 layered overlapping frames (`t1`, `t2`), actual ramping haptic waveforms, real airport frames, and clean native SVG bar charts instead of text boxes.
+6. **Strict technical honesty:** Match the shipped codebase and real measurements. Never claim unmeasured physical-iPhone latency as measured, never fabricate numbers, and position See2Hear accurately as an **adapted Approach 1 task-specific on-device pipeline** (never a hybrid VLR).
+7. **Automated enforcement:** `build_final_presentation.py` fails automatically if any managed SVG exceeds **20 words**.
 
 ---
 
@@ -127,9 +127,9 @@ Then register `build_<section>.build_all()` inside `Presentation/scripts/build_f
 
 Before declaring any new or modified slide complete, run all four checks:
 
-1. **Regenerate & validate XML / viewBox / Lato / word counts:**
+1. **Regenerate SVGs, enforce `≤ 20 words`, and export `Presentation/png/`:**
    ```sh
-   python3 Presentation/scripts/build_final_presentation.py
+   python3 Presentation/scripts/build_final_presentation.py --png
    ```
 2. **Validate `Presentation/final_slides.md` titles (7–9 words), scripts (45–54 words), and SVG links:**
    ```sh

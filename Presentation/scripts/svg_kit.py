@@ -16,6 +16,7 @@ from typing import Iterable, Sequence
 REPO_ROOT = Path(__file__).resolve().parents[2]
 PRES_ROOT = Path(__file__).resolve().parents[1]
 SVG_OUT = PRES_ROOT / "svg"
+PNG_OUT = PRES_ROOT / "png"
 FONT_SOURCE_SVG = PRES_ROOT / "reports" / "svg" / "architecture.svg"
 
 # See2Hear house palette (matches architecture.svg, methods.svg, cover.svg)
@@ -43,6 +44,123 @@ FONT_FAMILY = "Lato, Helvetica, Arial, sans-serif"
 
 _CACHED_LATO_CSS: str | None = None
 
+# 31 crisp stroked vector icons (centered at 0,0 in roughly -20..+20 space)
+ICON_SHAPES: dict[str, str] = {
+    "mic": (
+        '<rect x="-6.5" y="-16" width="13" height="22" rx="6.5"/>'
+        '<path d="M-12.5 -2 V1 A12.5 12.5 0 0 0 12.5 1 V-2 M0 13.5 V19 M-6 19 H6"/>'
+    ),
+    "camera": (
+        '<path d="M-18 -9 H-9 L-5.5 -15 H5.5 L9 -9 H18 V14 H-18 Z"/>'
+        '<circle cx="0" cy="2.5" r="6.8"/>'
+    ),
+    "eye": (
+        '<path d="M-19 0 Q0 -14 19 0 Q0 14 -19 0 Z"/>'
+        '<circle cx="0" cy="0" r="5.5"/>'
+    ),
+    "vibrate": (
+        '<rect x="-8.5" y="-16" width="17" height="32" rx="3.8"/>'
+        '<path d="M-15.5 -8 Q-20 0 -15.5 8 M15.5 -8 Q20 0 15.5 8"/>'
+        '<path d="M-21 -12 Q-27 0 -21 12 M21 -12 Q27 0 21 12" opacity="0.65"/>'
+    ),
+    "speaker": (
+        '<path d="M-16 -6 H-8 L2 -14 V14 L-8 6 H-16 Z"/>'
+        '<path d="M8 -6.5 Q13 0 8 6.5 M13 -11.5 Q20 0 13 11.5"/>'
+    ),
+    "hub": (
+        '<circle cx="0" cy="0" r="6.5"/>'
+        '<circle cx="-14" cy="-12" r="3.5"/><circle cx="14" cy="-12" r="3.5"/>'
+        '<circle cx="-14" cy="12" r="3.5"/><circle cx="14" cy="12" r="3.5"/>'
+        '<path d="M-5 -4.5 L-11 -9.5 M5 -4.5 L11 -9.5 M-5 4.5 L-11 9.5 M5 4.5 L11 9.5"/>'
+    ),
+    "target": (
+        '<path d="M-16 -7 V-16 H-7 M7 -16 H16 V-7 M16 7 V16 H7 M-7 16 H-16 V7"/>'
+        '<circle cx="0" cy="0" r="4.5"/>'
+    ),
+    "check": '<path d="M-11 1 L-3 9 L12 -8"/>',
+    "cross": '<path d="M-9 -9 L9 9 M9 -9 L-9 9"/>',
+    "retry": (
+        '<path d="M-11 -4 A12 12 0 1 1 -10 7"/>'
+        '<path d="M-15 -10 L-11 -3 L-4 -6"/>'
+    ),
+    "arrow_left": '<path d="M12 0 H-11 M-3 -9 L-12 0 L-3 9"/>',
+    "arrow_up": '<path d="M0 12 V-11 M-9 -3 L0 -12 L9 -3"/>',
+    "arrow_right": '<path d="M-12 0 H11 M3 -9 L12 0 L3 9"/>',
+    "gate": (
+        '<rect x="-16" y="-12" width="32" height="24" rx="4"/>'
+        '<path d="M-16 -2 H16 M-8 5 H8"/>'
+    ),
+    "restaurant": (
+        '<path d="M-9 -14 V-3 A4 4 0 0 0 -5 1 V14 M-13 -14 V-5 M-5 -14 V-5"/>'
+        '<path d="M7 -14 V14 M7 -14 Q14 -10 13 0 H7"/>'
+    ),
+    "washroom": (
+        '<circle cx="-7" cy="-11" r="3.5"/><path d="M-7 -6 V4 M-11 -3 H-3 M-10 13 L-7 4 L-4 13"/>'
+        '<circle cx="7" cy="-11" r="3.5"/><path d="M7 -6 L3 5 H11 L7 -6 M5 5 V13 M9 5 V13"/>'
+    ),
+    "brain": (
+        '<rect x="-14" y="-14" width="28" height="28" rx="6"/>'
+        '<circle cx="-5" cy="-4" r="2.2"/><circle cx="5" cy="-4" r="2.2"/><circle cx="0" cy="6" r="2.2"/>'
+        '<path d="M-3 -3 L3 -3 M-4 -2 L-1 4 M4 -2 L1 4"/>'
+    ),
+    "phone": (
+        '<rect x="-10" y="-17" width="20" height="34" rx="4"/>'
+        '<path d="M-4 12 H4"/>'
+    ),
+    "search": (
+        '<circle cx="-3" cy="-3" r="10"/>'
+        '<path d="M4.5 4.5 L14 14"/>'
+    ),
+    # 12 new icons for icon-first visual design
+    "wifi_off": (
+        '<path d="M-15 -3 Q0 -15 15 -3 M-10 3 Q0 -5 10 3 M-4 9 Q0 6 4 9"/>'
+        '<circle cx="0" cy="14" r="1.8"/>'
+        '<path d="M-15 -14 L15 16"/>'
+    ),
+    "video": (
+        '<rect x="-17" y="-11" width="24" height="22" rx="4"/>'
+        '<path d="M7 -5 L17 -10 V10 L7 5 Z"/>'
+    ),
+    "distance": (
+        '<path d="M-15 0 H15 M-15 -8 V8 M15 -8 V8"/>'
+        '<path d="M-9 -5 L-15 0 L-9 5 M9 -5 L15 0 L9 5"/>'
+    ),
+    "bbox": (
+        '<rect x="-14" y="-11" width="28" height="22" rx="3" stroke-dasharray="5 4"/>'
+        '<rect x="-17" y="-14" width="6" height="6" rx="1"/>'
+        '<rect x="11" y="8" width="6" height="6" rx="1"/>'
+    ),
+    "synth": (
+        '<path d="M0 -16 L3 -4 L15 0 L3 4 L0 16 L-3 4 L-15 0 L-3 -4 Z"/>'
+        '<path d="M12 -13 V-7 M9 -10 H15"/>'
+    ),
+    "bolt": '<path d="M2 -16 L-11 2 H-1 L-3 16 L11 -2 H1 Z"/>',
+    "chat": (
+        '<path d="M-16 -12 H16 V8 H-4 L-12 15 V8 H-16 Z"/>'
+        '<path d="M-8 -4 H8 M-8 2 H4"/>'
+    ),
+    "lock": (
+        '<rect x="-12" y="-2" width="24" height="17" rx="4"/>'
+        '<path d="M-7 -2 V-8 A7 7 0 0 1 7 -8 V-2"/>'
+    ),
+    "shield": (
+        '<path d="M0 -16 L14 -10 V1 C14 9 7 14 0 17 C-7 14 -14 9 -14 1 V-10 Z"/>'
+        '<path d="M-5 1 L-1 5 L6 -4"/>'
+    ),
+    "tap": (
+        '<circle cx="0" cy="-4" r="6"/>'
+        '<path d="M-12 -4 A12 12 0 0 1 12 -4"/>'
+        '<path d="M0 2 V16 M-6 11 L0 16 L6 11"/>'
+    ),
+    "plane": (
+        '<path d="M0 -16 V15 M-15 1 L0 -6 L15 1 M-6 12 L0 9 L6 12"/>'
+    ),
+    "parallel": (
+        '<path d="M-16 0 H-6 L2 -10 H15 M-6 0 L2 10 H15"/>'
+        '<path d="M10 -14 L15 -10 L10 -6 M10 6 L15 10 L10 14"/>'
+    ),
+}
+
 
 def extract_lato_css() -> str:
     """Return the embedded Lato WOFF2 @font-face CSS from architecture.svg."""
@@ -54,6 +172,25 @@ def extract_lato_css() -> str:
             raise RuntimeError(f"Could not find embedded Lato <style> in {FONT_SOURCE_SVG}")
         _CACHED_LATO_CSS = match.group(1)
     return _CACHED_LATO_CSS
+
+
+def export_standalone_icons(out_dir: Path | None = None) -> list[Path]:
+    """Export all 31 icons as standalone transparent 64x64 SVGs for reuse."""
+    target = out_dir or (SVG_OUT / "icons")
+    target.mkdir(parents=True, exist_ok=True)
+    written: list[Path] = []
+    for name, body in sorted(ICON_SHAPES.items()):
+        svg = (
+            f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" '
+            f'role="img" aria-label="{esc(name)} icon">\n'
+            f'  <g transform="translate(32 32) scale(1.25)" fill="none" stroke="{NAVY}" '
+            f'stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">{body}</g>\n'
+            f"</svg>\n"
+        )
+        path = target / f"{name}.svg"
+        path.write_text(svg, encoding="utf-8")
+        written.append(path)
+    return written
 
 
 def esc(value: str) -> str:
@@ -78,7 +215,6 @@ class SvgCanvas:
         self._body: list[str] = []
         self._clip_counter = 0
 
-        # Standard arrowheads in house palette colors
         for name, color in [
             ("arrow-navy", NAVY),
             ("arrow-orange", ORANGE),
@@ -92,14 +228,12 @@ class SvgCanvas:
                 f'<path d="M0 0.8 L9.5 5 L0 9.2 z" fill="{color}"/></marker>'
             )
 
-        # Subtle soft drop shadow for phone mockups & hero callouts
         self._defs.append(
             '<filter id="soft-shadow" x="-12%" y="-10%" width="124%" height="126%">'
             '<feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#1F2C47" flood-opacity="0.12"/>'
             "</filter>"
         )
 
-        # Pure white slide background
         self.add(f'<rect width="{width}" height="{height}" fill="{WHITE}"/>')
 
     def next_clip_id(self, prefix: str = "clip") -> str:
@@ -317,7 +451,6 @@ class SvgCanvas:
         if highlight_ring:
             self.rect(x - 4, y - 4, w + 8, h + 8, fill="none", stroke=highlight_ring, stroke_w=3.2, rx=rx + 3)
         self.rect(x, y, w, h, fill=NAVY, stroke=None, rx=rx)
-        # Signature left vertical accent strip with matching rounded corners
         r = min(bar_w, rx)
         self.add(
             f'<path d="M{x + bar_w:.1f} {y:.1f} '
@@ -342,7 +475,6 @@ class SvgCanvas:
 
         if not blocks:
             return
-        # Vertical centering using baseline approximations
         heights = [b[1] for b in blocks]
         gaps = []
         for idx in range(len(blocks) - 1):
@@ -391,7 +523,7 @@ class SvgCanvas:
         self.text(cx, cy + size * 0.34, label, size=size, weight=weight, color=text_color, anchor="middle")
 
     # ------------------------------------------------------------------
-    # Clean stroked vector icon library (matching architecture.svg / methods.svg)
+    # Clean stroked vector icon library
     # ------------------------------------------------------------------
 
     def icon(
@@ -403,81 +535,14 @@ class SvgCanvas:
         scale: float = 1.0,
         stroke_w: float = 2.8,
     ) -> None:
+        if name not in ICON_SHAPES:
+            raise ValueError(f"Unknown icon: {name}")
         g_open = (
             f'<g transform="translate({cx:.1f} {cy:.1f}) scale({scale:.3f})" '
             f'fill="none" stroke="{color}" stroke-width="{stroke_w:.1f}" '
             f'stroke-linecap="round" stroke-linejoin="round">'
         )
-        shapes = {
-            "mic": (
-                '<rect x="-6.5" y="-16" width="13" height="22" rx="6.5"/>'
-                '<path d="M-12.5 -2 V1 A12.5 12.5 0 0 0 12.5 1 V-2 M0 13.5 V19 M-6 19 H6"/>'
-            ),
-            "camera": (
-                '<path d="M-18 -9 H-9 L-5.5 -15 H5.5 L9 -9 H18 V14 H-18 Z"/>'
-                '<circle cx="0" cy="2.5" r="6.8"/>'
-            ),
-            "eye": (
-                '<path d="M-19 0 Q0 -14 19 0 Q0 14 -19 0 Z"/>'
-                '<circle cx="0" cy="0" r="5.5"/>'
-            ),
-            "vibrate": (
-                '<rect x="-8.5" y="-16" width="17" height="32" rx="3.8"/>'
-                '<path d="M-15.5 -8 Q-20 0 -15.5 8 M15.5 -8 Q20 0 15.5 8"/>'
-                '<path d="M-21 -12 Q-27 0 -21 12 M21 -12 Q27 0 21 12" opacity="0.65"/>'
-            ),
-            "speaker": (
-                '<path d="M-16 -6 H-8 L2 -14 V14 L-8 6 H-16 Z"/>'
-                '<path d="M8 -6.5 Q13 0 8 6.5 M13 -11.5 Q20 0 13 11.5"/>'
-            ),
-            "hub": (
-                '<circle cx="0" cy="0" r="6.5"/>'
-                '<circle cx="-14" cy="-12" r="3.5"/><circle cx="14" cy="-12" r="3.5"/>'
-                '<circle cx="-14" cy="12" r="3.5"/><circle cx="14" cy="12" r="3.5"/>'
-                '<path d="M-5 -4.5 L-11 -9.5 M5 -4.5 L11 -9.5 M-5 4.5 L-11 9.5 M5 4.5 L11 9.5"/>'
-            ),
-            "target": (
-                '<path d="M-16 -7 V-16 H-7 M7 -16 H16 V-7 M16 7 V16 H7 M-7 16 H-16 V7"/>'
-                '<circle cx="0" cy="0" r="4.5"/>'
-            ),
-            "check": '<path d="M-11 1 L-3 9 L12 -8"/>',
-            "cross": '<path d="M-9 -9 L9 9 M9 -9 L-9 9"/>',
-            "retry": (
-                '<path d="M-11 -4 A12 12 0 1 1 -10 7"/>'
-                '<path d="M-15 -10 L-11 -3 L-4 -6"/>'
-            ),
-            "arrow_left": '<path d="M12 0 H-11 M-3 -9 L-12 0 L-3 9"/>',
-            "arrow_up": '<path d="M0 12 V-11 M-9 -3 L0 -12 L9 -3"/>',
-            "arrow_right": '<path d="M-12 0 H11 M3 -9 L12 0 L3 9"/>',
-            "gate": (
-                '<rect x="-16" y="-12" width="32" height="24" rx="4"/>'
-                '<path d="M-16 -2 H16 M-8 5 H8"/>'
-            ),
-            "restaurant": (
-                '<path d="M-9 -14 V-3 A4 4 0 0 0 -5 1 V14 M-13 -14 V-5 M-5 -14 V-5"/>'
-                '<path d="M7 -14 V14 M7 -14 Q14 -10 13 0 H7"/>'
-            ),
-            "washroom": (
-                '<circle cx="-7" cy="-11" r="3.5"/><path d="M-7 -6 V4 M-11 -3 H-3 M-10 13 L-7 4 L-4 13"/>'
-                '<circle cx="7" cy="-11" r="3.5"/><path d="M7 -6 L3 5 H11 L7 -6 M5 5 V13 M9 5 V13"/>'
-            ),
-            "brain": (
-                '<rect x="-14" y="-14" width="28" height="28" rx="6"/>'
-                '<circle cx="-5" cy="-4" r="2.2"/><circle cx="5" cy="-4" r="2.2"/><circle cx="0" cy="6" r="2.2"/>'
-                '<path d="M-3 -3 L3 -3 M-4 -2 L-1 4 M4 -2 L1 4"/>'
-            ),
-            "phone": (
-                '<rect x="-10" y="-17" width="20" height="34" rx="4"/>'
-                '<path d="M-4 12 H4"/>'
-            ),
-            "search": (
-                '<circle cx="-3" cy="-3" r="10"/>'
-                '<path d="M4.5 4.5 L14 14"/>'
-            ),
-        }
-        if name not in shapes:
-            raise ValueError(f"Unknown icon: {name}")
-        self.add(f"{g_open}{shapes[name]}</g>")
+        self.add(f"{g_open}{ICON_SHAPES[name]}</g>")
 
     def icon_badge(
         self,
@@ -528,67 +593,64 @@ class SvgCanvas:
         )
 
     # ------------------------------------------------------------------
-    # Persistent Wayfinding Components (for re-entry if listeners zone out)
+    # Icon-Only Wayfinding Components (0 words!) + Minimal 4-Word Minimap
     # ------------------------------------------------------------------
 
-    def draw_step_bar(self, active_step: int, x: float = 55, y: float = 42, w: float = 920) -> None:
-        """Top 4-step progress strip for User Interaction slides (1..4)."""
+    def draw_step_bar(self, active_step: int, x: float = 55, y: float = 38, w: float = 920) -> None:
+        """Icon-only 4-step progress strip (0 words): mic -> eye -> target -> speaker."""
         steps = [
-            (1, "1  Query"),
-            (2, "2  Sweep"),
-            (3, "3  Stop"),
-            (4, "4  Feedback"),
+            (1, "mic"),
+            (2, "eye"),
+            (3, "target"),
+            (4, "speaker"),
         ]
-        pill_w = 205
-        pill_h = 46
-        gap = (w - 4 * pill_w) / 3
-        cy = y + pill_h / 2
-        for idx, (num, label) in enumerate(steps):
-            px = x + idx * (pill_w + gap)
-            if idx < 3:
-                self.line(
-                    px + pill_w + 4,
-                    cy,
-                    px + pill_w + gap - 4,
-                    cy,
-                    stroke=ORANGE if num < active_step else DIM_BORDER,
-                    stroke_w=2.4,
-                )
+        r = 26
+        cy = y + r
+        xs = [x + 115, x + 345, x + 575, x + 805]
+        for idx in range(3):
+            self.line(
+                xs[idx] + r + 8,
+                cy,
+                xs[idx + 1] - r - 8,
+                cy,
+                stroke=ORANGE if (idx + 1) < active_step else DIM_BORDER,
+                stroke_w=3.0,
+            )
+        for idx, (num, icon_name) in enumerate(steps):
+            cx = xs[idx]
             if num == active_step:
-                self.rect(px, y, pill_w, pill_h, fill=NAVY, stroke=ORANGE, stroke_w=2.6, rx=pill_h / 2)
-                self.text(px + pill_w / 2, cy + 7, label, size=19, weight=700, color=WHITE, anchor="middle")
+                self.circle(cx, cy, r + 3, fill="none", stroke=ORANGE, stroke_w=3.0)
+                self.icon_badge(cx, cy, r, icon_name, fill=NAVY, icon_color=ORANGE, icon_scale=0.95)
             elif num < active_step:
-                self.rect(px, y, pill_w, pill_h, fill=TEAL_SOFT, stroke=TEAL, stroke_w=1.8, rx=pill_h / 2)
-                self.text(px + pill_w / 2, cy + 7, label, size=18.5, weight=700, color=TEAL, anchor="middle")
+                self.circle(cx, cy, r, fill=TEAL_SOFT, stroke=TEAL, stroke_w=2.2)
+                self.icon(icon_name, cx, cy, color=TEAL, scale=0.9, stroke_w=2.8)
             else:
-                self.rect(px, y, pill_w, pill_h, fill=DIM_FILL, stroke=DIM_BORDER, stroke_w=1.5, rx=pill_h / 2)
-                self.text(px + pill_w / 2, cy + 7, label, size=18.5, weight=700, color=DIM_TEXT, anchor="middle")
+                self.circle(cx, cy, r, fill=DIM_FILL, stroke=DIM_BORDER, stroke_w=1.8)
+                self.icon(icon_name, cx, cy, color=DIM_TEXT, scale=0.9, stroke_w=2.4)
 
-    def draw_zoom_breadcrumb(self, active: Iterable[str], y: float = 34) -> None:
-        """Subtle top-right 4-chip subsystem breadcrumb for Implementation slides."""
+    def draw_zoom_breadcrumb(self, active: Iterable[str], y: float = 30) -> None:
+        """Icon-only top-right 4-subsystem breadcrumb (0 words): eye, mic, hub, vibrate."""
         active_set = set(active)
         chips = [
-            ("vision", "Vision", "eye", 142),
-            ("language", "Language", "mic", 168),
-            ("orchestration", "Orchestration", "hub", 198),
-            ("haptic", "Haptic", "vibrate", 144),
+            ("vision", "eye"),
+            ("language", "mic"),
+            ("orchestration", "hub"),
+            ("haptic", "vibrate"),
         ]
-        gap = 12
-        total_w = sum(c[3] for c in chips) + gap * (len(chips) - 1)
-        cur_x = self.width - 52 - total_w
-        h = 44
-        cy = y + h / 2
-        for key, label, icon_name, cw in chips:
+        r = 24
+        gap = 18
+        total_w = len(chips) * (2 * r) + (len(chips) - 1) * gap
+        cur_x = self.width - 54 - total_w + r
+        cy = y + r
+        for key, icon_name in chips:
             is_on = key in active_set
-            fill = NAVY if is_on else DIM_FILL
-            stroke = ORANGE if is_on else DIM_BORDER
-            sw = 2.4 if is_on else 1.4
-            txt_col = WHITE if is_on else DIM_TEXT
-            ico_col = ORANGE if is_on else DIM_TEXT
-            self.rect(cur_x, y, cw, h, fill=fill, stroke=stroke, stroke_w=sw, rx=h / 2)
-            self.icon(icon_name, cur_x + 26, cy, color=ico_col, scale=0.62, stroke_w=2.8)
-            self.text(cur_x + 48, cy + 6.5, label, size=16.5, weight=700, color=txt_col, anchor="start")
-            cur_x += cw + gap
+            if is_on:
+                self.circle(cur_x, cy, r + 2.5, fill="none", stroke=ORANGE, stroke_w=2.8)
+                self.icon_badge(cur_x, cy, r, icon_name, fill=NAVY, icon_color=ORANGE, icon_scale=0.88)
+            else:
+                self.circle(cur_x, cy, r, fill=DIM_FILL, stroke=DIM_BORDER, stroke_w=1.6)
+                self.icon(icon_name, cur_x, cy, color=DIM_TEXT, scale=0.82, stroke_w=2.4)
+            cur_x += 2 * r + gap
 
     def draw_subsystem_minimap(
         self,
@@ -597,93 +659,50 @@ class SvgCanvas:
         node_subtitles: dict[str, str] | None = None,
         edge_labels: dict[tuple[str, str], str] | None = None,
     ) -> None:
-        """Consistent right-side 4-subsystem minimap for User Interaction slides.
-
-        Strictly 4 subsystem boxes arranged around Orchestration so the viewer
-        tracks active subsystems instantaneously without visual clutter.
-        """
+        """Minimal 4-word right-side 4-subsystem minimap (Language, Vision, Orchestration, Haptic)."""
         active_n = set(active_nodes)
         active_e = set(active_edges)
-        subs = node_subtitles or {}
-        elabels = edge_labels or {}
 
-        px, py, pw, ph = 1020, 42, 530, 816
+        px, py, pw, ph = 1020, 38, 530, 824
         self.mint_panel(px, py, pw, ph, rx=28)
-        self.text(
-            px + pw / 2,
-            py + 46,
-            "ACTIVE SUBSYSTEMS",
-            size=15,
-            weight=700,
-            color=TEAL,
-            anchor="middle",
-            letter_spacing=2.6,
-        )
 
-        # Clean 4-box layout inside right panel:
-        #   Top-left: Language    Top-right: Vision
-        #           Middle: Orchestration (Hub)
-        #                 Bottom: Haptic
         boxes = {
-            "language": (px + 34, py + 84, 218, 170, "Language", "mic", subs.get("language", "Listen & speak")),
-            "vision": (px + 278, py + 84, 218, 170, "Vision", "eye", subs.get("vision", "Detect & read")),
-            "orchestration": (
-                px + 72,
-                py + 356,
-                386,
-                164,
-                "Orchestration",
-                "hub",
-                subs.get("orchestration", "Coordinates flow"),
-            ),
-            "haptic": (px + 126, py + 616, 278, 152, "Haptic", "vibrate", subs.get("haptic", "Aim vibration")),
+            "language": (px + 34, py + 48, 218, 178, "Language", "mic"),
+            "vision": (px + 278, py + 48, 218, 178, "Vision", "eye"),
+            "orchestration": (px + 72, py + 330, 386, 176, "Orchestration", "hub"),
+            "haptic": (px + 126, py + 608, 278, 170, "Haptic", "vibrate"),
         }
 
-        # Connection geometry between the 4 cards
-        # Language <-> Orchestration
         edges_geom = {
-            ("language", "orchestration"): [(px + 125, py + 254), (px + 125, py + 354)],
-            ("orchestration", "language"): [(px + 175, py + 356), (px + 175, py + 256)],
-            # Orchestration <-> Vision
-            ("orchestration", "vision"): [(px + 355, py + 356), (px + 355, py + 256)],
-            ("vision", "orchestration"): [(px + 405, py + 254), (px + 405, py + 354)],
-            # Orchestration -> Haptic
-            ("orchestration", "haptic"): [(px + 265, py + 520), (px + 265, py + 614)],
+            ("language", "orchestration"): [(px + 125, py + 226), (px + 125, py + 328)],
+            ("orchestration", "language"): [(px + 175, py + 330), (px + 175, py + 228)],
+            ("orchestration", "vision"): [(px + 355, py + 330), (px + 355, py + 228)],
+            ("vision", "orchestration"): [(px + 405, py + 226), (px + 405, py + 328)],
+            ("orchestration", "haptic"): [(px + 265, py + 506), (px + 265, py + 606)],
         }
 
-        # Draw edges first (inactive faint, active bold orange)
         for key, pts in edges_geom.items():
             is_act = key in active_e
             col = ORANGE if is_act else DIM_BORDER
-            sw = 3.6 if is_act else 1.8
+            sw = 4.2 if is_act else 1.8
             self.polyline_arrow(pts, color=col, stroke_w=sw, end_arrow=True)
-            if is_act and key in elabels:
-                mx = (pts[0][0] + pts[-1][0]) / 2
-                my = (pts[0][1] + pts[-1][1]) / 2
-                lbl = elabels[key]
-                bw = max(92, len(lbl) * 10.5 + 24)
-                self.pill(mx, my, bw, 32, lbl, fill=ORANGE_SOFT, stroke=ORANGE, text_color=NAVY, size=15)
 
-        # Draw the 4 subsystem cards
-        for key, (bx, by, bw, bh, title, icon_name, sub) in boxes.items():
+        for key, (bx, by, bw, bh, title, icon_name) in boxes.items():
             is_act = key in active_n
             if is_act:
-                self.rect(bx - 4, by - 4, bw + 8, bh + 8, fill="none", stroke=ORANGE, stroke_w=3.0, rx=20)
+                self.rect(bx - 4, by - 4, bw + 8, bh + 8, fill="none", stroke=ORANGE, stroke_w=3.2, rx=20)
                 self.rect(bx, by, bw, bh, fill=NAVY, stroke=None, rx=16)
-                # Left orange bar
                 self.add(
                     f'<path d="M{bx + 8:.1f} {by:.1f} A8 8 0 0 0 {bx:.1f} {by + 8:.1f} '
                     f'V{by + bh - 8:.1f} A8 8 0 0 0 {bx + 8:.1f} {by + bh:.1f} Z" fill="{ORANGE}"/>'
                 )
-                self.icon_badge(bx + bw / 2, by + 48, 26, icon_name, fill=ORANGE, icon_color=WHITE)
-                self.text(bx + bw / 2, by + 106, title, size=23, weight=700, color=WHITE, anchor="middle")
-                self.text(bx + bw / 2, by + 136, sub, size=16.5, weight=400, color=MUTED_ON_DARK, anchor="middle")
+                self.icon_badge(bx + bw / 2, by + 64, 30, icon_name, fill=ORANGE, icon_color=WHITE)
+                self.text(bx + bw / 2, by + 134, title, size=25, weight=700, color=WHITE, anchor="middle")
             else:
                 self.rect(bx, by, bw, bh, fill=DIM_FILL, stroke=DIM_BORDER, stroke_w=1.8, rx=16)
-                self.circle(bx + bw / 2, by + 48, 25, fill="#E5ECEA")
-                self.icon(icon_name, bx + bw / 2, by + 48, color=DIM_TEXT, scale=0.92, stroke_w=2.4)
-                self.text(bx + bw / 2, by + 106, title, size=22, weight=700, color=DIM_TEXT, anchor="middle")
-                self.text(bx + bw / 2, by + 136, sub, size=16, weight=400, color=DIM_TEXT, anchor="middle")
+                self.circle(bx + bw / 2, by + 64, 28, fill="#E5ECEA")
+                self.icon(icon_name, bx + bw / 2, by + 64, color=DIM_TEXT, scale=1.0, stroke_w=2.4)
+                self.text(bx + bw / 2, by + 134, title, size=24, weight=700, color=DIM_TEXT, anchor="middle")
 
     # ------------------------------------------------------------------
     # Serialization
