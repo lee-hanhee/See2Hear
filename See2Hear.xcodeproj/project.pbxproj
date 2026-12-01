@@ -63,6 +63,18 @@
 			path = See2HearTests;
 			sourceTree = "<group>";
 		};
+		8388F59E30BE4428002D404A /* clips */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			explicitFolders = (
+				af_bella,
+				af_heart,
+				af_nicole,
+				none,
+			);
+			name = clips;
+			path = test_tts/round2/clips;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -86,6 +98,7 @@
 				140000000000000000000004 /* Products */,
 				1500000000000000000000FF /* Vision Models */,
 				1800000000000000000000FF /* Vision Benchmark */,
+				8388F59E30BE4428002D404A /* clips */,
 			);
 			sourceTree = "<group>";
 		};
@@ -166,6 +179,7 @@
 			);
 			fileSystemSynchronizedGroups = (
 				140000000000000000000013 /* See2HearTests */,
+				8388F59E30BE4428002D404A /* clips */,
 			);
 			name = See2HearTests;
 			productName = See2HearTests;

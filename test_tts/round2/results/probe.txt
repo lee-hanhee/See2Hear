@@ -1,0 +1,10 @@
+speech authorization before request: 0 (0 notDetermined, 1 denied, 2 restricted, 3 authorized)
+speech authorization after request: 3
+recognizer available: true, supportsOnDeviceRecognition: true
+af_heart/W1a_t1.wav said "Where is the washroom?" heard "Where is the washroom" parser: matched(See2Hear.SignQuery(queryID: 1DB0B274-0E5C-4750-AD77-49FC4515DBAA, label: See2Hear.SignLabel.washroom, requestedGateID: nil))
+af_heart/G3a_t1.wav said "I need to go to gate two" heard "I need to go to gate two" parser: matched(See2Hear.SignQuery(queryID: 3301DB97-0E29-4311-9D59-8556A809EE17, label: See2Hear.SignLabel.gate, requestedGateID: Optional(2)))
+af_heart/M1a_t1.wav said "I'm looking for a gate" heard "I'm looking for a gate" parser: missingGateNumber
+model loaded: mlx-community/Qwen2.5-1.5B-Instruct-4bit in 18 s
+af_heart/W1a_t1.wav LLM raw reply for "Where is the washroom": {"kind":"ready","label":"washroom"}
+af_heart/G3a_t1.wav LLM raw reply for "I need to go to gate two": {"kind":"ready","label":"gate","gateID":2}
+af_heart/M1a_t1.wav LLM raw reply for "I'm looking for a gate": {"kind":"clarify","message":"Which gate number?"}

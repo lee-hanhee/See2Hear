@@ -227,3 +227,7 @@ xcuserdata/
 
 # Local airport image and video corpus
 /data/
+
+# Accidental Xcode copies of test_tts/round2/clips
+/clips/
+/clips 2/
