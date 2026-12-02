@@ -40,11 +40,13 @@ FRAME_GATE = FRAMES_DIR / "frame_000591.png"
 
 def build_01_video_collection() -> Path:
     c = SvgCanvas(
+        title="Twelve Waterloo Airport videos solve public dataset gaps",
+        fit_below_title=True,
         aria_label=(
             "Public datasets have fewer than 10 washroom or restaurant signs and missing gate displays. "
             "We collected 12 Waterloo Airport (YKF) videos split strictly at the video level into "
             "11 Train videos (1,058 frames) and 1 held-out Test video (100 frames)."
-        )
+        ),
     )
 
     # ------------------------------------------------------------------
@@ -132,11 +134,13 @@ def build_01_video_collection() -> Path:
 
 def build_02_video_samples_and_labels() -> Path:
     c = SvgCanvas(
+        title="Four label types capture signage, arrows, and distance",
+        fit_below_title=True,
         aria_label=(
             "Four real Waterloo Airport video frames showing clear, cropped, distant, and blurry gate signs, "
             "annotated with bounding boxes, arrows or gate numbers 1 to 6, three distance bands "
             "(under 5m, 5 to 15m, over 15m), plus 450 synthetic gate headers."
-        )
+        ),
     )
 
     # Left 2x2 Panel: 4 Real Waterloo Airport Frames
@@ -221,11 +225,13 @@ def build_02_video_samples_and_labels() -> Path:
 
 def build_03_video_distribution() -> Path:
     c = SvgCanvas(
+        title="Airport layout creates severe class and distance skew",
+        fit_below_title=True,
         aria_label=(
             "Training positives total 417 washroom, 278 restaurant, and 344 gate signs. "
             "Held-out test distance bands reveal severe skew: washroom 28 near, 28 medium, 10 far; "
             "restaurant 13 near, 11 medium, 0 far; gate 0 near, 8 medium, 8 far."
-        )
+        ),
     )
 
     # ------------------------------------------------------------------

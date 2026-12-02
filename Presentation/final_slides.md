@@ -1,8 +1,8 @@
 # See2Hear Final Presentation — Background, Architecture, User Flow, Implementation, and Video Dataset
 
-Twenty-one Pecha Kucha slides, including the title slide, at 20 seconds each (7:00 total for these five sections). Put each **Slide title** into the Google Slides title field and drop in the linked 16:9 PNG (or SVG) as the sole figure — figures intentionally omit slide titles, numbers, and footers, and keep text strictly **≤ 20 words** per slide.
+Twenty-one Pecha Kucha slides, including the title slide, at 20 seconds each (7:00 total for these five sections). Every content SVG and high-resolution **`3200×1800` PNG** already embeds its single-line claim title directly in the header, so you can drop each PNG straight onto a **blank** Google Slides layout — slide numbers and footers remain omitted so slides can be reordered freely, and figure bodies stay strictly **≤ 20 words** (excluding the slide title).
 
-To regenerate every SVG, standalone icon, and 1600×900 PNG reproducibly from the repository root (zero external Python dependencies):
+To regenerate every SVG, standalone icon, and `3200×1800` (2×) PNG reproducibly from the repository root (zero external Python dependencies):
 
 ```sh
 python3 Presentation/scripts/build_final_presentation.py --png

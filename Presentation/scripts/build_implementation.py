@@ -35,11 +35,12 @@ OUT_DIR = SVG_OUT / "implementation"
 
 def build_01_vision_two_track() -> Path:
     c = SvgCanvas(
+        title="Nine Core ML models separate detection from reading",
         aria_label=(
             "Nine on-device Core ML models: Gate, Restaurant, and Washroom queries route through "
             "a fast YOLO11n Detector (3 models) into slow MobileNetV3 Readers (3 models) and "
             "Distance Net (3 models) completely offline."
-        )
+        ),
     )
     c.draw_zoom_breadcrumb(["vision"])
 
@@ -122,10 +123,11 @@ def build_01_vision_two_track() -> Path:
 
 def build_02_vision_distance_and_reading() -> Path:
     c = SvgCanvas(
+        title="Targeted crops read details; three cues estimate distance",
         aria_label=(
             "Targeted crops read gate digits from the top two-thirds and arrows from destination rows, "
             "while three visual cues—Scene, Crop, and Scale—fuse in Distance Net into three distance bands."
-        )
+        ),
     )
     c.draw_zoom_breadcrumb(["vision"])
 
@@ -240,10 +242,11 @@ def build_02_vision_distance_and_reading() -> Path:
 
 def build_03_language_understanding() -> Path:
     c = SvgCanvas(
+        title="Fast parser and Qwen2.5-1.5B resolve queries offline",
         aria_label=(
             "On-device STT routes through a fast rule-based Parser before falling back to "
             "Qwen2.5-1.5B (4-bit MLX), either outputting a validated request or clarifying via multi-turn dialogue."
-        )
+        ),
     )
     c.draw_zoom_breadcrumb(["language"])
 
@@ -343,10 +346,11 @@ def build_03_language_understanding() -> Path:
 
 def build_04_language_feedback() -> Path:
     c = SvgCanvas(
+        title="Deterministic speech templates guarantee concise, grounded audio",
         aria_label=(
             "Three deterministic speech templates—Searching, Recovery, and Verified—route directly "
             "to on-device TTS with no LLM generation at output."
-        )
+        ),
     )
     c.draw_zoom_breadcrumb(["language"])
     c.mint_panel(55, 112, 1490, 738, rx=28)
@@ -407,11 +411,12 @@ def build_04_language_feedback() -> Path:
 
 def build_05_orchestration_centering_voting() -> Path:
     c = SvgCanvas(
+        title="Two sightings and full agreement filter motion blur",
         aria_label=(
             "Two consecutive centered sightings (t1, t2) inside the middle 24 percent zone "
             "lock the target and pause capture, followed by a parallel 2-second High haptic pulse "
             "and 2/2 agreement read on those 2 frames."
-        )
+        ),
     )
     c.draw_zoom_breadcrumb(["orchestration"])
 
@@ -497,11 +502,12 @@ def build_05_orchestration_centering_voting() -> Path:
 
 def build_06_orchestration_recovery_ui() -> Path:
     c = SvgCanvas(
+        title="Automated error recovery runs behind one accessible button",
         aria_label=(
             "Orchestration handles Wrong Gate suppression, Blurry retries up to 3 times, "
             "and Lost Sign rescanning behind a single full-screen high-contrast Start button "
             "with VoiceOver and Auto-Stop."
-        )
+        ),
     )
     c.draw_zoom_breadcrumb(["orchestration"])
 
@@ -557,11 +563,12 @@ def build_06_orchestration_recovery_ui() -> Path:
 
 def build_07_haptic_design() -> Path:
     c = SvgCanvas(
+        title="Core Haptics ramps intensity smoothly toward frame center",
         aria_label=(
             "Apple Core Haptics runs a continuous 400 millisecond looping pulse that dynamically "
             "ramps from Off, through Guiding (10 to 75 percent intensity as the sign nears center), "
             "to High (100 percent for 2 seconds)."
-        )
+        ),
     )
     c.draw_zoom_breadcrumb(["haptic"])
 
@@ -668,11 +675,12 @@ def build_07_haptic_design() -> Path:
 
 def build_08_subsystem_comparison() -> Path:
     c = SvgCanvas(
+        title="See2Hear adapts task-specific modules for airport sign guidance",
         aria_label=(
             "Module-level comparison contrasting Existing Approaches with See2Hear across "
             "Vision (9 Models), Language (Parser + LLM), Orchestration (2/2 Agree), "
             "and Haptic (Closeness Ramp)."
-        )
+        ),
     )
     c.draw_zoom_breadcrumb(["vision", "language", "orchestration", "haptic"])
     c.mint_panel(55, 112, 1490, 738, rx=28)

@@ -1,4 +1,4 @@
-"""Master reproducible builder for See2Hear final presentation SVGs & PNGs.
+"""Master reproducible builder for See2Hear final presentation SVGs & high-res PNGs.
 
 Generates all 25 presentation SVGs + 31 standalone vector icons across:
   - Presentation/svg/background/                 (title + 3 slides)
@@ -9,11 +9,12 @@ Generates all 25 presentation SVGs + 31 standalone vector icons across:
   - Presentation/svg/implementation/             (8 slides — zoom-in / zoom-out)
   - Presentation/svg/icons/                      (31 reusable standalone icons)
 
-Validates XML well-formedness, 1600x900 viewBox, embedded Lato CSS, and enforces
-the strict <= 20 words MAXIMUM per SVG on all managed sections.
+Validates XML well-formedness, 1600x900 viewBox, embedded Lato CSS, embedded
+slide titles (on all content slides), and enforces the strict <= 20 words MAXIMUM
+on the figure body (excluding `<g data-role="slide-title">`) for managed sections.
 
 Pass `--png` to mirror every slide SVG to `Presentation/png/<section>/<name>.png`
-at 1600x900 via headless Google Chrome.
+at 2x high resolution (`3200x1800`, configurable via `--scale`) via headless Chrome.
 """
 
 from __future__ import annotations
@@ -35,6 +36,7 @@ from svg_kit import PNG_OUT, PRES_ROOT, SVG_OUT, export_standalone_icons
 SVG_NS = "{http://www.w3.org/2000/svg}"
 MAX_WORDS_MANAGED = 20
 MANAGED_SECTIONS = {"dataset", "interactions", "user_interaction", "implementation"}
+COVER_SLIDES = {"00_title.svg"}
 CHROME_BIN = Path("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
 
 
@@ -47,7 +49,12 @@ def count_words(text: str) -> int:
     return sum(1 for tok in text.split() if re.search(r"[A-Za-z0-9]", tok))
 
 
-def validate_svg(path: Path) -> int:
+def validate_svg(path: Path) -> tuple[int, str]:
+    """Return (body_word_count, embedded_title_text).
+
+    Text inside `<g data-role="slide-title">` is excluded from body_word_count so
+    the <= 20 words figure-body cap stays strictly focused on the diagram itself.
+    """
     raw = path.read_text(encoding="utf-8")
     root = ET.fromstring(raw)
     viewbox = root.attrib.get("viewBox")
@@ -55,15 +62,29 @@ def validate_svg(path: Path) -> int:
         raise ValueError(f"{path}: unexpected viewBox {viewbox!r}")
     if "@font-face" not in raw or "Lato" not in raw:
         raise ValueError(f"{path}: missing embedded Lato @font-face")
-    words = 0
-    for elem in root.iter(f"{SVG_NS}text"):
-        txt = "".join(elem.itertext()).strip()
-        if txt:
-            words += count_words(txt)
-    return words
+
+    title_texts: list[str] = []
+    body_words = 0
+
+    def walk(node: ET.Element, in_title: bool) -> None:
+        nonlocal body_words
+        now_title = in_title or node.attrib.get("data-role") == "slide-title"
+        if node.tag == f"{SVG_NS}text":
+            txt = "".join(node.itertext()).strip()
+            if txt:
+                if now_title:
+                    title_texts.append(txt)
+                else:
+                    body_words += count_words(txt)
+            return
+        for child in node:
+            walk(child, now_title)
+
+    walk(root, False)
+    return body_words, " ".join(title_texts).strip()
 
 
-def export_pngs(svg_paths: list[Path]) -> list[Path]:
+def export_pngs(svg_paths: list[Path], scale: float = 2.0) -> list[Path]:
     if not CHROME_BIN.exists():
         raise FileNotFoundError(f"Google Chrome not found at {CHROME_BIN}")
     png_paths: list[Path] = []
@@ -77,6 +98,7 @@ def export_pngs(svg_paths: list[Path]) -> list[Path]:
             "--disable-gpu",
             "--hide-scrollbars",
             "--window-size=1600,900",
+            f"--force-device-scale-factor={scale:g}",
             f"--screenshot={png_path}",
             svg_path.as_uri(),
         ]
@@ -91,8 +113,20 @@ def export_pngs(svg_paths: list[Path]) -> list[Path]:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Build See2Hear final presentation SVGs (and optional PNGs).")
-    parser.add_argument("--png", action="store_true", help="Render all slide SVGs to Presentation/png/ at 1600x900.")
+    parser = argparse.ArgumentParser(
+        description="Build See2Hear final presentation SVGs (and optional high-res PNGs)."
+    )
+    parser.add_argument(
+        "--png",
+        action="store_true",
+        help="Render all slide SVGs to Presentation/png/ at high resolution.",
+    )
+    parser.add_argument(
+        "--scale",
+        type=float,
+        default=2.0,
+        help="Device scale factor for --png export (default: 2.0 -> 3200x1800).",
+    )
     args = parser.parse_args()
 
     icon_paths = export_standalone_icons()
@@ -107,27 +141,34 @@ def main() -> None:
     print(f"Exported {len(icon_paths)} standalone icons to Presentation/svg/icons/")
     print(f"Generated {len(paths)} presentation SVGs:\n")
 
-    violations: list[tuple[Path, int]] = []
+    violations: list[tuple[Path, str]] = []
     for path in paths:
-        words = validate_svg(path)
+        body_words, embedded_title = validate_svg(path)
         rel = path.relative_to(PRES_ROOT)
         section = path.relative_to(SVG_OUT).parts[0]
         kb = path.stat().st_size / 1024.0
-        flag = ""
-        if section in MANAGED_SECTIONS and words > MAX_WORDS_MANAGED:
-            violations.append((rel, words))
-            flag = "  [EXCEEDS 20-WORD LIMIT]"
-        print(f"  {str(rel):<52}  {words:>3} words  ({kb:>6.1f} KB){flag}")
+        flags: list[str] = []
+        if section in MANAGED_SECTIONS and body_words > MAX_WORDS_MANAGED:
+            violations.append((rel, f"{body_words} body words (> {MAX_WORDS_MANAGED})"))
+            flags.append("[EXCEEDS 20-WORD BODY LIMIT]")
+        if path.name not in COVER_SLIDES and not embedded_title:
+            violations.append((rel, "missing embedded slide title"))
+            flags.append("[MISSING TITLE]")
+        flag_str = f"  {' '.join(flags)}" if flags else ""
+        title_tag = "titled" if embedded_title else "cover "
+        print(f"  {str(rel):<52}  {body_words:>3} body w | {title_tag} ({kb:>6.1f} KB){flag_str}")
 
     if violations:
-        print("\nERROR: The following managed SVGs exceed the 20-word maximum:", file=sys.stderr)
-        for rel, w in violations:
-            print(f"  - {rel}: {w} words", file=sys.stderr)
+        print("\nERROR: Presentation validation failed:", file=sys.stderr)
+        for rel, reason in violations:
+            print(f"  - {rel}: {reason}", file=sys.stderr)
         sys.exit(1)
 
     if args.png:
-        print(f"\nRendering {len(paths)} PNGs to Presentation/png/ (1600x900)...")
-        png_paths = export_pngs(paths)
+        out_w = int(round(1600 * args.scale))
+        out_h = int(round(900 * args.scale))
+        print(f"\nRendering {len(paths)} PNGs to Presentation/png/ ({out_w}x{out_h}, {args.scale:g}x)...")
+        png_paths = export_pngs(paths, scale=args.scale)
         print(f"Rendered {len(png_paths)} PNGs successfully.")
 
 

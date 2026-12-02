@@ -40,10 +40,12 @@ def build_00_title() -> Path:
 
 def build_01_assistance_gap() -> Path:
     c = SvgCanvas(
+        title="Airport assistance stops at the gate",
+        fit_below_title=True,
         aria_label=(
             "Family and friends assist at the entrance and airport staff assist at check-in. "
             "At the gate, a question mark shows no one assists."
-        )
+        ),
     )
     y, h, w, tip = 210, 290, 408, 72
     stages = [
@@ -147,10 +149,12 @@ def _leader_dot(c: SvgCanvas, x: float, y: float, r: float = 5.0, fill: str = NA
 def build_02_envisioned_system() -> Path:
     """Native-vector redraw of the progress-report figure, showing Gate 4."""
     c = SvgCanvas(
+        title="Envisioning our system",
+        fit_below_title=True,
         aria_label=(
             "A passenger in a gate area points a phone at a Gate 4 sign. Vision detects and "
             "classifies signs, audio communicates sign information, and processing is on-device."
-        )
+        ),
     )
     c.add_def('<clipPath id="scene"><rect x="20" y="55" width="1560" height="790"/></clipPath>')
     c.add_def(
@@ -290,10 +294,12 @@ def _input_card(c: SvgCanvas, x: float, y: float, icon_name: str, label: str) ->
 
 def build_03_architecture_families() -> Path:
     c = SvgCanvas(
+        title="We chose task-specific modules over one unified model",
+        fit_below_title=True,
         aria_label=(
             "Two architecture families. Approach 1 chains task-specific modules and is the one "
             "See2Hear adapts. Approach 2 uses one unified visual-language-reasoning model."
-        )
+        ),
     )
 
     # Approach 1: chosen
