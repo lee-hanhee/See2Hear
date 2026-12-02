@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 from svg_kit import (
@@ -28,90 +29,132 @@ from svg_kit import (
 OUT_DIR = SVG_OUT / "implementation"
 
 
+def draw_content_recognition_badge(c: SvgCanvas, cx: float, cy: float) -> None:
+    """A sign containing a gate digit and arrow, inside the model's orange badge."""
+    c.circle(cx, cy, 26, fill=ORANGE)
+    c.rect(cx - 18, cy - 13, 36, 26, fill="none", stroke=WHITE, stroke_w=2.2, rx=4)
+    c.text(cx - 8, cy + 6, "3", size=17, weight=700, color=WHITE, anchor="middle")
+    c.line(cx + 1, cy, cx + 12, cy, stroke=WHITE, stroke_w=2.2)
+    c.line(cx + 8, cy - 4, cx + 12, cy, stroke=WHITE, stroke_w=2.2)
+    c.line(cx + 8, cy + 4, cx + 12, cy, stroke=WHITE, stroke_w=2.2)
+
+
 # ----------------------------------------------------------------------
-# 01 — VISION (1/2): 3+3+3 = 9 Core ML Models
+# 01 — VISION (1/2): Bounding Boxes and Content Recognition
 # ----------------------------------------------------------------------
 
 
-def build_01_vision_two_track() -> Path:
+def build_00_vision_two_track() -> Path:
     c = SvgCanvas(
-        title="Nine Core ML models separate detection from reading",
+        title="Vision Subsystem",
         aria_label=(
-            "Nine on-device Core ML models: Gate, Restaurant, and Washroom queries route through "
-            "a fast YOLO11n Detector (3 models) into slow MobileNetV3 Readers (3 models) and "
-            "Distance Net (3 models) completely offline."
+            "Camera frames pass through a YOLO11n bounding-box detector "
+            "into MobileNetV3 content recognition for gate numbers and arrows, "
+            "and Distance Net for Near, Medium, and Far estimates."
         ),
     )
     c.draw_zoom_breadcrumb(["vision"])
 
     # Fast Track & Slow Track panels
     c.mint_panel(366, 112, 408, 666, rx=26)
-    c.pill(570, 158, 148, 40, "FAST", fill=TEAL, stroke=None, text_color=WHITE, size=17)
+    c.pill(570, 158, 196, 40, "Localization", fill=TEAL, stroke=None, text_color=WHITE, size=17)
 
     c.rect(836, 112, 708, 666, fill=ORANGE_SOFT, stroke=ORANGE_BORDER, stroke_w=2.0, rx=26)
-    c.pill(1190, 158, 148, 40, "SLOW", fill=ORANGE, stroke=None, text_color=WHITE, size=17)
+    c.pill(1190, 158, 252, 40, "Content Recognition", fill=ORANGE, stroke=None, text_color=WHITE, size=17)
 
-    # Left: 3 icon-only destination category cards
-    rows = [
-        ("gate", 232),
-        ("restaurant", 412),
-        ("washroom", 592),
-    ]
-    for icon_name, ry in rows:
-        rh = 124
-        cy = ry + rh / 2
-        c.white_card(84, ry, 180, rh, stroke=TEAL, stroke_w=2.6, rx=20)
-        c.icon_badge(174, cy, 34, icon_name, fill=TEAL, icon_scale=1.2)
-        c.line(264, cy, 326, cy, stroke=TEAL, stroke_w=3.2)
-
-    # Merge spine -> YOLO11n Detector
-    c.line(326, 294, 326, 654, stroke=TEAL, stroke_w=3.2)
-    c.polyline_arrow([(326, 474), (406, 474)], color=TEAL, stroke_w=3.6)
+    # Single camera input aligned with the detector.
+    c.white_card(84, 412, 180, 124, stroke=TEAL, stroke_w=2.6, rx=20)
+    c.icon_badge(174, 474, 34, "camera", fill=TEAL, icon_scale=1.2)
+    c.polyline_arrow([(264, 474), (406, 474)], color=TEAL, stroke_w=3.6)
 
     # Unified Fast Track YOLO11n card
     dx, dy, dw, dh = 410, 336, 320, 276
     c.rect(dx, dy, dw, dh, fill=NAVY, rx=20)
     c.add(f'<path d="M{dx + 10:.1f} {dy:.1f} A10 10 0 0 0 {dx:.1f} {dy + 10:.1f} V{dy + dh - 10:.1f} A10 10 0 0 0 {dx + 10:.1f} {dy + dh:.1f} Z" fill="{TEAL}"/>')
     dcx = dx + dw / 2 + 4
-    c.icon_badge(dcx, dy + 74, 32, "target", fill=TEAL, icon_scale=1.15)
-    c.text(dcx, dy + 154, "YOLO11n", size=34, weight=700, color=WHITE, anchor="middle")
-    c.pill(dcx, dy + 216, 108, 40, "×3", fill="#2A3A59", stroke=TEAL, text_color=WHITE, size=22)
+    c.icon_badge(dcx, dy + 94, 32, "target", fill=TEAL, icon_scale=1.15)
+    c.text(dcx, dy + 182, "YOLO11n", size=32, weight=700, color=WHITE, anchor="middle")
 
     # Branch from YOLO11n -> Slow Track
-    c.polyline_arrow([(dx + dw, 474), (804, 474), (804, 358), (874, 358)], color=ORANGE, stroke_w=3.4, radius=16)
-    c.polyline_arrow([(dx + dw, 474), (804, 474), (804, 636), (874, 636)], color=ORANGE, stroke_w=3.4, radius=16)
+    c.polyline_arrow([(dx + dw, 474), (804, 474), (804, 324.5), (874, 324.5)], color=ORANGE, stroke_w=3.4, radius=16)
+    c.polyline_arrow([(dx + dw, 474), (804, 474), (804, 619.5), (874, 619.5)], color=ORANGE, stroke_w=3.4, radius=16)
 
     # Top Slow Track: MobileNetV3 Readers
-    c.white_card(878, 212, 624, 294, stroke=ORANGE, stroke_w=2.4, rx=20)
-    c.text(1190, 258, "MobileNetV3", size=28, weight=700, color=NAVY, anchor="middle")
+    c.rect(878, 212, 624, 225, fill=NAVY, rx=20)
+    c.add(f'<path d="M888 212 A10 10 0 0 0 878 222 V427 A10 10 0 0 0 888 437 Z" fill="{ORANGE}"/>')
+    draw_content_recognition_badge(c, 1070, 324.5)
+    c.text(1230, 335.5, "MobileNetV3", size=32, weight=700, color=WHITE, anchor="middle")
 
-    # Sub-card 1: Gate 1-6 (×1) — icon + ×1 tightly paired and centered
-    c.rect(908, 286, 270, 192, fill=NAVY, rx=16)
-    c.add(f'<path d="M916 286 A8 8 0 0 0 908 294 V470 A8 8 0 0 0 916 478 Z" fill="{ORANGE}"/>')
-    c.icon_badge(1008, 344, 24, "gate", fill=ORANGE, icon_scale=0.88)
-    c.pill(1078, 344, 62, 34, "×1", fill="#2A3A59", stroke=ORANGE, text_color=WHITE, size=18)
-    c.text(1046, 434, "1–6", size=40, weight=700, color=WHITE, anchor="middle")
+    # Distance Net: centered icon and title.
+    c.rect(878, 507, 624, 225, fill=NAVY, rx=20)
+    c.add(f'<path d="M888 507 A10 10 0 0 0 878 517 V722 A10 10 0 0 0 888 732 Z" fill="{ORANGE}"/>')
+    c.icon_badge(1070, 619.5, 26, "distance", fill=ORANGE, icon_scale=0.98)
+    c.text(1230, 630.5, "Distance Net", size=32, weight=700, color=WHITE, anchor="middle")
 
-    # Sub-card 2: Arrows ← ↑ → (×2) — icons + ×2 tightly paired and centered
-    c.rect(1202, 286, 270, 192, fill=NAVY, rx=16)
-    c.add(f'<path d="M1210 286 A8 8 0 0 0 1202 294 V470 A8 8 0 0 0 1210 478 Z" fill="{ORANGE}"/>')
-    c.icon_badge(1278, 344, 22, "restaurant", fill=ORANGE, icon_scale=0.8)
-    c.icon_badge(1330, 344, 22, "washroom", fill=ORANGE, icon_scale=0.8)
-    c.pill(1396, 344, 62, 34, "×2", fill="#2A3A59", stroke=ORANGE, text_color=WHITE, size=18)
-    c.text(1340, 434, "← ↑ →", size=38, weight=700, color=WHITE, anchor="middle")
+    return c.save(OUT_DIR / "00_vision_two_track.svg")
 
-    # Bottom Slow Track: Distance Net (×3) — centered title with tight icon & ×3 flanking
-    c.rect(878, 544, 624, 188, fill=NAVY, rx=18)
-    c.add(f'<path d="M888 544 A10 10 0 0 0 878 554 V722 A10 10 0 0 0 888 732 Z" fill="{ORANGE}"/>')
-    c.icon_badge(1056, 610, 26, "distance", fill=ORANGE, icon_scale=0.98)
-    c.text(1194, 621, "Distance Net", size=32, weight=700, color=WHITE, anchor="middle")
-    c.pill(1344, 610, 66, 36, "×3", fill="#2A3A59", stroke=ORANGE, text_color=WHITE, size=19)
-    c.text(1194, 692, "<5  ·  5–15  ·  >15m", size=22, weight=700, color=MUTED_ON_DARK, anchor="middle")
 
-    # Bottom summary pill: wifi_off icon + "9 Core ML"
-    c.rect(658, 808, 284, 52, fill=NAVY, stroke=ORANGE, stroke_w=2.4, rx=26)
-    c.icon("wifi_off", 714, 834, color=ORANGE, scale=1.05, stroke_w=2.6)
-    c.text(818, 842, "9 Core ML", size=23, weight=700, color=WHITE, anchor="middle")
+def build_01_vision_two_track() -> Path:
+    c = SvgCanvas(
+        title="Vision Subsystem",
+        aria_label=(
+            "Camera frames pass through a YOLO11n bounding-box detector "
+            "into MobileNetV3 content recognition for gate numbers and arrows, "
+            "and Distance Net for Near, Medium, and Far estimates."
+        ),
+    )
+    c.draw_zoom_breadcrumb(["vision"])
+
+    # Fast Track & Slow Track panels
+    c.mint_panel(366, 112, 408, 666, rx=26)
+    c.pill(570, 158, 196, 40, "Localization", fill=TEAL, stroke=None, text_color=WHITE, size=17)
+
+    c.rect(836, 112, 708, 666, fill=ORANGE_SOFT, stroke=ORANGE_BORDER, stroke_w=2.0, rx=26)
+    c.pill(1190, 158, 252, 40, "Content Recognition", fill=ORANGE, stroke=None, text_color=WHITE, size=17)
+
+    # Single camera input aligned with the detector.
+    c.white_card(84, 412, 180, 124, stroke=TEAL, stroke_w=2.6, rx=20)
+    c.icon_badge(174, 474, 34, "camera", fill=TEAL, icon_scale=1.2)
+    c.polyline_arrow([(264, 474), (406, 474)], color=TEAL, stroke_w=3.6)
+
+    # Unified Fast Track YOLO11n card
+    dx, dy, dw, dh = 410, 336, 320, 276
+    c.rect(dx, dy, dw, dh, fill=NAVY, rx=20)
+    c.add(f'<path d="M{dx + 10:.1f} {dy:.1f} A10 10 0 0 0 {dx:.1f} {dy + 10:.1f} V{dy + dh - 10:.1f} A10 10 0 0 0 {dx + 10:.1f} {dy + dh:.1f} Z" fill="{TEAL}"/>')
+    dcx = dx + dw / 2 + 4
+    c.icon_badge(dcx, dy + 94, 32, "target", fill=TEAL, icon_scale=1.15)
+    # Rounded per-model counts from deployed ONNX weights: 2.582M, 0.928–0.933M, 11,275.
+    c.text(dcx, dy + 162, "YOLO11n", size=32, weight=700, color=WHITE, anchor="middle")
+    c.text(dcx, dy + 194, "~2.6M", size=20, color=MUTED_ON_DARK, anchor="middle")
+    c.line(dx + 30, dy + 208, dx + dw - 30, dy + 208, stroke=DIVIDER, stroke_w=1.4)
+    c.text(dcx, dy + 230, "Output", size=16, color=MUTED_ON_DARK, anchor="middle")
+    c.text(dcx, dy + 258, "Bounding Box", size=22, weight=700, color=WHITE, anchor="middle")
+
+    # Branch from YOLO11n -> Slow Track
+    c.polyline_arrow([(dx + dw, 474), (804, 474), (804, 324.5), (874, 324.5)], color=ORANGE, stroke_w=3.4, radius=16)
+    c.polyline_arrow([(dx + dw, 474), (804, 474), (804, 619.5), (874, 619.5)], color=ORANGE, stroke_w=3.4, radius=16)
+
+    # Top Slow Track: MobileNetV3 Readers
+    c.rect(878, 212, 624, 225, fill=NAVY, rx=20)
+    c.add(f'<path d="M888 212 A10 10 0 0 0 878 222 V427 A10 10 0 0 0 888 437 Z" fill="{ORANGE}"/>')
+    draw_content_recognition_badge(c, 1070, 305.5)
+    c.text(1230, 295.5, "MobileNetV3", size=32, weight=700, color=WHITE, anchor="middle")
+    c.text(1230, 327.5, "~0.9M", size=20, color=MUTED_ON_DARK, anchor="middle")
+
+    # Consistent output region below a subtle divider.
+    c.line(908, 346, 1472, 346, stroke=DIVIDER, stroke_w=1.4)
+    c.text(1190, 372, "Output", size=16, color=MUTED_ON_DARK, anchor="middle")
+    c.text(1190, 405, "Gate # · Arrow Direction", size=22, weight=700, color=WHITE, anchor="middle")
+
+    # Distance Net: icon and title centered above the three output classes.
+    c.rect(878, 507, 624, 225, fill=NAVY, rx=20)
+    c.add(f'<path d="M888 507 A10 10 0 0 0 878 517 V722 A10 10 0 0 0 888 732 Z" fill="{ORANGE}"/>')
+    c.icon_badge(1070, 600.5, 26, "distance", fill=ORANGE, icon_scale=0.98)
+    c.text(1230, 590.5, "Distance Net", size=32, weight=700, color=WHITE, anchor="middle")
+    c.text(1230, 622.5, "~11K", size=20, color=MUTED_ON_DARK, anchor="middle")
+    c.line(908, 641, 1472, 641, stroke=DIVIDER, stroke_w=1.4)
+    c.text(1190, 667, "Output", size=16, color=MUTED_ON_DARK, anchor="middle")
+    c.text(1190, 700, "Near · Medium · Far", size=22, weight=700, color=WHITE, anchor="middle")
 
     return c.save(OUT_DIR / "01_vision_two_track.svg")
 
@@ -731,8 +774,157 @@ def build_08_subsystem_comparison() -> Path:
     return c.save(OUT_DIR / "08_subsystem_comparison.svg")
 
 
+
+def build_09_orchestration() -> Path:
+    c = SvgCanvas(
+        title="Orchestration Subsystem",
+        aria_label=(
+            "Main orchestration states, with startup and shutdown details omitted. Idle starts Listening. "
+            "A query enters Speaking for the search announcement, then Searching. Two sightings enter Reading. "
+            "Reading results enter Speaking, which either resumes Searching or returns to Listening. "
+            "Listening and Speaking use Language. Searching and Reading use Vision and Haptics."
+        ),
+    )
+    c.draw_zoom_breadcrumb(["orchestration"])
+
+    # State transitions: solid arrows. Speaking is shared by announcements and results.
+    c.polyline_arrow([(275, 290), (390, 290)], color=TEAL, stroke_w=3.4)
+    c.text(321, 272, "Start", size=20, weight=700, color=TEAL, anchor="middle")
+    c.polyline_arrow([(720, 290), (1130, 290)], color=TEAL, stroke_w=3.4)
+    c.text(925, 272, "User Query", size=20, weight=700, color=TEAL, anchor="middle")
+    c.polyline_arrow([(555, 380), (555, 560)], color=ORANGE, stroke_w=3.4)
+    c.text(575, 480, "User Query", size=20, weight=700, color=SLATE)
+    c.polyline_arrow([(1295, 380), (1295, 560)], color=ORANGE, stroke_w=3.4)
+    c.text(1315, 480, "Sign", size=20, weight=700, color=SLATE)
+    c.polyline_arrow([(1130, 650), (720, 650)], color=ORANGE, stroke_w=3.4)
+    c.text(925, 631, "Result", size=20, weight=700, color=SLATE, anchor="middle")
+    c.polyline_arrow([(720, 600), (1130, 340)], color=TEAL, stroke_w=3.4)
+    c.pill(925, 470, 86, 36, "Retry", fill=WHITE, stroke=None, text_color=TEAL, size=19)
+    c.polyline_arrow([(505, 560), (505, 380)], color=TEAL, stroke_w=3.2)
+    c.text(485, 480, "Refine Query", size=19, weight=700, color=TEAL, anchor="end")
+
+    c.white_card(65, 222, 210, 136, stroke=TEAL, stroke_w=2.4, rx=32)
+    c.text(170, 302, "Idle", size=36, weight=700, color=NAVY, anchor="middle")
+
+    # Compact subsystem badges are connected to each state's name; the legend decodes them once.
+    for name, x, y, subsystems in (
+        ("Listening", 390, 200, ("mic",)),
+        ("Searching", 1130, 200, ("eye", "vibrate")),
+        ("Speaking", 390, 560, ("mic",)),
+        ("Reading", 1130, 560, ("eye", "vibrate")),
+    ):
+        c.rect(x, y, 330, 180, fill=NAVY, rx=32)
+        cx = x + 165
+        c.text(cx, y + 63, name, size=36, weight=700, color=WHITE, anchor="middle")
+        for j, icon in enumerate(subsystems):
+            bx = cx + (j - (len(subsystems) - 1) / 2) * 78
+            c.line(cx, y + 82, bx, y + 104, stroke=DIVIDER, stroke_w=1.6, dash="3 4")
+            c.icon_badge(bx, y + 130, 25, icon, fill=TEAL if icon == "mic" else ORANGE, icon_scale=0.95)
+
+    # Subsystem legend, intentionally secondary to the five states.
+    c.line(440, 800, 1410, 800, stroke=MINT_BORDER, stroke_w=1.4)
+    for x, icon, label in ((555, "mic", "Language"), (880, "eye", "Vision"), (1205, "vibrate", "Haptics")):
+        c.icon_badge(x - 65, 838, 20, icon, fill=TEAL if icon == "mic" else ORANGE, icon_scale=0.75)
+        c.text(x - 30, 845, label, size=22, color=SLATE)
+
+    return c.save(OUT_DIR / "09_orchestration.svg")
+
+
+def build_10_visual_eval() -> Path:
+    c = SvgCanvas(title="Evaluation: Vision", aria_label=(
+        "Sign-presence confusion matrices on 100 held-out frames use percentages "
+        "of each category's evaluated total: gate 91, restaurant 100, washroom 93. "
+        "Rows are actual and columns predicted; localization is evaluated separately."
+    ))
+    c.white_card(55, 140, 1490, 700, stroke=MINT_BORDER, stroke_w=1.8, rx=26)
+    c.text(90, 185, "Sign detection", size=28, weight=700, color=NAVY)
+    c.text(1510, 183, "Rows: Actual · Columns: Predicted · % of category total",
+           size=18, color=SLATE, anchor="end")
+    # Sign-presence counts from vision_experiments/apple/vision-confusion-matrices.svg.
+    # These differ from IoU-based localization TP/FN counts in evaluation.json.
+    matrices = (("Gate", ((74, 1), (0, 16))),
+                ("Restaurant", ((75, 1), (0, 24))),
+                ("Washroom", ((27, 0), (7, 59))))
+    for x, (name, matrix) in zip((90, 575, 1060), matrices):
+        total = sum(map(sum, matrix))
+        c.text(x + 272, 270, name, size=32, weight=700, color=NAVY, anchor="middle")
+        accuracy = 100 * (matrix[0][0] + matrix[1][1]) / total
+        c.pill(x + 272, 320, 220, 46, f"{accuracy:.1f}% accuracy",
+               fill=NAVY, stroke=None, text_color=WHITE, size=21)
+        gx, gy, cw, ch = x + 108, 415, 164, 164
+        for j, label in enumerate(("Absent", "Present")):
+            c.text(gx + j * cw + cw / 2, 392, label, size=22, color=SLATE, anchor="middle")
+            c.text(gx - 14, gy + j * ch + ch / 2 + 8, label, size=22, color=SLATE, anchor="end")
+        for row in range(2):
+            for col in range(2):
+                count = matrix[row][col]
+                fill = TEAL if row == col else (ORANGE_SOFT if count else DIM_FILL)
+                color = WHITE if row == col else (NAVY if count else DIM_TEXT)
+                c.rect(gx + col * cw, gy + row * ch, cw - 3, ch - 3, fill=fill, rx=6)
+                c.text(gx + col * cw + (cw - 3) / 2, gy + row * ch + (ch - 3) / 2 + 13,
+                       f"{100 * count / total:.1f}%", size=38, weight=700, color=color, anchor="middle")
+    return c.save(OUT_DIR / "10_visual_eval.svg")
+
+
+
+def build_11_visual_eval() -> Path:
+    c = SvgCanvas(title="Evaluation: Vision", aria_label=(
+        "Sign reading and distance estimation on annotated sign boxes, using the Apple M5 Core ML "
+        "confusion matrices. Rows are actual, columns predicted. Percentages use each matrix's full "
+        "sample count. Arrow reading pools Restaurant and Washroom; distance pools all three categories. "
+        "Gate reading shows None, 5, and 6 only. Dashes indicate no actual samples."
+    ))
+    c.mint_panel(55, 140, 1490, 700, rx=26)
+    c.text(90, 181, "Rows: Actual · Columns: Predicted · % of total", size=18, color=SLATE)
+
+    def matrix(x, name, labels, counts):
+        grid_y, grid_height = 395, 328
+        total = sum(map(sum, counts))
+        accuracy = 100 * sum(counts[j][j] for j in range(len(labels))) / total
+        c.text(x + 272, 253, name, size=28, weight=700, color=NAVY, anchor="middle")
+        c.pill(x + 272, 301, 210, 44, f"{accuracy:.0f}% accuracy",
+               fill=NAVY, stroke=None, text_color=WHITE, size=21)
+        gx, cw, ch = x + 108, 328 / len(labels), grid_height / len(labels)
+        for j, label in enumerate(labels):
+            c.text(gx + (j + 0.5) * cw, grid_y - 14, label, size=18, color=SLATE, anchor="middle")
+            c.text(gx - 12, grid_y + (j + 0.5) * ch + 6, label, size=18, color=SLATE, anchor="end")
+        for row, values in enumerate(counts):
+            empty = sum(values) == 0
+            for col, count in enumerate(values):
+                fill = DIM_FILL if empty or count == 0 else (TEAL if row == col else ORANGE_SOFT)
+                color = DIM_TEXT if empty or count == 0 else (WHITE if row == col else NAVY)
+                c.rect(gx + col * cw, grid_y + row * ch, cw - 3, ch - 3, fill=fill, rx=5)
+                value = "—" if empty else f"{100 * count / total:.0f}%"
+                c.text(gx + col * cw + (cw - 3) / 2, grid_y + row * ch + (ch - 3) / 2 + 8,
+                       value, size=28, weight=700, color=color, anchor="middle")
+
+    # Exact Apple/Core ML counts from vision_experiments/apple/vision-confusion-matrices.svg.
+    # The washroom reader has a slightly different error distribution from Python/ONNX.
+    reading = (
+        ("Gate", ("None", "5", "6"), ((0, 0, 0), (3, 9, 0), (0, 0, 4))),
+        ("Restaurant", ("None", "Left", "Right", "Fwd"), ((5, 2, 0, 0), (0, 17, 0, 0), (0, 0, 0, 0), (0, 0, 0, 0))),
+        ("Washroom", ("None", "Left", "Right", "Fwd"), ((23, 1, 0, 3), (1, 18, 0, 3), (0, 0, 0, 0), (1, 0, 0, 16))),
+    )
+    distances = (
+        ("Gate", ((0, 0, 0), (0, 8, 0), (0, 0, 8))),
+        ("Restaurant", ((13, 0, 0), (6, 5, 0), (0, 0, 0))),
+        ("Washroom", ((28, 0, 0), (12, 14, 2), (0, 1, 9))),
+    )
+    def pool(matrices):
+        size = len(matrices[0])
+        return tuple(tuple(sum(m[row][col] for m in matrices) for col in range(size)) for row in range(size))
+
+    arrows = pool([entry[2] for entry in reading[1:]])
+    distance = pool([entry[1] for entry in distances])
+    matrix(90, "Gate # Reading", reading[0][1], reading[0][2])
+    matrix(575, "Arrow Reading", reading[1][1], arrows)
+    matrix(1060, "Distance Estimation", ("Near", "Medium", "Far"), distance)
+    return c.save(OUT_DIR / "11_visual_eval.svg")
+
+
 def build_all() -> list[Path]:
     return [
+        build_00_vision_two_track(),
         build_01_vision_two_track(),
         build_02_vision_distance_and_reading(),
         build_03_language_understanding(),
@@ -741,6 +933,9 @@ def build_all() -> list[Path]:
         build_06_orchestration_recovery_ui(),
         build_07_haptic_design(),
         build_08_subsystem_comparison(),
+        build_09_orchestration(),
+        build_10_visual_eval(),
+        build_11_visual_eval(),
     ]
 
 

@@ -85,9 +85,10 @@ For Section 2 (User Interaction), both a **real airport photo mockup** (`png/use
 
 > Each slide carries a top-right 4-icon zoom breadcrumb (`Vision · Language · Orchestration · Haptic`) lighting up the active subsystem during zoom-in (3.1–3.7) and lighting up all four together on the zoom-out comparison (3.8).
 
-### 3.1 — Nine Core ML models separate detection from reading
-**Slide title:** Nine Core ML models separate detection from reading  
+### 3.1 — Vision Subsystem
+**Slide title:** Vision Subsystem
 **Figure:** [vision two-track (svg)](svg/implementation/01_vision_two_track.svg) · [png](png/implementation/01_vision_two_track.png)  
+**Simplified version:** [SVG](svg/implementation/00_vision_two_track.svg) · [PNG](png/implementation/00_vision_two_track.png)
 **20-second script:** Now let’s zoom into each subsystem, starting with Vision—highlighted at the top right. Instead of one heavy vision-language model, See2Hear runs nine compact Core ML models offline. Each category—gate, restaurant, and washroom—has a fast YOLO11n detector for sweeping, paired with a MobileNetV3 sign reader and a distance network.
 
 ### 3.2 — Targeted crops read details; three cues estimate distance
@@ -125,21 +126,39 @@ For Section 2 (User Interaction), both a **real airport photo mockup** (`png/use
 **Figure:** [subsystem comparison (svg)](svg/implementation/08_subsystem_comparison.svg) · [png](png/implementation/08_subsystem_comparison.png)  
 **20-second script:** Zooming back out across all four modules, See2Hear adapts Approach One beyond existing task-specific apps like Seeing AI, Lookout, Find My Things, and Sullivan Plus. We replace generic OCR with nine airport sign-and-distance models, rigid menus with fast parsing plus Qwen2.5-1.5B, single snapshots with two-frame agreement, and continuous closeness-ramped haptics.
 
+### 3.9 — Orchestration Subsystem
+**Slide title:** Orchestration Subsystem
+**Figure:** [orchestration states (svg)](svg/implementation/09_orchestration.svg) · [png](png/implementation/09_orchestration.png)
+**20-second script:** Orchestration coordinates five main states. Starting activates Listening through Language. A query triggers a spoken announcement, then Searching with Vision and guiding haptics. Two sightings trigger Reading and a strong pulse. Speaking delivers the result, then either resumes searching for another attempt or returns to Listening for the next request.
+
 ---
 
 ## Section 4 — Video Sign Dataset (3 Slides)
 
-### 4.1 — Twelve Waterloo Airport videos solve public dataset gaps
-**Slide title:** Twelve Waterloo Airport videos solve public dataset gaps  
+### 4.1 — Dataset: Airport Footage
+**Slide title:** Dataset: Airport Footage
 **Figure:** [video collection (svg)](svg/dataset/01_video_collection.svg) · [png](png/dataset/01_video_collection.png)  
 **20-second script:** Public sign datasets like BVI and SiGNgapore2D contain fewer than ten washroom or restaurant signs and zero airport gate displays. To build a reliable vision pipeline, we recorded twelve one-minute walkthroughs at Waterloo International Airport, splitting strictly by video—eleven for training and one held-out test video—to prevent frame leakage.
 
-### 4.2 — Four label types capture signage, arrows, and distance
-**Slide title:** Four label types capture signage, arrows, and distance  
+### 4.2 — Dataset: Airport Footage
+**Slide title:** Dataset: Airport Footage
 **Figure:** [video samples and labels (svg)](svg/dataset/02_video_samples_and_labels.svg) · [png](png/dataset/02_video_samples_and_labels.png)  
-**20-second script:** Real airport footage includes centered boards, cropped edges, distant hallways, and blurry gate screens. We annotated every sign with tight bounding boxes, directional arrows or gate digits one through six, and three distance bands—near, medium, and far—plus four hundred fifty synthetic gate headers to strengthen digit reading.
+**20-second script:** Real airport footage includes clear boards, cropped edges, distant signs, and motion blur. Our annotations capture bounding boxes, directional arrows or gate digits one through six, and three distance bands: near, medium, and far. These bands are visual estimates of distance, rather than measurements from a depth sensor.
 
 ### 4.3 — Airport layout creates severe class and distance skew
 **Slide title:** Airport layout creates severe class and distance skew  
 **Figure:** [video distribution (svg)](svg/dataset/03_video_distribution.svg) · [png](png/dataset/03_video_distribution.png)  
 **20-second script:** Looking at dataset balance, training positives span four hundred seventeen washroom, two hundred seventy-eight restaurant, and three hundred forty-four gate signs. On our held-out test video, terminal geometry creates sharp distance skew: zero near gates and zero far restaurants—a real-world constraint our evaluation will examine closely.
+
+## Evaluation
+
+**Slide title:** Evaluation: Vision
+**Figure:** [SVG](svg/implementation/10_visual_eval.svg) · [PNG](png/implementation/10_visual_eval.png)
+
+**20-second script:** We evaluated sign detection on one hundred held-out airport frames. Each matrix compares actual sign presence with predicted presence. Percentages use all evaluated queries for that category, excluding omitted annotations. Gate and restaurant detection are strongest; washrooms produce more misses. These presence scores are separate from bounding-box localization accuracy.
+
+
+### Vision — Reading and distance
+**Slide title:** Evaluation: Vision
+**Figure:** [SVG](svg/implementation/11_visual_eval.svg) · [PNG](png/implementation/11_visual_eval.png)
+**20-second script:** Next, we isolate reading and distance using annotated boxes. Gate reading covers digits five and six. Arrow reading pools restaurant and washroom examples, while distance estimation pools all three sign categories. We sum counts before calculating percentages, giving each example equal weight. Dashes indicate classes without actual examples.
