@@ -53,7 +53,7 @@ enum SpeechError: LocalizedError {
 
 @Observable
 final class SpeechInterface: SpeechInterfacing {
-    static let defaultModelID = "mlx-community/Qwen2.5-1.5B-Instruct-4bit"
+    static let defaultModelID = "mlx-community/Qwen3-0.6B-4bit"
     private static let mlxCacheLimitBytes = 20 * 1024 * 1024
 
     private static let llmInstructions = """
@@ -112,7 +112,9 @@ final class SpeechInterface: SpeechInterfacing {
                     container,
                     instructions: instructions,
                     history: history,
-                    generateParameters: GenerateParameters(maxTokens: 256, temperature: 0.0)
+                    generateParameters: GenerateParameters(maxTokens: 256, temperature: 0.0),
+                    // Qwen3 reasons in a <think> block by default; the reply must be bare JSON.
+                    additionalContext: ["enable_thinking": false]
                 )
                 await MainActor.run { self.activity = .processing }
                 do {

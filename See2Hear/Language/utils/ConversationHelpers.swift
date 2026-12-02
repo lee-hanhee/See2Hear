@@ -19,7 +19,12 @@ func decodeConversationReply(_ text: String) throws -> ConversationReply {
         let gateID: Int?
     }
 
-    guard let reply = try? JSONDecoder().decode(Reply.self, from: Data(text.utf8)) else {
+    // A reasoning model may still open with a <think> block, even an empty one, before its JSON.
+    var json = text.trimmingCharacters(in: .whitespacesAndNewlines)
+    if json.hasPrefix("<think>"), let end = json.range(of: "</think>") {
+        json = String(json[end.upperBound...])
+    }
+    guard let reply = try? JSONDecoder().decode(Reply.self, from: Data(json.utf8)) else {
         throw ConversationError.invalidResponse
     }
     switch reply.kind {

@@ -45,6 +45,16 @@ struct LanguageTests {
 
     // MARK: - Conversation Replies
 
+    @Test("A leading reasoning block before the JSON reply is ignored")
+    func decodesAfterReasoningBlock() throws {
+        let reply = "<think>\n\n</think>\n\n" + #"{"kind":"ready","label":"washroom"}"#
+        guard case .ready(let query) = try decodeConversationReply(reply) else {
+            Issue.record("Expected a completed washroom request")
+            return
+        }
+        #expect(query.label == .washroom)
+    }
+
     @Test("Incomplete or unsupported gate replies continue the conversation", arguments: [
         #"{"kind":"ready","label":"gate"}"#,
         #"{"kind":"ready","label":"gate","gateID":0}"#,
