@@ -32,7 +32,7 @@ PANEL_X, PANEL_W = 55, 1490
 # 01 — Live demo (GIF placed on top in Google Slides)
 # ----------------------------------------------------------------------
 
-LIVE_TITLE = "See2Hear running live"
+LIVE_TITLE = "Evaluation: Live Demo"
 
 # Live-demo GIF slot (Presentation/gif/evaluation/01_live_demo.gif, 445 x 767).
 # The SVG leaves this area empty; place the GIF here in Google Slides.
@@ -89,7 +89,7 @@ def build_01_live_demo() -> Path:
 # 02 — Feature checklist: See2Hear vs. current assistive apps
 # ----------------------------------------------------------------------
 
-PUGH_TITLE = "Comparing See2Hear with others"
+PUGH_TITLE = "Evaluation: App Comparison"
 
 # True = the app provides the feature (See2Hear has all of them).
 # Evidence (checked Dec 2026):
@@ -166,7 +166,7 @@ def build_02_pugh_chart() -> Path:
 # 03 — Discussion: design trade-offs
 # ----------------------------------------------------------------------
 
-TRADEOFF_TITLE = "Design trade-offs: specialized and small, by choice"
+TRADEOFF_TITLE = "Discussion: Trade-Offs"
 
 # (chosen icon, chosen label, gave-up icon, gave-up label)
 TRADEOFFS = [
@@ -226,7 +226,7 @@ def build_03_discussion() -> Path:
 # 04 — Future directions
 # ----------------------------------------------------------------------
 
-FUTURE_TITLE = "Next steps: faster, broader, and tested with users"
+FUTURE_TITLE = "Discussion: Future Directions"
 
 # (icon, category, detail)
 FUTURE = [
@@ -276,7 +276,7 @@ def build_04_future() -> Path:
 # 05 — Summary: proof points + Point. Feel. Hear.
 # ----------------------------------------------------------------------
 
-SUMMARY_TITLE = "See2Hear picks up where assistance stops"
+SUMMARY_TITLE = "Conclusion"
 
 
 def build_05_summary() -> Path:

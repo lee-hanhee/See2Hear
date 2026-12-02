@@ -194,7 +194,7 @@ def build_02_video_samples_and_labels() -> Path:
 
 def build_03_video_distribution() -> Path:
     c = SvgCanvas(
-        title="Airport layout creates severe class and distance skew",
+        title="Dataset: Distribution",
         fit_below_title=True,
         aria_label=(
             "Training positives total 417 washroom, 278 restaurant, and 344 gate signs. "

@@ -25,7 +25,7 @@ OUT_DIR = SVG_OUT / "interactions"
 
 def build_01_system_architecture() -> Path:
     c = SvgCanvas(
-        title="Four on-device subsystems coordinate speech, vision, and haptics",
+        title="System Architecture",
         fit_below_title=True,
         aria_label=(
             "See2Hear system architecture: Voice and Camera feed Language (Parser and Qwen2.5-1.5B), "
@@ -118,7 +118,7 @@ def build_01_system_architecture() -> Path:
 
 def build_02_fast_slow_loop() -> Path:
     c = SvgCanvas(
-        title="Orchestration decouples fast detection from slow sign verification",
+        title="Fast & Slow Loop",
         fit_below_title=True,
         aria_label=(
             "Orchestration separates a fast YOLO11n search loop with Guiding haptics from a slow "

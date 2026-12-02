@@ -47,7 +47,7 @@ def build_00_title() -> Path:
 
 def build_01_assistance_gap() -> Path:
     c = SvgCanvas(
-        title="Airport assistance stops at the gate",
+        title="Background: Assistance Gap",
         fit_below_title=True,
         aria_label=(
             "Family and friends assist at the entrance and airport staff assist at check-in. "
@@ -156,7 +156,7 @@ def _leader_dot(c: SvgCanvas, x: float, y: float, r: float = 5.0, fill: str = NA
 def build_02_envisioned_system() -> Path:
     """Native-vector redraw of the progress-report figure, showing Gate 4."""
     c = SvgCanvas(
-        title="Envisioning our system",
+        title="Background: Envisioned System",
         fit_below_title=True,
         aria_label=(
             "A passenger in a gate area points a phone at a Gate 4 sign. Vision detects and "
@@ -301,7 +301,7 @@ def _input_card(c: SvgCanvas, x: float, y: float, icon_name: str, label: str) ->
 
 def build_03_architecture_families() -> Path:
     c = SvgCanvas(
-        title="We chose task-specific modules over one unified model",
+        title="Background: Architecture Options",
         fit_below_title=True,
         aria_label=(
             "Two architecture families. Approach 1 chains task-specific modules and is the one "

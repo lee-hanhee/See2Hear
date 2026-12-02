@@ -185,7 +185,7 @@ def draw_reticle(c: SvgCanvas, cx: float, cy: float, w: float, h: float, color: 
 
 def build_01_user_query(variant: str) -> Path:
     c = SvgCanvas(
-        title="Step 1 — Query: One tap captures spoken intent",
+        title="Step 1: User Query",
         aria_label=(
             "Step 1 User Query: Passenger taps once and says Find a restaurant. "
             "Language and Orchestration are active on the subsystem map."
@@ -262,7 +262,7 @@ def build_01_user_query(variant: str) -> Path:
 
 def build_02_user_sweep(variant: str) -> Path:
     c = SvgCanvas(
-        title="Step 2 — Sweep: Sign detection scales guiding haptics",
+        title="Step 2: Camera Sweep",
         aria_label=(
             "Step 2 User Sweep: Passenger pans the camera. Vision spots the restaurant row "
             "off-center and Haptic triggers a closeness-ramping Guiding pulse."
@@ -338,7 +338,7 @@ def build_02_user_sweep(variant: str) -> Path:
 
 def build_03_user_stop(variant: str) -> Path:
     c = SvgCanvas(
-        title="Step 3 — Stop: Centering locks a sign read",
+        title="Step 3: Center & Read",
         aria_label=(
             "Step 3 User Stop: Sign enters the center zone. Orchestration triggers "
             "a 2-second High haptic pulse while Vision reads the bounding box to extract "
@@ -411,7 +411,7 @@ def build_03_user_stop(variant: str) -> Path:
 
 def build_04_user_feedback(variant: str) -> Path:
     c = SvgCanvas(
-        title="Step 4 — Feedback: Speech delivers distance and direction",
+        title="Step 4: Spoken Feedback",
         aria_label=(
             "Step 4 User Feedback: Haptics turns off and Language speaks: "
             "Restaurant sign is within 5 meters, follow the arrow to the left."

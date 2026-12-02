@@ -1,11 +1,11 @@
 ---
 name: see2hear-presentation
-description: Build reproducible 16:9 Pecha Kucha presentation SVGs with embedded single-line claim titles, high-res 3200x1800 PNGs, and 20-second scripts in the See2Hear house style using Presentation/scripts/svg_kit.py. Use when creating or editing slides for Background, Dataset, Subsystem Interactions, User Interaction, Implementation Details, or Evaluation & Discussion in Presentation/.
+description: Build reproducible 16:9 Pecha Kucha presentation SVGs with embedded single-line topic headers, high-res 3200x1800 PNGs, and 20-second scripts in the See2Hear house style using Presentation/scripts/svg_kit.py. Use when creating or editing slides for Background, Dataset, Subsystem Interactions, User Interaction, Implementation Details, or Evaluation & Discussion in Presentation/.
 ---
 
 # See2Hear Pecha Kucha Presentation Skill
 
-Use this skill whenever adding, revising, or reviewing slides in `Presentation/`. All slides in the 30-slide (10:00) deck must share one cohesive visual identity, consistent word concision, embedded single-line claim titles, and reproducible stdlib-only Python SVG scripts.
+Use this skill whenever adding, revising, or reviewing slides in `Presentation/`. All slides in the 32-slide deck must share one cohesive visual identity, consistent word concision, embedded single-line topic headers, and reproducible stdlib-only Python SVG scripts.
 
 ---
 
@@ -26,7 +26,7 @@ Presentation/
     build_final_presentation.py # Master runner: validates <=20 body words & titles, exports --png (3200x1800)
   svg/<section>/                # Generated 1600x900 SVGs (plus standalone icons in svg/icons/)
   png/<section>/                # Generated 3200x1800 (2x Retina) PNGs ready to drop onto blank slides
-  final_slides.md               # Single source of truth for claim titles, SVG/PNG links, and 20s scripts
+  final_slides.md               # Single source of truth for slide titles, SVG/PNG links, and 20s scripts
 ```
 
 **Integration rule:** Every `build_<section>.py` must expose `build_all() -> list[Path]`, register itself inside `build_final_presentation.py`, and append its slides to `Presentation/final_slides.md`. Run with `--png` to refresh `Presentation/png/<section>/` at `3200×1800` (configurable via `--scale`).
@@ -38,7 +38,7 @@ Presentation/
 Never invent ad-hoc hex colors, external fonts, or matplotlib styles for new final-presentation slides. Import all constants and helpers from `Presentation/scripts/svg_kit.py`:
 
 - **Canvas:** `1600 × 900` vector viewBox (`viewBox="0 0 1600 900"`), pure white `#FFFFFF` background; exported to **`3200 × 1800` (2×)** PNGs by default via `--png` so slides drop directly onto **blank** Google Slides layouts with crisp projection clarity.
-- **Embedded claim title header (all content slides except full-bleed cover `00_title.svg`):**
+- **Embedded topic header (all content slides except full-bleed cover/divider/closing slides):**
   - Always pass `title="..."` to `SvgCanvas(title=..., aria_label=...)` matching the exact `Slide title` in `Presentation/final_slides.md`.
   - Rendered automatically inside `<g data-role="slide-title">` at `x = 55, y = 62` (`NAVY`, Lato Bold `34–38px` auto-sized to stay single-line and clear of top-right wayfinding icons) with a subtle `MINT_BORDER` hairline (`y = 90, x = 55..1545`) and signature `88px` `ORANGE` left accent bar.
   - Design new figures inside `y = 112..860` (`fit_below_title=False`), or pass `fit_below_title=True` to uniformly fit full-height (`y = 50..856`) artwork cleanly below the header (`scale(0.91)`).
@@ -72,16 +72,18 @@ Every SVG **figure body** (all text outside `<g data-role="slide-title">`) **MUS
 
 ---
 
-## 4. Slide Title Spec ("Easy to Read, Not Simple")
+## 4. Slide Title Spec (Crisp Topic Headers)
 
-- **Length:** **7–9 words** — fits cleanly on **one single line** at the top of the SVG (`x = 55, y = 62`) with ample clearance from top-right wayfinding icons.
-- **Vocabulary:** Retain crisp engineering precision (`Core ML`, `YOLO11n`, `Qwen2.5-1.5B`, `Core Haptics`, `2-frame agreement`, `macro F1`, `p95 latency`) — remove filler words, never water down the technical claim.
-- **Structure:** Assertion / claim format (`mechanism → effect` or `evidence → takeaway`), e.g.:
-  - *Good:* `Two sightings and full agreement filter motion blur` (8 words)
-  - *Good:* `Fast parser and Qwen2.5-1.5B resolve queries offline` (7 words)
-  - *Bad:* `How our language subsystem handles user queries using Qwen2.5` (topic label, not a claim; too long)
-  - *Bad:* `Language model` (too simple, no claim)
-- **Step cues:** Use concise prefixes (`Step 1 — Query: ...`) only for ordered multi-slide walkthroughs; use pure claims everywhere else.
+- **Length:** **1–4 words** — instant visual anchor at the top of the SVG (`x = 55, y = 62`), scannable in under 1 second with generous clearance from top-right wayfinding icons. Let the visual and the 20-second spoken transcript carry the full technical claim.
+- **Format:** Title Case, concise noun-phrase topic headers following four consistent deck patterns:
+  - **Subsystems:** `<Name> Subsystem` (shared across multi-slide zoom-ins: `Vision Subsystem`, `Language Subsystem`, `Haptic Subsystem`, `Orchestration Subsystem`) and `Subsystem Comparison`
+  - **Sectioned topics:** `<Section>: <Topic>` (e.g., `Dataset: Airport Footage`, `Dataset: Distribution`, `Background: Assistance Gap`, `Evaluation: Vision`, `Evaluation: Live Demo`, `Discussion: Trade-Offs`)
+  - **Ordered walkthroughs:** `Step N: <Action>` (e.g., `Step 1: User Query`, `Step 2: Camera Sweep`, `Step 3: Center & Read`, `Step 4: Spoken Feedback`)
+  - **Standalone landmarks:** `System Architecture`, `Fast & Slow Loop`, `Conclusion`
+- **Avoid:** Full-sentence claims, punctuation-heavy clauses, or repeating information already shown in the figure body:
+  - *Good:* `Orchestration Subsystem`, `Dataset: Distribution`, `Step 3: Center & Read`, `Conclusion`
+  - *Bad:* `Two sightings and full agreement filter motion blur` (too wordy; move the claim to the 20-second script)
+  - *Bad:* `How our language subsystem handles user queries` (sentence fragment, not a scannable header)
 
 ---
 
@@ -109,7 +111,7 @@ OUT_DIR = SVG_OUT / "<section>"
 
 def build_01_example() -> Path:
     c = SvgCanvas(
-        title="Concise seven-to-nine word claim title goes here",
+        title="Section: Concise Topic",
         aria_label="Concise accessible summary of the figure.",
     )
     # Content sits cleanly below the y=90 title divider (y=112..860)
@@ -140,7 +142,7 @@ Before declaring any new or modified slide complete, run all four checks:
    python3 Presentation/scripts/build_final_presentation.py --png
    ```
    *(Pass `--scale 3` if you ever need `4800×2700` exports.)*
-2. **Validate `Presentation/final_slides.md` titles (7–9 words), scripts (45–54 words), and SVG/PNG links:**
+2. **Validate `Presentation/final_slides.md` titles (1–4 words, matching SVG headers), scripts (45–54 words), and SVG/PNG links:**
    ```sh
    python3 -c '
    import re, pathlib

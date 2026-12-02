@@ -166,7 +166,7 @@ def build_01_vision_two_track() -> Path:
 
 def build_02_vision_distance_and_reading() -> Path:
     c = SvgCanvas(
-        title="Targeted crops read details; three cues estimate distance",
+        title="Vision Subsystem",
         aria_label=(
             "Targeted crops read gate digits from the top two-thirds and arrows from destination rows, "
             "while three visual cues—Scene, Crop, and Scale—fuse in Distance Net into three distance bands."
@@ -566,7 +566,7 @@ def build_05_haptic_design() -> Path:
 
 def build_06_orchestration_centering_voting() -> Path:
     c = SvgCanvas(
-        title="Two sightings and full agreement filter motion blur",
+        title="Orchestration Subsystem",
         aria_label=(
             "Two consecutive centered sightings (t1, t2) inside the middle 24 percent zone "
             "lock the target and pause capture, followed by a parallel 2-second High haptic pulse "
@@ -657,7 +657,7 @@ def build_06_orchestration_centering_voting() -> Path:
 
 def build_07_orchestration_recovery_ui() -> Path:
     c = SvgCanvas(
-        title="Automated error recovery runs behind one accessible button",
+        title="Orchestration Subsystem",
         aria_label=(
             "Orchestration handles Wrong Gate suppression, Blurry retries up to 3 times, "
             "and Lost Sign rescanning behind a single full-screen high-contrast Start button "
@@ -718,7 +718,7 @@ def build_07_orchestration_recovery_ui() -> Path:
 
 def build_08_subsystem_comparison() -> Path:
     c = SvgCanvas(
-        title="See2Hear adapts task-specific modules for airport sign guidance",
+        title="Subsystem Comparison",
         aria_label=(
             "Module-level comparison contrasting Existing Approaches with See2Hear across "
             "Vision (9 Models), Language (Parser + LLM), Haptic (Closeness Ramp), "

@@ -1,6 +1,6 @@
 # See2Hear Final Presentation — Full 32-Slide Deck & Scripts
 
-Thirty-two Pecha Kucha slides — including the Title Slide, 2 Section Dividers (table-of-contents transitions & breathers), and 29 content/closing slides — at 20 seconds each (10:40 total, or 10:00 if pausing briefly on dividers). Every content SVG and high-resolution **`3200×1800` PNG** already embeds its single-line claim title directly in the header, so you can drop each PNG straight onto a **blank** Google Slides layout — slide numbers and footers remain omitted so slides can be reordered freely, and figure bodies stay strictly **≤ 20 words** (excluding the slide title).
+Thirty-two Pecha Kucha slides — including the Title Slide, 2 Section Dividers (table-of-contents transitions & breathers), and 29 content/closing slides — at 20 seconds each (10:40 total, or 10:00 if pausing briefly on dividers). Every content SVG and high-resolution **`3200×1800` PNG** already embeds its single-line topic header directly in the header, so you can drop each PNG straight onto a **blank** Google Slides layout — slide numbers and footers remain omitted so slides can be reordered freely, and figure bodies stay strictly **≤ 20 words** (excluding the slide title).
 
 To regenerate every SVG, standalone icon, and `3200×1800` (2×) PNG reproducibly from the repository root (zero external Python dependencies):
 
@@ -22,18 +22,18 @@ For Section 2 (User Interaction), both a **real airport photo mockup** (`png/use
 
 ## Section 0 — Background & Problem Description (3 Slides)
 
-### 0.1 — Airport assistance stops at the gate
-**Slide title:** Airport assistance stops at the gate  
+### 0.1 — Background: Assistance Gap
+**Slide title:** Background: Assistance Gap  
 **Figure:** [assistance gap (svg)](svg/background/01_assistance_gap.svg) · [png](png/background/01_assistance_gap.png)  
 **20-second script:** Imagine flying with low vision. Family helps you to the entrance, and airport staff help you through check-in. But once you reach the gate area, that assistance stops. Finding your gate, a washroom, or food now means reading airport signs, which is exactly what you cannot easily do yourself.
 
-### 0.2 — Envisioning our system
-**Slide title:** Envisioning our system  
+### 0.2 — Background: Envisioned System
+**Slide title:** Background: Envisioned System  
 **Figure:** [envisioned system (svg)](svg/background/02_envisioned_system.svg) · [png](png/background/02_envisioned_system.png)  
 **20-second script:** This is how we envisioned helping, together with our client, DeafAI, at Waterloo International Airport. A passenger points their phone toward a sign. Vision detects and classifies it, and audio speaks the sign’s information aloud. Everything runs on the phone itself, so no internet connection or extra hardware is needed.
 
-### 0.3 — We chose task-specific modules over one unified model
-**Slide title:** We chose task-specific modules over one unified model  
+### 0.3 — Background: Architecture Options
+**Slide title:** Background: Architecture Options  
 **Figure:** [architecture families (svg)](svg/background/03_architecture_families.svg) · [png](png/background/03_architecture_families.png)  
 **20-second script:** Our proposal compared two architecture families. A unified model handles vision, language, and reasoning together. Task-specific modules divide that work into smaller pieces, which we can train on airport signs, test separately, and run on a phone. So See2Hear adapts this first approach, starting with how its subsystems interact.
 
@@ -49,13 +49,13 @@ For Section 2 (User Interaction), both a **real airport photo mockup** (`png/use
 
 ## Section 1 — Subsystem Interactions (2 Slides)
 
-### 1.1 — Four on-device subsystems coordinate speech, vision, and haptics
-**Slide title:** Four on-device subsystems coordinate speech, vision, and haptics  
+### 1.1 — System Architecture
+**Slide title:** System Architecture  
 **Figure:** [system architecture (svg)](svg/interactions/01_system_architecture.svg) · [png](png/interactions/01_system_architecture.png)  
 **20-second script:** Before walking through the app, here is how See2Hear fits together. Four subsystems run completely offline on the iPhone. Orchestration sits in the center. Language turns speech into a structured destination request, Vision inspects live camera frames, and Orchestration coordinates both to drive spoken directions and tactile vibration cues.
 
-### 1.2 — Orchestration decouples fast detection from slow sign verification
-**Slide title:** Orchestration decouples fast detection from slow sign verification  
+### 1.2 — Fast & Slow Loop
+**Slide title:** Fast & Slow Loop  
 **Figure:** [fast vs slow loop (svg)](svg/interactions/02_fast_slow_loop.svg) · [png](png/interactions/02_fast_slow_loop.png)  
 **20-second script:** To stay responsive without reading blurry signs, Orchestration splits every search into two phases. In the fast loop, Vision scans every frame and scales guiding haptics as the sign nears center. After two consecutive sightings, a slow pass verifies both frames in parallel with a two-second high pulse before speaking.
 
@@ -65,26 +65,26 @@ For Section 2 (User Interaction), both a **real airport photo mockup** (`png/use
 
 > Walkthrough scenario: A passenger asks **"Find a restaurant"** at Waterloo International Airport (`YKF`). Each slide keeps the identical 4-subsystem map on the right, highlighting only the active subsystems.
 
-### 2.1 — Step 1 — Query: One tap captures spoken intent
-**Slide title:** Step 1 — Query: One tap captures spoken intent  
+### 2.1 — Step 1: User Query
+**Slide title:** Step 1: User Query  
 **Figure (Photo UI variant):** [user query photo (svg)](svg/user_interaction/photo/01_user_query.svg) · [png](png/user_interaction/photo/01_user_query.png)  
 **Figure (Pure vector variant):** [user query vector (svg)](svg/user_interaction/vector/01_user_query.svg) · [png](png/user_interaction/vector/01_user_query.png)  
 **20-second script:** Let’s follow a passenger looking for a restaurant at Waterloo Airport. Watch the subsystem map on the right light up as each step runs. With one tap anywhere on screen, Language listens offline, confirms the request, and hands it to Orchestration. Vision and Haptics stay idle until searching starts.
 
-### 2.2 — Step 2 — Sweep: Sign detection scales guiding haptics
-**Slide title:** Step 2 — Sweep: Sign detection scales guiding haptics  
+### 2.2 — Step 2: Camera Sweep
+**Slide title:** Step 2: Camera Sweep  
 **Figure (Photo UI variant):** [user sweep photo (svg)](svg/user_interaction/photo/02_user_sweep.svg) · [png](png/user_interaction/photo/02_user_sweep.png)  
 **Figure (Pure vector variant):** [user sweep vector (svg)](svg/user_interaction/vector/02_user_sweep.svg) · [png](png/user_interaction/vector/02_user_sweep.png)  
 **20-second script:** Next, the passenger slowly sweeps the phone across the terminal. Now Orchestration feeds live frames to Vision’s fast detector. Even though the overhead board stacks washrooms above restaurant, Vision isolates just the restaurant row. As the sign moves closer to center, Haptics smoothly ramps its guiding pulse to steer aim.
 
-### 2.3 — Step 3 — Stop: Centering locks a sign read
-**Slide title:** Step 3 — Stop: Centering locks a sign read  
+### 2.3 — Step 3: Center & Read
+**Slide title:** Step 3: Center & Read  
 **Figure (Photo UI variant):** [user stop photo (svg)](svg/user_interaction/photo/03_user_stop.svg) · [png](png/user_interaction/photo/03_user_stop.png)  
 **Figure (Pure vector variant):** [user stop vector (svg)](svg/user_interaction/vector/03_user_stop.svg) · [png](png/user_interaction/vector/03_user_stop.png)  
 **20-second script:** Guided by that strengthening pulse, the passenger centers the sign. Once locked inside the target zone, Orchestration pauses capture and triggers a strong two-second high pulse telling the passenger to hold steady. In parallel, Vision reads the bounding box to extract the directional arrow and estimate the sign’s distance band.
 
-### 2.4 — Step 4 — Feedback: Speech delivers distance and direction
-**Slide title:** Step 4 — Feedback: Speech delivers distance and direction  
+### 2.4 — Step 4: Spoken Feedback
+**Slide title:** Step 4: Spoken Feedback  
 **Figure (Photo UI variant):** [user feedback photo (svg)](svg/user_interaction/photo/04_user_feedback.svg) · [png](png/user_interaction/photo/04_user_feedback.png)  
 **Figure (Pure vector variant):** [user feedback vector (svg)](svg/user_interaction/vector/04_user_feedback.svg) · [png](png/user_interaction/vector/04_user_feedback.png)  
 **20-second script:** Once Vision finishes reading, Haptics turns off immediately and Language speaks the verified answer: “Restaurant sign is within five meters, follow the arrow to the left.” Notice the map on the right—only Orchestration and Language are active, delivering clear eyes-free guidance before waiting for the next request.
@@ -101,8 +101,8 @@ For Section 2 (User Interaction), both a **real airport photo mockup** (`png/use
 **Simplified version:** [SVG](svg/implementation/00_vision_two_track.svg) · [PNG](png/implementation/00_vision_two_track.png)  
 **20-second script:** Now let’s zoom into each subsystem, starting with Vision—highlighted at the top right. Instead of one heavy vision-language model, See2Hear runs nine compact Core ML models offline. Each category—gate, restaurant, and washroom—has a fast YOLO11n detector for sweeping, paired with a MobileNetV3 sign reader and a distance network.
 
-### 3.2 — Targeted crops read details; three cues estimate distance
-**Slide title:** Targeted crops read details; three cues estimate distance  
+### 3.2 — Vision Subsystem (Reading & Distance)
+**Slide title:** Vision Subsystem  
 **Figure:** [vision distance and reading (svg)](svg/implementation/02_vision_distance_and_reading.svg) · [png](png/implementation/02_vision_distance_and_reading.png)  
 **20-second script:** On the slow track, targeted crops focus each reader on what matters: the top two-thirds of gate displays for digits one through six, and the destination row for directional arrows. Meanwhile, our custom distance network fuses three inputs—full scene, sign crop, and box geometry—to classify near, medium, or far.
 
@@ -126,18 +126,18 @@ For Section 2 (User Interaction), both a **real airport photo mockup** (`png/use
 **Figure:** [orchestration states (svg)](svg/implementation/09_orchestration.svg) · [png](png/implementation/09_orchestration.png)  
 **20-second script:** Finally, Orchestration coordinates five main states. Starting activates Listening through Language. A query triggers a spoken announcement, then Searching with Vision and guiding haptics. Two sightings trigger Reading and a strong pulse. Speaking delivers the result, then either resumes searching for another attempt or returns to Listening for the next request.
 
-### 3.7 — Two sightings and full agreement filter motion blur
-**Slide title:** Two sightings and full agreement filter motion blur  
+### 3.7 — Orchestration Subsystem (Centering & Voting)
+**Slide title:** Orchestration Subsystem  
 **Figure:** [orchestration centering and voting (svg)](svg/implementation/06_orchestration_centering_voting.svg) · [png](png/implementation/06_orchestration_centering_voting.png)  
 **20-second script:** Inside Orchestration, two lightweight rules filter shaky hands without wasting latency. First, a sign must stay inside the middle twenty-four percent of the frame across two consecutive sightings to pause capture. Second, during the two-second high haptic pulse, Vision reads both captured frames—requiring full two-of-two agreement before speaking.
 
-### 3.8 — Automated error recovery runs behind one accessible button
-**Slide title:** Automated error recovery runs behind one accessible button  
+### 3.8 — Orchestration Subsystem (Recovery & UI)
+**Slide title:** Orchestration Subsystem  
 **Figure:** [orchestration recovery and ui (svg)](svg/implementation/07_orchestration_recovery_ui.svg) · [png](png/implementation/07_orchestration_recovery_ui.png)  
 **20-second script:** Real terminals are messy, so Orchestration builds recovery directly into the loop. Wrong gate screens are remembered and skipped while scanning continues; blurry reads automatically retry up to three times; lost signs immediately resume fast search. Everything sits behind one full-screen, high-contrast Start and Stop button supporting VoiceOver Magic Tap.
 
-### 3.9 — See2Hear adapts task-specific modules for airport sign guidance
-**Slide title:** See2Hear adapts task-specific modules for airport sign guidance  
+### 3.9 — Subsystem Comparison
+**Slide title:** Subsystem Comparison  
 **Figure:** [subsystem comparison (svg)](svg/implementation/08_subsystem_comparison.svg) · [png](png/implementation/08_subsystem_comparison.png)  
 **20-second script:** Zooming back out across all four modules, See2Hear adapts Approach One beyond existing task-specific apps like Seeing AI, Lookout, Find My Things, and Sullivan Plus. We replace generic OCR with nine airport sign-and-distance models, rigid menus with fast parsing plus Qwen2.5-1.5B, basic buzzes with closeness-ramped haptics, and two-frame agreement.
 
@@ -155,8 +155,8 @@ For Section 2 (User Interaction), both a **real airport photo mockup** (`png/use
 **Figure:** [video samples and labels (svg)](svg/dataset/02_video_samples_and_labels.svg) · [png](png/dataset/02_video_samples_and_labels.png)  
 **20-second script:** Real airport footage includes clear boards, cropped edges, distant signs, and motion blur. Our annotations capture bounding boxes, directional arrows or gate digits one through six, and three distance bands: near, medium, and far. These bands are visual estimates of distance, rather than measurements from a depth sensor.
 
-### 4.3 — Airport layout creates severe class and distance skew
-**Slide title:** Airport layout creates severe class and distance skew  
+### 4.3 — Dataset: Distribution
+**Slide title:** Dataset: Distribution  
 **Figure:** [video distribution (svg)](svg/dataset/03_video_distribution.svg) · [png](png/dataset/03_video_distribution.png)  
 **20-second script:** Looking at dataset balance, training positives span four hundred seventeen washroom, two hundred seventy-eight restaurant, and three hundred forty-four gate signs. On our held-out test video, terminal geometry creates sharp distance skew: zero near gates and zero far restaurants—a real-world constraint our evaluation will examine closely.
 
@@ -182,28 +182,28 @@ For Section 2 (User Interaction), both a **real airport photo mockup** (`png/use
 **Figure:** [SVG](svg/implementation/11_visual_eval.svg) · [PNG](png/implementation/11_visual_eval.png)  
 **20-second script:** Next, we isolate reading and distance using annotated boxes. Gate reading covers digits five and six. Arrow reading pools restaurant and washroom examples, while distance estimation pools all three sign categories. We sum counts before calculating percentages, giving each example equal weight. Dashes indicate classes without actual examples.
 
-### 5.3 — See2Hear running live
-**Slide title:** See2Hear running live  
+### 5.3 — Evaluation: Live Demo
+**Slide title:** Evaluation: Live Demo  
 **Figure:** [live demo (svg)](svg/evaluation/01_live_demo.svg) · [png](png/evaluation/01_live_demo.png) + [phone GIF](gif/evaluation/01_live_demo.gif) — title is embedded in this figure (leave the Google Slides title field empty); the SVG leaves the left panel empty — in Google Slides (10″ × 5.625″) place the GIF at x 1.25″, y 0.82″, size 2.57″ × 4.42″.  
 **20-second script:** Here is See2Hear running live in the airport, recorded straight from the phone's screen. As the passenger walks, the detector boxes washroom and restaurant signs more than twenty times per second. Everything runs on the phone itself, with no internet. So how does that compare with the apps people use today?
 
-### 5.4 — Comparing See2Hear with others
-**Slide title:** Comparing See2Hear with others  
+### 5.4 — Evaluation: App Comparison
+**Slide title:** Evaluation: App Comparison  
 **Figure:** [app comparison (svg)](svg/evaluation/02_pugh_chart.svg) · [png](png/evaluation/02_pugh_chart.png) — title is embedded in this figure (leave the Google Slides title field empty). Feature checklist: a check means the app has the feature; sources are documented in `scripts/build_evaluation.py`. Approved exception to the 20-word cap (29 words).  
 **20-second script:** Against four popular assistive apps, only See2Hear checks every box. Seeing AI and Lookout work only partly offline and lack sign search and haptic guidance. Be My Eyes and Aira read any sign through human helpers, but need internet and a person on call. See2Hear does it all on-device.
 
-### 5.5 — Design trade-offs: specialized and small, by choice
-**Slide title:** Design trade-offs: specialized and small, by choice  
+### 5.5 — Discussion: Trade-Offs
+**Slide title:** Discussion: Trade-Offs  
 **Figure:** [discussion (svg)](svg/evaluation/03_discussion.svg) · [png](png/evaluation/03_discussion.png)  
 **20-second script:** Building on that comparison, each advantage came from a deliberate design trade-off. We specialized in airport signs rather than any environment. We chose small on-device models, nine compact vision networks and a 1.5-billion-parameter language model, accepting some accuracy for real-time speed. And fixed speech templates trade flexibility for concise, grounded answers.
 
-### 5.6 — Next steps: faster, broader, and tested with users
-**Slide title:** Next steps: faster, broader, and tested with users  
+### 5.6 — Discussion: Future Directions
+**Slide title:** Discussion: Future Directions  
 **Figure:** [future directions (svg)](svg/evaluation/04_future_directions.svg) · [png](png/evaluation/04_future_directions.png)  
 **20-second script:** Looking ahead, we see five directions. We have only measured speed on an iPhone 17 Pro, so we will benchmark newer and older devices. We would add exit, baggage, and security signs, port to Android, smart glasses, and Apple Watch, test camera and haptics integration, and run studies with blind travellers.
 
-### 5.7 — See2Hear picks up where assistance stops
-**Slide title:** See2Hear picks up where assistance stops  
+### 5.7 — Conclusion
+**Slide title:** Conclusion  
 **Figure:** [summary (svg)](svg/evaluation/05_summary.svg) · [png](png/evaluation/05_summary.png)  
 **20-second script:** To conclude: airport assistance stops at the gate, and See2Hear picks up right there. It runs in real time at over twenty frames per second, entirely on-device across vision and language, with no internet connection. The passenger simply points the phone, feels the guidance, and hears the answer.
 
