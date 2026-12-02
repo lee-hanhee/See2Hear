@@ -30,113 +30,85 @@ FRAMES_DIR = REPO_ROOT / "test_data" / "vision" / "frames"
 FRAME_CLEAR = FRAMES_DIR / "frame_001830.png"
 FRAME_CROPPED = FRAMES_DIR / "frame_000564.png"
 FRAME_DISTANT = FRAMES_DIR / "frame_000730.png"
-FRAME_GATE = FRAMES_DIR / "frame_000591.png"
+# Actual motion-blurred test-video frame 2208 at 73.601667 s; no synthetic blur.
+# ffmpeg -i test_data/vision/IMG_8458.MOV -vf 'select=eq(n\,2208)' -fps_mode vfr -frames:v 1 <output>
+FRAME_BLURRY = REPO_ROOT / "Presentation" / "assets" / "dataset" / "IMG_8458_frame_002208_blurry.png"
 
 
 # ----------------------------------------------------------------------
-# 01 — Public Dataset Gap -> Waterloo Airport (YKF) 11-Train / 1-Test Split
+# 01 — Waterloo Airport (YKF) 11-Train / 1-Test Split
 # ----------------------------------------------------------------------
 
 
 def build_01_video_collection() -> Path:
     c = SvgCanvas(
+        title="Dataset: Airport Footage",
         aria_label=(
-            "Public datasets have fewer than 10 washroom or restaurant signs and missing gate displays. "
-            "We collected 12 Waterloo Airport (YKF) videos split strictly at the video level into "
-            "11 Train videos (1,058 frames) and 1 held-out Test video (100 frames)."
-        )
+            "We collected 12 Waterloo Airport (YKF) videos, approximately one minute each. "
+            "Random sampling selects 100 frames per video. The video-level split provides "
+            "11 Train videos (1,100 frames) and 1 held-out Test video (100 frames)."
+        ),
     )
 
-    # ------------------------------------------------------------------
-    # Left Panel: Public Data Gap (<10, <10, Missing)
-    # ------------------------------------------------------------------
-    c.rect(55, 52, 496, 796, fill=ORANGE_SOFT, stroke=ORANGE_BORDER, stroke_w=2.0, rx=28)
-    c.pill(303, 108, 210, 44, "Public Data", fill=ORANGE, stroke=None, text_color=WHITE, size=19)
+    # Larger centered panel with a sampling stage between collection and split counts.
+    c.mint_panel(230, 114, 1140, 742, rx=28)
 
-    pub_rows = [
-        ("washroom", "<10", TEAL, False, 174),
-        ("restaurant", "<10", TEAL, False, 396),
-        ("gate", "Missing", ORANGE, True, 618),
-    ]
-    for icon_name, val, col, highlight, ry in pub_rows:
-        rh = 180
-        cy = ry + rh / 2
-        if highlight:
-            c.rect(96, ry, 414, rh, fill=NAVY, stroke=ORANGE, stroke_w=3.2, rx=22)
-            c.icon_badge(176, cy, 34, icon_name, fill=ORANGE, icon_scale=1.2)
-            c.text(356, cy + 14, val, size=42, weight=700, color=ORANGE, anchor="middle")
-        else:
-            c.white_card(96, ry, 414, rh, stroke=ORANGE_BORDER, stroke_w=2.4, rx=22)
-            c.icon_badge(176, cy, 34, icon_name, fill=col, icon_scale=1.2)
-            c.text(356, cy + 18, val, size=52, weight=700, color=NAVY, anchor="middle")
+    # Hero header: plane + YKF · 12 Videos.
+    c.rect(278, 154, 1044, 132, fill=NAVY, rx=22)
+    c.add(f'<path d="M290 154 A12 12 0 0 0 278 166 V274 A12 12 0 0 0 290 286 Z" fill="{TEAL}"/>')
+    c.icon_badge(368, 220, 34, "plane", fill=TEAL, icon_scale=1.25)
+    c.text(500, 236, "YKF", size=48, weight=700, color=WHITE, anchor="middle")
+    c.line(610, 180, 610, 260, stroke=DIVIDER, stroke_w=2.4)
+    c.icon_badge(680, 220, 30, "video", fill=ORANGE, icon_scale=1.1)
+    c.text(1000, 233, "12 videos, ~1 min each", size=36, weight=700, color=WHITE, anchor="middle")
 
-    # Bold horizontal bridge arrow (Problem -> Solution)
-    c.polyline_arrow([(551, 450), (618, 450)], color=TEAL, stroke_w=4.6)
+    # Video -> randomly selected frames -> 100 sampled frames per video.
+    c.white_card(278, 318, 1044, 200, stroke=TEAL_BORDER, stroke_w=2.2, rx=22)
+    c.icon_badge(390, 400, 36, "video", fill=TEAL, icon_scale=1.3)
+    c.text(390, 477, "Video", size=26, weight=700, color=SLATE, anchor="middle")
+    c.polyline_arrow([(460, 400), (565, 400)], color=TEAL, stroke_w=3.2)
+    for i in range(7):
+        selected = i in (0, 2, 5)
+        x = 610 + i * 56
+        c.rect(x, 374, 44, 52, fill=TEAL_SOFT if selected else WHITE,
+               stroke=TEAL if selected else DIM_BORDER, stroke_w=2.2, rx=6)
+        if selected:
+            c.circle(x + 22, 400, 6, fill=ORANGE)
+    c.text(800, 477, "Random frame sampling", size=26, weight=700, color=NAVY, anchor="middle")
+    c.polyline_arrow([(1035, 400), (1110, 400)], color=TEAL, stroke_w=3.2)
+    for dx, dy in ((12, -12), (6, -6), (0, 0)):
+        c.rect(1172 + dx, 376 + dy, 64, 48, fill=WHITE, stroke=ORANGE, stroke_w=2.4, rx=6)
+    c.text(1210, 477, "100 frames", size=26, weight=700, color=NAVY, anchor="middle")
 
-    # ------------------------------------------------------------------
-    # Right Panel: Waterloo Airport (YKF) · 12 Videos & Strict 11:1 Split
-    # ------------------------------------------------------------------
-    c.mint_panel(624, 52, 921, 796, rx=28)
-
-    # Top Hero Header Card: plane + YKF · 12 Videos
-    c.rect(672, 98, 825, 140, fill=NAVY, rx=22)
-    c.add('<path d="M684 98 A12 12 0 0 0 672 110 V226 A12 12 0 0 0 684 238 Z" fill="#3F8080"/>')
-    c.icon_badge(762, 168, 34, "plane", fill=TEAL, icon_scale=1.25)
-    c.text(892, 184, "YKF", size=48, weight=700, color=WHITE, anchor="middle")
-    c.line(998, 128, 998, 208, stroke=DIVIDER, stroke_w=2.4)
-    c.icon_badge(1078, 168, 30, "video", fill=ORANGE, icon_scale=1.1)
-    c.text(1284, 182, "12 Videos", size=42, weight=700, color=WHITE, anchor="middle")
-
-    # Middle Proportional 11:1 Video Split Bar (11 Teal segments | lock | 1 Orange segment)
-    c.white_card(672, 276, 825, 136, stroke=TEAL_BORDER, stroke_w=2.2, rx=22)
-    seg_y, seg_h = 314, 60
-    seg_w, seg_gap = 48, 8
-    start_sx = 706
-    for i in range(11):
-        sx = start_sx + i * (seg_w + seg_gap)
-        c.rect(sx, seg_y, seg_w, seg_h, fill=TEAL, rx=8, opacity=0.88)
-
-    # Strict leakage boundary (lock badge between Train 11 and Test 1)
-    lock_x = start_sx + 11 * (seg_w + seg_gap) + 32
-    c.line(lock_x, 294, lock_x, 394, stroke=ORANGE, stroke_w=3.0, dash="7 5")
-    c.icon_badge(lock_x, 344, 24, "lock", fill=ORANGE, icon_scale=0.88)
-
-    # 1 Held-Out Test Video segment
-    test_sx = lock_x + 36
-    c.rect(test_sx, seg_y, 70, seg_h, fill=ORANGE, rx=8)
-
-    # Bottom Symmetric Stat Cards: 11 Train (1,058 frames) vs 1 Test (100 frames)
-    card_y, card_h = 452, 346
-    card_w = 392
-
-    # Left Card: 11 Train
-    c.white_card(672, card_y, card_w, card_h, stroke=TEAL, stroke_w=2.8, rx=24, shadow=True)
-    c.pill(672 + card_w / 2, card_y + 62, 186, 44, "11 Train", fill=TEAL, stroke=None, text_color=WHITE, size=21)
-    c.text(672 + card_w / 2, card_y + 204, "1,058", size=72, weight=700, color=NAVY, anchor="middle")
-    c.text(672 + card_w / 2, card_y + 266, "frames", size=28, weight=700, color=SLATE, anchor="middle")
-
-    # Right Card: 1 Test
-    rx0 = 672 + card_w + 41
-    c.white_card(rx0, card_y, card_w, card_h, stroke=ORANGE, stroke_w=2.8, rx=24, shadow=True)
-    c.pill(rx0 + card_w / 2, card_y + 62, 168, 44, "1 Test", fill=ORANGE, stroke=None, text_color=WHITE, size=21)
-    c.text(rx0 + card_w / 2, card_y + 204, "100", size=72, weight=700, color=ORANGE, anchor="middle")
-    c.text(rx0 + card_w / 2, card_y + 266, "frames", size=28, weight=700, color=SLATE, anchor="middle")
+    # Symmetric training and held-out test counts.
+    card_y, card_h, card_w = 550, 266, 502
+    for x, label, count, color, pill_w in (
+        (278, "11 Train", "1,100", TEAL, 186),
+        (820, "1 Test", "100", ORANGE, 168),
+    ):
+        center = x + card_w / 2
+        c.white_card(x, card_y, card_w, card_h, stroke=color, stroke_w=2.8, rx=24, shadow=True)
+        c.pill(center, card_y + 50, pill_w, 44, label, fill=color, stroke=None, text_color=WHITE, size=21)
+        c.text(center, card_y + 168, count, size=72, weight=700, color=NAVY if color == TEAL else ORANGE, anchor="middle")
+        c.text(center, card_y + 220, "frames", size=28, weight=700, color=SLATE, anchor="middle")
 
     return c.save(OUT_DIR / "01_video_collection.svg")
 
 
 # ----------------------------------------------------------------------
-# 02 — Real Challenging Samples + Full Annotation Schema (with Distance & Synth)
+# 02 — Real Challenging Samples + Annotation Schema and Distance Estimates
 # ----------------------------------------------------------------------
 
 
 def build_02_video_samples_and_labels() -> Path:
     c = SvgCanvas(
+        title="Dataset: Airport Footage",
+        fit_below_title=True,
         aria_label=(
-            "Four real Waterloo Airport video frames showing clear, cropped, distant, and blurry gate signs, "
+            "Four real Waterloo Airport video frames showing clear, cropped, distant, and blurry signs, "
             "annotated with bounding boxes, arrows or gate numbers 1 to 6, three distance bands "
-            "(under 5m, 5 to 15m, over 15m), plus 450 synthetic gate headers."
-        )
+            "(near: under 5m, medium: 5 to 15m, far: over 15m), estimated visually."
+        ),
     )
 
     # Left 2x2 Panel: 4 Real Waterloo Airport Frames
@@ -148,7 +120,7 @@ def build_02_video_samples_and_labels() -> Path:
         (FRAME_CLEAR, "Clear", TEAL, 88, 86, 0.08),
         (FRAME_CROPPED, "Cropped", ORANGE, 478, 86, 0.02),
         (FRAME_DISTANT, "Distant", TEAL, 88, 464, 0.28),
-        (FRAME_GATE, "Gate", ORANGE, 478, 464, 0.16),
+        (FRAME_BLURRY, "Blurry", ORANGE, 478, 464, 0.0),
     ]
     for fpath, label, col, tx, ty, y_frac in tiles:
         # 1080x1920 image scaled to tile_w
@@ -164,7 +136,7 @@ def build_02_video_samples_and_labels() -> Path:
     # Arrow bridging frames -> annotation schema
     c.polyline_arrow([(879, 450), (928, 450)], color=ORANGE, stroke_w=4.2)
 
-    # Right Panel: Annotation Schema (including Distance Bands & +450 Synth)
+    # Right Panel: Annotation Schema with visually estimated distance bands.
     c.mint_panel(932, 52, 613, 796, rx=28)
 
     # Top zoomed sign crop from frame_001830.png with Orange bbox overlay
@@ -192,24 +164,25 @@ def build_02_video_samples_and_labels() -> Path:
     bh = (605 - 495) * sc_z
     c.rect(bx, by, bw, bh, fill="none", stroke=ORANGE, stroke_w=4.0, rx=8)
 
-    # 4 crisp annotation chips
+    # Four annotation chips, followed by the distance-estimation footnote.
     rows = [
-        ("bbox", "Box", TEAL, False, 308),
-        ("arrow_left", "← ↑ →   ·   1–6", TEAL, False, 434),
-        ("distance", "<5  ·  5–15  ·  >15m", ORANGE, True, 560),
-        ("synth", "+450 Synth", ORANGE, False, 686),
+        ("bbox", "Bounding Box", 308),
+        ("arrow_left", "← ↑ →", 414),
+        ("3", "Gate Number", 520),
+        ("distance", "Near · Medium · Far*", 626),
     ]
-    for icon_name, label, col, dark_hero, ry in rows:
-        rh = 104
+    for icon_name, label, ry in rows:
+        rh = 90
         cy = ry + rh / 2
-        if dark_hero:
-            c.rect(968, ry, 541, rh, fill=NAVY, stroke=ORANGE, stroke_w=2.8, rx=20)
-            c.icon_badge(1038, cy, 30, icon_name, fill=ORANGE, icon_scale=1.1)
-            c.text(1094, cy + 10, label, size=28, weight=700, color=WHITE, anchor="start")
+        c.white_card(968, ry, 541, rh, stroke=TEAL, stroke_w=2.6, rx=20)
+        if icon_name == "3":
+            c.circle(1038, cy, 30, fill=TEAL)
+            c.text(1038, cy + 13, "3", size=38, weight=700, color=WHITE, anchor="middle")
         else:
-            c.white_card(968, ry, 541, rh, stroke=col, stroke_w=2.6, rx=20)
-            c.icon_badge(1038, cy, 30, icon_name, fill=col, icon_scale=1.1)
-            c.text(1094, cy + 10, label, size=29, weight=700, color=NAVY, anchor="start")
+            c.icon_badge(1038, cy, 30, icon_name, fill=TEAL, icon_scale=1.1)
+        c.text(1094, cy + 10, label, size=29, weight=700, color=NAVY, anchor="start")
+
+    c.text(968, 797, "*Near: <5m; Medium: 5–15m; Far: >15m. Distances estimated visually.", size=14, color=SLATE)
 
     return c.save(OUT_DIR / "02_video_samples_and_labels.svg")
 
@@ -221,11 +194,13 @@ def build_02_video_samples_and_labels() -> Path:
 
 def build_03_video_distribution() -> Path:
     c = SvgCanvas(
+        title="Airport layout creates severe class and distance skew",
+        fit_below_title=True,
         aria_label=(
             "Training positives total 417 washroom, 278 restaurant, and 344 gate signs. "
             "Held-out test distance bands reveal severe skew: washroom 28 near, 28 medium, 10 far; "
             "restaurant 13 near, 11 medium, 0 far; gate 0 near, 8 medium, 8 far."
-        )
+        ),
     )
 
     # ------------------------------------------------------------------

@@ -208,10 +208,19 @@ def image_data_uri(path: Path) -> str:
 class SvgCanvas:
     """16:9 (1600x900) pure-SVG builder with reusable See2Hear visual primitives."""
 
-    def __init__(self, width: int = 1600, height: int = 900, aria_label: str = ""):
+    def __init__(
+        self,
+        width: int = 1600,
+        height: int = 900,
+        aria_label: str = "",
+        title: str = "",
+        fit_below_title: bool = False,
+    ):
         self.width = width
         self.height = height
         self.aria_label = aria_label
+        self.title = title
+        self.fit_below_title = fit_below_title
         self._defs: list[str] = []
         self._body: list[str] = []
         self._clip_counter = 0
@@ -234,8 +243,6 @@ class SvgCanvas:
             '<feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#1F2C47" flood-opacity="0.12"/>'
             "</filter>"
         )
-
-        self.add(f'<rect width="{width}" height="{height}" fill="{WHITE}"/>')
 
     def next_clip_id(self, prefix: str = "clip") -> str:
         self._clip_counter += 1
@@ -597,39 +604,39 @@ class SvgCanvas:
     # Icon-Only Wayfinding Components (0 words!) + Minimal 4-Word Minimap
     # ------------------------------------------------------------------
 
-    def draw_step_bar(self, active_step: int, x: float = 55, y: float = 38, w: float = 920) -> None:
-        """Icon-only 4-step progress strip (0 words): mic -> eye -> target -> speaker."""
+    def draw_step_bar(self, active_step: int, x: float = 1272, y: float = 26, w: float = 276) -> None:
+        """Icon-only 4-step progress strip in the top-right header (0 words): mic -> eye -> target -> speaker."""
         steps = [
             (1, "mic"),
             (2, "eye"),
             (3, "target"),
             (4, "speaker"),
         ]
-        r = 26
+        r = 21
         cy = y + r
-        xs = [x + 115, x + 345, x + 575, x + 805]
+        xs = [1296.0, 1372.0, 1448.0, 1524.0]
         for idx in range(3):
             self.line(
-                xs[idx] + r + 8,
+                xs[idx] + r + 5,
                 cy,
-                xs[idx + 1] - r - 8,
+                xs[idx + 1] - r - 5,
                 cy,
                 stroke=ORANGE if (idx + 1) < active_step else DIM_BORDER,
-                stroke_w=3.0,
+                stroke_w=2.8,
             )
         for idx, (num, icon_name) in enumerate(steps):
             cx = xs[idx]
             if num == active_step:
-                self.circle(cx, cy, r + 3, fill="none", stroke=ORANGE, stroke_w=3.0)
-                self.icon_badge(cx, cy, r, icon_name, fill=NAVY, icon_color=ORANGE, icon_scale=0.95)
+                self.circle(cx, cy, r + 2.5, fill="none", stroke=ORANGE, stroke_w=2.8)
+                self.icon_badge(cx, cy, r, icon_name, fill=NAVY, icon_color=ORANGE, icon_scale=0.84)
             elif num < active_step:
-                self.circle(cx, cy, r, fill=TEAL_SOFT, stroke=TEAL, stroke_w=2.2)
-                self.icon(icon_name, cx, cy, color=TEAL, scale=0.9, stroke_w=2.8)
+                self.circle(cx, cy, r, fill=TEAL_SOFT, stroke=TEAL, stroke_w=2.0)
+                self.icon(icon_name, cx, cy, color=TEAL, scale=0.80, stroke_w=2.6)
             else:
-                self.circle(cx, cy, r, fill=DIM_FILL, stroke=DIM_BORDER, stroke_w=1.8)
-                self.icon(icon_name, cx, cy, color=DIM_TEXT, scale=0.9, stroke_w=2.4)
+                self.circle(cx, cy, r, fill=DIM_FILL, stroke=DIM_BORDER, stroke_w=1.6)
+                self.icon(icon_name, cx, cy, color=DIM_TEXT, scale=0.80, stroke_w=2.4)
 
-    def draw_zoom_breadcrumb(self, active: Iterable[str], y: float = 30) -> None:
+    def draw_zoom_breadcrumb(self, active: Iterable[str], y: float = 26) -> None:
         """Icon-only top-right 4-subsystem breadcrumb (0 words): eye, mic, hub, vibrate."""
         active_set = set(active)
         chips = [
@@ -638,19 +645,19 @@ class SvgCanvas:
             ("orchestration", "hub"),
             ("haptic", "vibrate"),
         ]
-        r = 24
-        gap = 18
+        r = 22
+        gap = 16
         total_w = len(chips) * (2 * r) + (len(chips) - 1) * gap
-        cur_x = self.width - 54 - total_w + r
+        cur_x = self.width - 55 - total_w + r
         cy = y + r
         for key, icon_name in chips:
             is_on = key in active_set
             if is_on:
                 self.circle(cur_x, cy, r + 2.5, fill="none", stroke=ORANGE, stroke_w=2.8)
-                self.icon_badge(cur_x, cy, r, icon_name, fill=NAVY, icon_color=ORANGE, icon_scale=0.88)
+                self.icon_badge(cur_x, cy, r, icon_name, fill=NAVY, icon_color=ORANGE, icon_scale=0.85)
             else:
                 self.circle(cur_x, cy, r, fill=DIM_FILL, stroke=DIM_BORDER, stroke_w=1.6)
-                self.icon(icon_name, cur_x, cy, color=DIM_TEXT, scale=0.82, stroke_w=2.4)
+                self.icon(icon_name, cur_x, cy, color=DIM_TEXT, scale=0.80, stroke_w=2.4)
             cur_x += 2 * r + gap
 
     def draw_subsystem_minimap(
@@ -664,22 +671,22 @@ class SvgCanvas:
         active_n = set(active_nodes)
         active_e = set(active_edges)
 
-        px, py, pw, ph = 1020, 38, 530, 824
+        px, py, pw, ph = 1020, 114, 525, 744
         self.mint_panel(px, py, pw, ph, rx=28)
 
         boxes = {
-            "language": (px + 34, py + 48, 218, 178, "Language", "mic"),
-            "vision": (px + 278, py + 48, 218, 178, "Vision", "eye"),
-            "orchestration": (px + 72, py + 330, 386, 176, "Orchestration", "hub"),
-            "haptic": (px + 126, py + 608, 278, 170, "Haptic", "vibrate"),
+            "language": (px + 32, py + 38, 218, 166, "Language", "mic"),
+            "vision": (px + 275, py + 38, 218, 166, "Vision", "eye"),
+            "orchestration": (px + 70, py + 288, 385, 164, "Orchestration", "hub"),
+            "haptic": (px + 124, py + 534, 277, 162, "Haptic", "vibrate"),
         }
 
         edges_geom = {
-            ("language", "orchestration"): [(px + 125, py + 226), (px + 125, py + 328)],
-            ("orchestration", "language"): [(px + 175, py + 330), (px + 175, py + 228)],
-            ("orchestration", "vision"): [(px + 355, py + 330), (px + 355, py + 228)],
-            ("vision", "orchestration"): [(px + 405, py + 226), (px + 405, py + 328)],
-            ("orchestration", "haptic"): [(px + 265, py + 506), (px + 265, py + 606)],
+            ("language", "orchestration"): [(px + 123, py + 204), (px + 123, py + 286)],
+            ("orchestration", "language"): [(px + 173, py + 288), (px + 173, py + 206)],
+            ("orchestration", "vision"): [(px + 353, py + 288), (px + 353, py + 206)],
+            ("vision", "orchestration"): [(px + 403, py + 204), (px + 403, py + 286)],
+            ("orchestration", "haptic"): [(px + 262, py + 452), (px + 262, py + 532)],
         }
 
         for key, pts in edges_geom.items():
@@ -697,29 +704,51 @@ class SvgCanvas:
                     f'<path d="M{bx + 8:.1f} {by:.1f} A8 8 0 0 0 {bx:.1f} {by + 8:.1f} '
                     f'V{by + bh - 8:.1f} A8 8 0 0 0 {bx + 8:.1f} {by + bh:.1f} Z" fill="{ORANGE}"/>'
                 )
-                self.icon_badge(bx + bw / 2, by + 64, 30, icon_name, fill=ORANGE, icon_color=WHITE)
-                self.text(bx + bw / 2, by + 134, title, size=25, weight=700, color=WHITE, anchor="middle")
+                self.icon_badge(bx + bw / 2, by + 58, 28, icon_name, fill=ORANGE, icon_color=WHITE)
+                self.text(bx + bw / 2, by + 126, title, size=24, weight=700, color=WHITE, anchor="middle")
             else:
                 self.rect(bx, by, bw, bh, fill=DIM_FILL, stroke=DIM_BORDER, stroke_w=1.8, rx=16)
-                self.circle(bx + bw / 2, by + 64, 28, fill="#E5ECEA")
-                self.icon(icon_name, bx + bw / 2, by + 64, color=DIM_TEXT, scale=1.0, stroke_w=2.4)
-                self.text(bx + bw / 2, by + 134, title, size=24, weight=700, color=DIM_TEXT, anchor="middle")
+                self.circle(bx + bw / 2, by + 58, 26, fill="#E5ECEA")
+                self.icon(icon_name, bx + bw / 2, by + 58, color=DIM_TEXT, scale=0.95, stroke_w=2.4)
+                self.text(bx + bw / 2, by + 126, title, size=23, weight=700, color=DIM_TEXT, anchor="middle")
 
     # ------------------------------------------------------------------
     # Serialization
     # ------------------------------------------------------------------
 
+    def _render_title_header(self) -> str:
+        if not self.title:
+            return ""
+        n = len(self.title)
+        size = 38 if n <= 48 else (36 if n <= 56 else 34)
+        return (
+            '<g data-role="slide-title">\n'
+            f'  <text x="55" y="62" font-family="Lato, sans-serif" font-size="{size}" '
+            f'font-weight="700" fill="{NAVY}" text-anchor="start">{esc(self.title)}</text>\n'
+            f'  <line x1="55" y1="90" x2="1545" y2="90" stroke="{MINT_BORDER}" stroke-width="2.0"/>\n'
+            f'  <rect x="55" y="88" width="88" height="4.5" rx="2.2" fill="{ORANGE}"/>\n'
+            "</g>\n"
+        )
+
     def render(self) -> str:
         lato_css = extract_lato_css()
         aria = f' role="img" aria-label="{esc(self.aria_label)}"' if self.aria_label else ""
         defs_xml = "".join(self._defs)
+        bg_xml = f'<rect width="{self.width}" height="{self.height}" fill="{WHITE}"/>\n'
+        title_xml = self._render_title_header()
         body_xml = "\n".join(self._body)
+        if self.title and self.fit_below_title:
+            body_block = f'<g transform="translate(72 68) scale(0.91)">\n{body_xml}\n</g>\n'
+        else:
+            body_block = f"{body_xml}\n"
         return (
             f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {self.width} {self.height}" '
             f'width="{self.width}" height="{self.height}"{aria}>\n'
             f"<style>{lato_css}</style>\n"
             f"<defs>{defs_xml}</defs>\n"
-            f"{body_xml}\n"
+            f"{bg_xml}"
+            f"{title_xml}"
+            f"{body_block}"
             f"</svg>\n"
         )
 
