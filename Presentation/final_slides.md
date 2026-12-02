@@ -77,17 +77,17 @@ For Section 2 (User Interaction), both a **real airport photo mockup** (`png/use
 **Figure (Pure vector variant):** [user sweep vector (svg)](svg/user_interaction/vector/02_user_sweep.svg) · [png](png/user_interaction/vector/02_user_sweep.png)  
 **20-second script:** Next, the passenger slowly sweeps the phone across the terminal. Now Orchestration feeds live frames to Vision’s fast detector. Even though the overhead board stacks washrooms above restaurant, Vision isolates just the restaurant row. As the sign moves closer to center, Haptics smoothly ramps its guiding pulse to steer aim.
 
-### 2.3 — Step 3 — Stop: Two sightings lock a read
-**Slide title:** Step 3 — Stop: Two sightings lock a read  
+### 2.3 — Step 3 — Stop: Centering locks a sign read
+**Slide title:** Step 3 — Stop: Centering locks a sign read  
 **Figure (Photo UI variant):** [user stop photo (svg)](svg/user_interaction/photo/03_user_stop.svg) · [png](png/user_interaction/photo/03_user_stop.png)  
 **Figure (Pure vector variant):** [user stop vector (svg)](svg/user_interaction/vector/03_user_stop.svg) · [png](png/user_interaction/vector/03_user_stop.png)  
-**20-second script:** Guided by that strengthening pulse, the passenger centers the sign. After two consecutive centered sightings, Orchestration pauses capture and triggers a strong two-second high pulse telling the passenger to hold steady. In parallel, Vision’s slow track reads both captured frames, requiring full two-of-two agreement on the arrow and distance band.
+**20-second script:** Guided by that strengthening pulse, the passenger centers the sign. Once locked inside the target zone, Orchestration pauses capture and triggers a strong two-second high pulse telling the passenger to hold steady. In parallel, Vision reads the bounding box to extract the directional arrow and estimate the sign’s distance band.
 
 ### 2.4 — Step 4 — Feedback: Speech delivers distance and direction
 **Slide title:** Step 4 — Feedback: Speech delivers distance and direction  
 **Figure (Photo UI variant):** [user feedback photo (svg)](svg/user_interaction/photo/04_user_feedback.svg) · [png](png/user_interaction/photo/04_user_feedback.png)  
 **Figure (Pure vector variant):** [user feedback vector (svg)](svg/user_interaction/vector/04_user_feedback.svg) · [png](png/user_interaction/vector/04_user_feedback.png)  
-**20-second script:** Once both sighting frames agree, Haptics turns off immediately and Language speaks the verified answer: “Restaurant sign is five to fifteen meters away. Follow the arrow to the left.” Notice the map on the right—only Orchestration and Language are active, delivering clear eyes-free guidance before waiting for the next request.
+**20-second script:** Once Vision finishes reading, Haptics turns off immediately and Language speaks the verified answer: “Restaurant sign is within five meters, follow the arrow to the left.” Notice the map on the right—only Orchestration and Language are active, delivering clear eyes-free guidance before waiting for the next request.
 
 ---
 

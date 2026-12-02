@@ -332,16 +332,17 @@ def build_02_user_sweep(variant: str) -> Path:
 
 
 # ----------------------------------------------------------------------
-# STEP 3 — USER STOPS AT SIGN (2-Frame Agreement + High 2s Pulse)
+# STEP 3 — USER STOPS AT SIGN (High 2s Pulse + Bounding-Box Sign Read)
 # ----------------------------------------------------------------------
 
 
 def build_03_user_stop(variant: str) -> Path:
     c = SvgCanvas(
-        title="Step 3 — Stop: Two sightings lock a read",
+        title="Step 3 — Stop: Centering locks a sign read",
         aria_label=(
             "Step 3 User Stop: Sign enters the center zone. Orchestration triggers "
-            "a 2-second High haptic pulse while Vision verifies 2/2 frame agreement."
+            "a 2-second High haptic pulse while Vision reads the bounding box to extract "
+            "direction and distance."
         ),
     )
     c.draw_step_bar(3)
@@ -378,17 +379,17 @@ def build_03_user_stop(variant: str) -> Path:
     draw_reticle(c, sx + sw / 2, sy + sh / 2, max(bw + 24, sw * 0.62), max(bh + 44, sh * 0.20), color=ORANGE, locked=True)
     c.rect(bx - 3, by - 3, bw + 6, bh + 6, fill="none", stroke="#FFB347", stroke_w=3.2, rx=6)
 
-    # Right callout cards: High · 2s + 2/2 agreement dots
+    # Right callout cards: High · 2s + Read Sign (bbox -> arrow + distance)
     c.white_card(668, 286, 268, 134, stroke=ORANGE, stroke_w=2.8, rx=18, shadow=True)
     c.icon_badge(724, 353, 26, "vibrate", fill=ORANGE, icon_scale=0.92)
     c.text(768, 362, "High · 2s", size=25, weight=700, color=ORANGE, anchor="start")
 
-    c.rect(668, 456, 268, 176, fill=NAVY, rx=18)
-    c.add(f'<path d="M676 456 A8 8 0 0 0 668 464 V624 A8 8 0 0 0 676 632 Z" fill="{ORANGE}"/>')
-    c.text(806, 514, "2 / 2", size=34, weight=700, color=WHITE, anchor="middle")
-    # 2 bold sighting agreement circles (synced to SightingStreak.length = 2)
-    c.icon_badge(768, 578, 20, "check", fill=ORANGE, icon_scale=0.72)
-    c.icon_badge(844, 578, 20, "check", fill=ORANGE, icon_scale=0.72)
+    c.rect(668, 456, 268, 180, fill=NAVY, rx=18)
+    c.add(f'<path d="M676 456 A8 8 0 0 0 668 464 V628 A8 8 0 0 0 676 636 Z" fill="{ORANGE}"/>')
+    c.icon_badge(724, 514, 22, "bbox", fill=ORANGE, icon_scale=0.82)
+    c.text(762, 523, "Read Sign", size=24, weight=700, color=WHITE, anchor="start")
+    c.icon_badge(766, 586, 21, "arrow_left", fill=TEAL, icon_scale=0.78)
+    c.icon_badge(842, 586, 21, "distance", fill=TEAL, icon_scale=0.78)
 
     c.draw_subsystem_minimap(
         active_nodes=["orchestration", "vision", "haptic"],
@@ -412,17 +413,17 @@ def build_04_user_feedback(variant: str) -> Path:
     c = SvgCanvas(
         title="Step 4 — Feedback: Speech delivers distance and direction",
         aria_label=(
-            "Step 4 User Feedback: Haptics turns off and Language speaks the verified "
-            "distance (5 to 15 meters) and direction (left arrow)."
+            "Step 4 User Feedback: Haptics turns off and Language speaks: "
+            "Restaurant sign is within 5 meters, follow the arrow to the left."
         ),
     )
     c.draw_step_bar(4)
     c.mint_panel(55, 114, 920, 744, rx=28)
 
     if variant == "photo":
-        cx_card, cy_card, cw_card, ch_card = 115, 160, 800, 186
+        cx_card, cy_card, cw_card, ch_card = 115, 196, 800, 196
         c.white_card(cx_card, cy_card, cw_card, ch_card, stroke=TEAL, stroke_w=2.4, rx=22, shadow=True)
-        ix, iy, iw, ih = cx_card + 18, cy_card + 18, 430, 150
+        ix, iy, iw, ih = cx_card + 18, cy_card + 18, 436, 160
         sc = iw / 640.0
         c.embed_image(
             FRAME_STOP,
@@ -442,26 +443,16 @@ def build_04_user_feedback(variant: str) -> Path:
         rh_box = (649 - 567) * sc
         c.rect(rx_box, ry_box, rw_box, rh_box, fill="none", stroke=ORANGE, stroke_w=3.2, rx=4)
 
-        c.icon_badge(618, 253, 30, "check", fill=TEAL, icon_scale=1.05)
-        c.text(666, 263, "Restaurant", size=32, weight=700, color=NAVY, anchor="start")
+        c.icon_badge(624, cy_card + ch_card / 2, 30, "check", fill=TEAL, icon_scale=1.05)
+        c.text(672, cy_card + ch_card / 2 + 10, "Restaurant", size=32, weight=700, color=NAVY, anchor="start")
 
-        # Distance hero badge
-        c.dark_card(115, 396, 380, 236, accent=TEAL, rx=22)
-        c.icon("distance", 309, 456, color=TEAL, scale=1.35, stroke_w=2.6)
-        c.text(309, 558, "5–15 m", size=54, weight=700, color=WHITE, anchor="middle")
+        # Clean arrow down into single Slide-8-style spoken quote card
+        c.polyline_arrow([(515, 392), (515, 488)], color=ORANGE, stroke_w=3.8)
 
-        # Direction hero badge
-        c.dark_card(535, 396, 380, 236, accent=ORANGE, rx=22)
-        c.icon_badge(729, 492, 44, "arrow_left", fill=ORANGE, icon_scale=1.6)
-        c.text(729, 588, "Left", size=34, weight=700, color=WHITE, anchor="middle")
-
-        # Bottom audio + haptic-off strip
-        c.white_card(115, 676, 800, 128, stroke=ORANGE, stroke_w=2.4, rx=22, shadow=True)
-        c.icon_badge(190, 740, 34, "speaker", fill=ORANGE, icon_scale=1.15)
-        # Visual audio waveform bars (replaces text sentence)
-        for i, h_bar in enumerate([22, 44, 62, 38, 56, 30, 48, 26, 40, 20]):
-            c.rect(264 + i * 24, 740 - h_bar / 2, 12, h_bar, fill=ORANGE, rx=6, opacity=0.85)
-        c.pill(796, 740, 176, 48, "Haptic OFF", fill=DIM_FILL, stroke=DIM_BORDER, text_color=SLATE, size=19)
+        c.white_card(115, 494, 800, 234, stroke=ORANGE, stroke_w=2.8, rx=24, shadow=True)
+        c.icon_badge(194, 611, 36, "speaker", fill=ORANGE, icon_scale=1.2)
+        c.text(260, 596, "“Restaurant sign is within 5 meters,", size=31, weight=700, color=NAVY, anchor="start")
+        c.text(260, 646, "follow the arrow to the left.”", size=31, weight=700, color=NAVY, anchor="start")
 
     else:
         draw_person_silhouette(c, 315, 765, facing="left", scale=1.18)
@@ -478,19 +469,12 @@ def build_04_user_feedback(variant: str) -> Path:
         c.text(199, 394, "Restaurant", size=24, weight=700, color=NAVY, anchor="middle")
         c.polyline_arrow([(262, 514), (199, 514), (199, 444)], color=ORANGE, stroke_w=4.2, radius=14)
 
-        c.dark_card(488, 180, 434, 206, accent=TEAL, rx=22)
-        c.icon("distance", 709, 238, color=TEAL, scale=1.3, stroke_w=2.6)
-        c.text(709, 336, "5–15 m", size=54, weight=700, color=WHITE, anchor="middle")
-
-        c.dark_card(488, 424, 434, 206, accent=ORANGE, rx=22)
-        c.icon_badge(709, 502, 38, "arrow_left", fill=ORANGE, icon_scale=1.4)
-        c.text(709, 592, "Left", size=32, weight=700, color=WHITE, anchor="middle")
-
-        c.white_card(488, 668, 434, 114, stroke=ORANGE, stroke_w=2.4, rx=20, shadow=True)
-        c.icon_badge(550, 725, 28, "speaker", fill=ORANGE, icon_scale=1.05)
-        for i, h_bar in enumerate([18, 36, 48, 28, 40, 20]):
-            c.rect(602 + i * 18, 725 - h_bar / 2, 10, h_bar, fill=ORANGE, rx=5, opacity=0.85)
-        c.pill(816, 725, 156, 44, "Haptic OFF", fill=DIM_FILL, stroke=DIM_BORDER, text_color=SLATE, size=18)
+        # Single Slide-8-style spoken quote card on right
+        c.white_card(452, 304, 480, 324, stroke=ORANGE, stroke_w=2.8, rx=24, shadow=True)
+        c.icon_badge(692, 378, 36, "speaker", fill=ORANGE, icon_scale=1.2)
+        c.text(692, 468, "“Restaurant sign is", size=30, weight=700, color=NAVY, anchor="middle")
+        c.text(692, 514, "within 5 meters, follow", size=30, weight=700, color=NAVY, anchor="middle")
+        c.text(692, 560, "the arrow to the left.”", size=30, weight=700, color=NAVY, anchor="middle")
 
     c.draw_subsystem_minimap(
         active_nodes=["orchestration", "language"],
