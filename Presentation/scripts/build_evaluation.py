@@ -13,6 +13,7 @@ from svg_kit import (
     NAVY,
     ORANGE,
     ORANGE_BORDER,
+    ORANGE_SOFT,
     SLATE,
     SVG_OUT,
     TEAL,
@@ -47,7 +48,7 @@ def build_01_live_demo() -> Path:
         title=LIVE_TITLE,
         aria_label=(
             f"{LIVE_TITLE}. Live See2Hear demo on a phone (animated GIF placed on the left) next to three facts: "
-            "21 FPS live detection, washroom, restaurant and gate signs, and fully on-device processing."
+            "20+ FPS live detection, washroom, restaurant and gate signs, and fully on-device processing."
         ),
     )
 
@@ -58,11 +59,15 @@ def build_01_live_demo() -> Path:
     hero_h, row_h, gap = 290, 160, 32
     top = TOP + (BOTTOM - TOP - (hero_h + 2 * row_h + 2 * gap)) / 2
 
-    # Hero metric: 21 FPS
+    # Hero metric: 20+ FPS (single centered text so the group stays balanced)
     c.dark_card(x, top, w, hero_h, accent=ORANGE, rx=22, bar_w=10)
     cx = x + 5 + w / 2
-    c.text(cx + 22, top + 184, "21", size=150, weight=700, color=WHITE, anchor="end")
-    c.text(cx + 42, top + 184, "FPS", size=64, weight=700, color=ORANGE, anchor="start")
+    c.add(
+        f'<text x="{cx:.1f}" y="{top + 184:.1f}" font-family="Lato, Helvetica, Arial, sans-serif" '
+        f'font-weight="700" text-anchor="middle" xml:space="preserve">'
+        f'<tspan font-size="150" fill="{WHITE}">20+</tspan>'
+        f'<tspan font-size="64" fill="{ORANGE}"> FPS</tspan></text>'
+    )
     c.text(cx, top + 244, "Live detection", size=26, weight=400, color=MUTED_ON_DARK, anchor="middle")
 
     # Supported sign types (icon-only)
@@ -268,29 +273,79 @@ def build_04_future() -> Path:
 
 
 # ----------------------------------------------------------------------
-# 05 — Conclusion
+# 05 — Summary: proof points + Point. Feel. Hear.
 # ----------------------------------------------------------------------
 
-CONCLUSION_TITLE = "See2Hear picks up where assistance stops"
+SUMMARY_TITLE = "See2Hear picks up where assistance stops"
+
+
+def build_05_summary() -> Path:
+    c = SvgCanvas(
+        title=SUMMARY_TITLE,
+        aria_label=(
+            f"{SUMMARY_TITLE}. Three proof points: real-time at 20+ FPS, fully on-device, and no internet "
+            "needed. Closing line: Point. Feel. Hear."
+        ),
+    )
+    c.mint_panel(PANEL_X, TOP, PANEL_W, BOTTOM - TOP, rx=28)
+
+    # Three proof points
+    card_w, card_h, gap = 430, 300, 40
+    x0 = 800 - (3 * card_w + 2 * gap) / 2
+    y = TOP + 44
+    proofs = [
+        ("bolt", "20+ FPS", "Real-time"),
+        ("phone", "On-device", "Vision + language"),
+        ("wifi_off", "No internet", "Fully offline"),
+    ]
+    for i, (icon_name, hero, sub) in enumerate(proofs):
+        x = x0 + i * (card_w + gap)
+        cx = x + 5 + card_w / 2
+        c.dark_card(x, y, card_w, card_h, accent=ORANGE, rx=22, bar_w=10)
+        c.icon_badge(cx, y + 78, 40, icon_name, fill=ORANGE)
+        c.text(cx, y + 192, hero, size=56, weight=700, color=WHITE, anchor="middle")
+        c.text(cx, y + 246, sub, size=26, weight=400, color=MUTED_ON_DARK, anchor="middle")
+
+    # Closing line: Point. Feel. Hear.
+    band_y, band_h = y + card_h + 48, 290
+    c.rect(x0, band_y, 3 * card_w + 2 * gap, band_h, fill=WHITE, stroke=ORANGE_BORDER, stroke_w=2.4, rx=26)
+    c.rect(x0, band_y, 3 * card_w + 2 * gap, band_h, fill=ORANGE_SOFT, rx=26, opacity=0.55)
+    steps = [("camera", "Point."), ("vibrate", "Feel."), ("speaker", "Hear.")]
+    for i, (icon_name, word) in enumerate(steps):
+        cx = x0 + i * (card_w + gap) + card_w / 2
+        c.icon_badge(cx, band_y + 96, 52, icon_name, fill=TEAL if i < 2 else ORANGE)
+        c.text(cx, band_y + 224, word, size=72, weight=700, color=NAVY, anchor="middle")
+        if i < 2:
+            ax = x0 + (i + 1) * (card_w + gap) - gap / 2
+            c.line(ax - 34, band_y + 96, ax + 34, band_y + 96, stroke=TEAL, stroke_w=3.4, marker_end="arrow-teal")
+
+    return c.save(OUT_DIR / "05_summary.svg")
+
+
+# ----------------------------------------------------------------------
+# 06 — Closing slide (full-bleed, no title header): wordmark + slogan
+# ----------------------------------------------------------------------
+
+CONCLUSION_TITLE = "See2Hear: Point. Feel. Hear."
+
+# Full-bleed closing slide: exempt from the title-header check in build_final_presentation.
+COVER_FILES = {"05_conclusion.svg"}
 
 
 def build_05_conclusion() -> Path:
-    c = SvgCanvas(
-        title=CONCLUSION_TITLE,
-        aria_label=f"{CONCLUSION_TITLE}. Large See2Hear wordmark with the slogan: Point. Feel. Hear.",
-    )
+    c = SvgCanvas(aria_label=f"{CONCLUSION_TITLE} Large See2Hear wordmark with the slogan.")
     font = 'font-family="Lato, Helvetica, Arial, sans-serif"'
 
     # Wordmark, styled like the title slide (navy with an orange "2")
     c.add(
-        f'<text x="800" y="470" {font} font-size="250" font-weight="900" letter-spacing="-6" '
+        f'<text x="800" y="430" {font} font-size="250" font-weight="900" letter-spacing="-6" '
         f'fill="{NAVY}" text-anchor="middle">See<tspan fill="{ORANGE}">2</tspan>Hear</text>'
     )
-    c.rect(740, 530, 120, 9, fill=ORANGE, rx=4.5)
+    c.rect(740, 490, 120, 9, fill=ORANGE, rx=4.5)
 
     # Slogan
     c.add(
-        f'<text x="800" y="680" {font} font-size="76" font-weight="700" fill="{NAVY}" '
+        f'<text x="800" y="640" {font} font-size="76" font-weight="700" fill="{NAVY}" '
         f'text-anchor="middle" letter-spacing="1" xml:space="preserve">'
         f'Point<tspan fill="{ORANGE}">.</tspan>   Feel<tspan fill="{ORANGE}">.</tspan>   '
         f'Hear<tspan fill="{ORANGE}">.</tspan></text>'
@@ -305,6 +360,7 @@ def build_all() -> list[Path]:
         build_02_pugh_chart(),
         build_03_discussion(),
         build_04_future(),
+        build_05_summary(),
         build_05_conclusion(),
     ]
 

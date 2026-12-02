@@ -39,7 +39,7 @@ from svg_kit import PNG_OUT, PRES_ROOT, SVG_OUT, export_standalone_icons
 SVG_NS = "{http://www.w3.org/2000/svg}"
 MAX_WORDS_MANAGED = 20
 MANAGED_SECTIONS = {"dataset", "interactions", "user_interaction", "implementation", "evaluation"}
-COVER_SLIDES = {"00_title.svg"} | build_dividers.DIVIDER_FILES  # full-bleed slides without a title header
+COVER_SLIDES = {"00_title.svg"} | build_dividers.DIVIDER_FILES | build_evaluation.COVER_FILES  # full-bleed slides without a title header
 # Per-slide word-limit exceptions (approved): the app comparison needs app names and feature labels.
 WORD_LIMIT_OVERRIDES = {"evaluation/02_pugh_chart.svg": 40}
 CHROME_BIN = Path("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")

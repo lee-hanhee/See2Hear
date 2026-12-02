@@ -170,7 +170,7 @@ For Section 2 (User Interaction), both a **real airport photo mockup** (`png/use
 ### 5.1 — See2Hear running live
 **Slide title:** See2Hear running live  
 **Figure:** [live demo (svg)](svg/evaluation/01_live_demo.svg) · [png](png/evaluation/01_live_demo.png) + [phone GIF](gif/evaluation/01_live_demo.gif) — title is embedded in this figure (leave the Google Slides title field empty); the SVG leaves the left panel empty — in Google Slides (10″ × 5.625″) place the GIF at x 1.25″, y 0.82″, size 2.57″ × 4.42″.  
-**20-second script:** Here is See2Hear running live in the airport, recorded straight from the phone's screen. As the passenger walks, the detector boxes washroom and restaurant signs about twenty-one times per second. Everything runs on the phone itself, with no internet. So how does that compare with the apps people use today?
+**20-second script:** Here is See2Hear running live in the airport, recorded straight from the phone's screen. As the passenger walks, the detector boxes washroom and restaurant signs more than twenty times per second. Everything runs on the phone itself, with no internet. So how does that compare with the apps people use today?
 
 ### 5.2 — Comparing See2Hear with others
 **Slide title:** Comparing See2Hear with others  
@@ -189,8 +189,13 @@ For Section 2 (User Interaction), both a **real airport photo mockup** (`png/use
 
 ### 5.5 — See2Hear picks up where assistance stops
 **Slide title:** See2Hear picks up where assistance stops  
-**Figure:** [conclusion (svg)](svg/evaluation/05_conclusion.svg) · [png](png/evaluation/05_conclusion.png)  
-**20-second script:** To conclude: airport assistance stops at the gate, and See2Hear picks up right there. With only a phone, it hears a spoken request, guides the camera with haptics, reads the sign, and speaks the answer, in real time, fully on-device, with no internet. Point. Feel. Hear. Thank you.
+**Figure:** [summary (svg)](svg/evaluation/05_summary.svg) · [png](png/evaluation/05_summary.png)  
+**20-second script:** To conclude: airport assistance stops at the gate, and See2Hear picks up right there. It runs in real time at over twenty frames per second, entirely on-device across vision and language, with no internet connection. The passenger simply points the phone, feels the guidance, and hears the answer.
+
+### 5.6 — Closing: See2Hear · Point. Feel. Hear.
+**Slide title:** (none — full-bleed closing slide; leave the Google Slides title field empty)  
+**Figure:** [closing (svg)](svg/evaluation/05_conclusion.svg) · [png](png/evaluation/05_conclusion.png)  
+**20-second script:** So that is See2Hear: a phone that guides low-vision passengers to airport signs with haptics, then reads those signs out loud. Thank you to our client, DeafAI, and to everyone who supported this project along the way. Point. Feel. Hear. We would be happy to take any of your questions.
 
 ---
 
