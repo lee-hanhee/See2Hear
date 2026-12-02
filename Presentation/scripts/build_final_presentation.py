@@ -29,6 +29,7 @@ from pathlib import Path
 
 import build_background
 import build_dataset
+import build_dividers
 import build_evaluation
 import build_implementation
 import build_interactions
@@ -38,7 +39,7 @@ from svg_kit import PNG_OUT, PRES_ROOT, SVG_OUT, export_standalone_icons
 SVG_NS = "{http://www.w3.org/2000/svg}"
 MAX_WORDS_MANAGED = 20
 MANAGED_SECTIONS = {"dataset", "interactions", "user_interaction", "implementation", "evaluation"}
-COVER_SLIDES = {"00_title.svg"}
+COVER_SLIDES = {"00_title.svg"} | build_dividers.DIVIDER_FILES  # full-bleed slides without a title header
 # Per-slide word-limit exceptions (approved): the app comparison needs app names and feature labels.
 WORD_LIMIT_OVERRIDES = {"evaluation/02_pugh_chart.svg": 40}
 CHROME_BIN = Path("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
@@ -142,6 +143,7 @@ def main() -> None:
     paths.extend(build_user_interaction.build_all())
     paths.extend(build_implementation.build_all())
     paths.extend(build_evaluation.build_all())
+    paths.extend(build_dividers.build_all())
 
     print(f"Exported {len(icon_paths)} standalone icons to Presentation/svg/icons/")
     print(f"Generated {len(paths)} presentation SVGs:\n")
