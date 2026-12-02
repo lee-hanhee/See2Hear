@@ -27,10 +27,17 @@ def build_00_title() -> Path:
     match = re.fullmatch(r"\s*<svg\b[^>]*>(.*)</svg>\s*", raw, re.DOTALL)
     if not match or raw.count("Gate 3") != 1:
         raise RuntimeError(f"Unexpected cover layout in {COVER_SVG}")
+    # Slogan centered under the speaker + haptic badges (cover coords: badges at x=1401/1581, y=828, r=66)
+    slogan = (
+        '<text x="1491" y="978" font-family="Lato, Helvetica, Arial, sans-serif" font-size="46" '
+        f'font-weight="700" fill="{NAVY}" text-anchor="middle" letter-spacing="0.5" xml:space="preserve">'
+        f'Point<tspan fill="{ORANGE}">.</tspan>  Feel<tspan fill="{ORANGE}">.</tspan>  '
+        f'Hear<tspan fill="{ORANGE}">.</tspan></text>'
+    )
     svg = (
         '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900" '
-        'role="img" aria-label="See2Hear final presentation title slide">\n'
-        f'<g transform="scale({1600 / 1920:.6f})">{match.group(1).replace("Gate 3", "Gate 4")}</g>\n</svg>\n'
+        'role="img" aria-label="See2Hear final presentation title slide. Point. Feel. Hear.">\n'
+        f'<g transform="scale({1600 / 1920:.6f})">{match.group(1).replace("Gate 3", "Gate 4")}{slogan}</g>\n</svg>\n'
     )
     path = OUT_DIR / "00_title.svg"
     path.parent.mkdir(parents=True, exist_ok=True)
