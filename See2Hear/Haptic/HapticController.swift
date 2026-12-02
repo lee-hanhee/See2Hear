@@ -3,26 +3,27 @@ import Foundation
 import os
 import UIKit
 
-/// Plays a repeating pulse whose intensity and sharpness follow the requested strength.
+/// Plays a continuous buzz whose intensity and sharpness follow the requested strength.
 /// All engine state is confined to `queue`.
 final class HapticController: HapticControlling, @unchecked Sendable {
-    private enum Pulse {
+    private enum Buzz {
+        /// A short silent start lets the first intensity land before the buzz begins.
         static let leadIn: TimeInterval = 0.05
-        static let duration: TimeInterval = 0.12
-        static let period: TimeInterval = 0.4
+        /// Core Haptics limits one continuous event to 30 s; the pattern loops, so the buzz never ends on its own.
+        static let length: TimeInterval = 30
         static let baseSharpness: Float = 0.3
     }
 
     private struct Level {
         let intensity: Float
-        /// Added to `Pulse.baseSharpness` by Core Haptics.
+        /// Added to `Buzz.baseSharpness` by Core Haptics.
         let sharpnessOffset: Float
 
-        /// Guiding feedback rises linearly from a faint, soft pulse at a frame corner
-        /// to a strong pulse when centered. High stays stronger and crisper than any guiding level.
+        /// Guiding feedback rises linearly from a faint, soft buzz at a frame corner
+        /// to a strong buzz when centered. High stays stronger and crisper than any guiding level.
         static func guiding(closeness: Double) -> Level {
             let closeness = Float(closeness)
-            return Level(intensity: 0.1 + 0.65 * closeness, sharpnessOffset: 0.3 * closeness)
+            return Level(intensity: 0.03 + 0.72 * closeness, sharpnessOffset: 0.3 * closeness)
         }
         static let high = Level(intensity: 1, sharpnessOffset: 0.6)
     }
@@ -96,12 +97,12 @@ final class HapticController: HapticControlling, @unchecked Sendable {
         let engine = try preparedEngine()
         try engine.start()
 
-        let newPlayer = try engine.makeAdvancedPlayer(with: makePulsePattern())
+        let newPlayer = try engine.makeAdvancedPlayer(with: makeBuzzPattern())
         newPlayer.loopEnabled = true
-        newPlayer.loopEnd = Pulse.period
+        newPlayer.loopEnd = Buzz.leadIn + Buzz.length
         try newPlayer.start(atTime: CHHapticTimeImmediate)
         player = newPlayer
-        // The silent lead-in gives this time to land before the first pulse.
+        // The silent lead-in gives this time to land before the buzz starts.
         try send(level, to: newPlayer)
     }
 
@@ -142,24 +143,17 @@ final class HapticController: HapticControlling, @unchecked Sendable {
         return newEngine
     }
 
-    private func makePulsePattern() throws -> CHHapticPattern {
-        let pulse = CHHapticEvent(
+    private func makeBuzzPattern() throws -> CHHapticPattern {
+        let buzz = CHHapticEvent(
             eventType: .hapticContinuous,
             parameters: [
                 CHHapticEventParameter(parameterID: .hapticIntensity, value: 1),
-                CHHapticEventParameter(parameterID: .hapticSharpness, value: Pulse.baseSharpness),
+                CHHapticEventParameter(parameterID: .hapticSharpness, value: Buzz.baseSharpness),
             ],
-            relativeTime: Pulse.leadIn,
-            duration: Pulse.duration
+            relativeTime: Buzz.leadIn,
+            duration: Buzz.length
         )
-        // Silent tail so the pattern lasts exactly one loop period.
-        let silence = CHHapticEvent(
-            eventType: .hapticContinuous,
-            parameters: [CHHapticEventParameter(parameterID: .hapticIntensity, value: 0)],
-            relativeTime: Pulse.leadIn + Pulse.duration,
-            duration: Pulse.period - Pulse.leadIn - Pulse.duration
-        )
-        return try CHHapticPattern(events: [pulse, silence], parameters: [])
+        return try CHHapticPattern(events: [buzz], parameters: [])
     }
 
     // MARK: - Interruptions

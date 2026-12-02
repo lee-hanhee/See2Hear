@@ -2,7 +2,7 @@ import Testing
 @testable import See2Hear
 
 struct TestVideoPlaybackTests {
-    @Test func deliversUprightFramesPausesAndRewindsPerRequest() async throws {
+    @Test func deliversUprightFramesKeepsPlayingAndRewindsPerRequest() async throws {
         let video = TestVideoPlayback()
         try await video.start()
         defer { video.stop() }
@@ -14,12 +14,10 @@ struct TestVideoPlaybackTests {
         let later = try await nextFrame(video)
         #expect(later.timestamp > TestVideoPlayback.playbackRate)
 
-        // A pause holds the video position, so playback continues from about where it stopped.
-        video.setPaused(true)
+        // Playback continues while nothing requests frames, as when the app is speaking.
         try await Task.sleep(for: .seconds(1))
-        video.setPaused(false)
         let resumed = try await nextFrame(video)
-        #expect(resumed.timestamp > later.timestamp && resumed.timestamp - later.timestamp < 0.5)
+        #expect(resumed.timestamp - later.timestamp > 0.5 * TestVideoPlayback.playbackRate)
 
         video.restart()
         let rewound = try await nextFrame(video)

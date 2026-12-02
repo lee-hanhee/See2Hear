@@ -17,7 +17,7 @@ func formatFeedback(_ feedback: SpeechFeedback) -> String {
 
     switch feedback.event {
     case .searchStarted:
-        return "Confirmed. Let’s look for \(destination)."
+        return "I'll help you go to \(destination)."
     case .stillSearching:
         return "Still looking for \(destination). Continue to move your phone slowly."
     case .lostSightOfSign:

@@ -1,3 +1,4 @@
+import CoreGraphics
 import Foundation
 import Observation
 import os
@@ -18,6 +19,8 @@ final class SearchCoordinator {
 
     /// Debug aid: what the detector found in the latest processed frame.
     struct ScanPreview {
+        /// The frame the detector ran on, so the boxes can be drawn exactly where they were found.
+        let image: CGImage
         let detections: [SignBoundingBox]
         /// The candidate being centered or read, if any.
         let target: SignBoundingBox?
@@ -36,18 +39,37 @@ final class SearchCoordinator {
     private let logger = Logger(subsystem: "See2Hear", category: "Orchestration")
     private let pulseDuration: Duration
     private let searchReminderInterval: Duration
+    /// How long (in frame time) a sign must stay roughly centered before it is read.
+    private let confirmationDuration: TimeInterval
+    private let behavior: Behavior
+
+    /// `report` reads a held sign and speaks the result. `beep` never reads or speaks after confirming the
+    /// request: it buzzes briefly and repeatedly while the target's center is in `SignBoundingBox.beepZone`.
+    enum Behavior { case report, beep }
+
+    /// Where the target's center has to be for this coordinator to act on it.
+    var targetZone: (x: ClosedRange<Double>, y: ClosedRange<Double>) {
+        switch behavior {
+        case .report: SignBoundingBox.readyZone
+        case .beep: SignBoundingBox.beepZone
+        }
+    }
     private var sessionTask: Task<Void, Never>?
     private var roundTask: Task<Void, Error>?
+    private var greetingTask: Task<Void, Never>?
 
     init(camera: any FrameCapturing, speech: any SpeechInterfacing, vision: any VisionModelInvoking,
          haptics: any HapticControlling, pulseDuration: Duration = .seconds(2),
-         searchReminderInterval: Duration = .seconds(10)) {
+         searchReminderInterval: Duration = .seconds(10), confirmationDuration: TimeInterval = 1,
+         behavior: Behavior = .report) {
         self.camera = camera
         self.speech = speech
         self.vision = vision
         self.haptics = haptics
         self.pulseDuration = pulseDuration
         self.searchReminderInterval = searchReminderInterval
+        self.confirmationDuration = confirmationDuration
+        self.behavior = behavior
     }
 
     func start() {
@@ -88,9 +110,11 @@ final class SearchCoordinator {
         }
     }
 
+    /// The greeting plays while the first round already listens, so people can answer right away.
     private func runSession() async throws {
         try await camera.start()
-        try await speech.greet()
+        greetingTask = Task { try? await self.speech.greet() }
+        defer { stopGreeting() }
         while !Task.isCancelled {
             phase = .listening
             let round = Task { try await self.runRound() }
@@ -125,7 +149,13 @@ final class SearchCoordinator {
         return false
     }
 
+    private func stopGreeting() {
+        greetingTask?.cancel()
+        greetingTask = nil
+    }
+
     func cancelRound() {
+        stopGreeting()
         roundTask?.cancel()
         resetOutputs()
     }
@@ -143,7 +173,6 @@ final class SearchCoordinator {
 
     private func resetOutputs() {
         camera.discardFrames()
-        camera.setPaused(false)
         haptics.apply(HapticFeedback(strength: .off))
         scanPreview = nil
         detectionRate = nil
@@ -163,7 +192,18 @@ final class SearchCoordinator {
         try Task.checkCancellation()
         guard let query = try await speech.listenForQuery() else { return }
         try Task.checkCancellation()
+        if let greeting = greetingTask {
+            stopGreeting()
+            await greeting.value
+        }
         try await announce(.searchStarted, for: query)
+        switch behavior {
+        case .beep:
+            try await beepWhenCentered(for: query)
+            return
+        case .report:
+            break
+        }
         var rejected = RejectedSigns()
         var attempt = 1
         while true {
@@ -178,6 +218,9 @@ final class SearchCoordinator {
                 if let last = sightings.last { rejected.tracks.append(last.track) }
                 attempt = 1
                 try await announce(.wrongGate(observedGateID: number), for: query)
+            case .otherGates:
+                if let last = sightings.last { rejected.tracks.append(last.track) }
+                attempt = 1
             case .unreadableGate:
                 if attempt == 3 {
                     try await announce(.recognitionFailed, for: query)
@@ -199,39 +242,83 @@ final class SearchCoordinator {
         try await speech.speak(SpeechFeedback(query: query, event: event))
     }
 
-    /// Searches until two consecutive detector outputs contain a sign, then pauses a recorded source.
-    private func findSign(for query: SignQuery, rejected: inout RejectedSigns) async throws -> [Sighting] {
-        var streak = SightingStreak()
-        var nextReminder = ContinuousClock.now.advanced(by: searchReminderInterval)
+    /// Beep mode: no guiding vibration, reading, reminders or speech. While the target's center is in the beep
+    /// zone (and, for a gate, the screen reads as the requested number) a short strong buzz repeats.
+    /// Runs until the round is cancelled.
+    private func beepWhenCentered(for query: SignQuery) async throws {
+        let beepLength = Duration.milliseconds(200)
+        let beepInterval = Duration.milliseconds(500)
+        var nextBeep = ContinuousClock.now
+        var beepStarted: ContinuousClock.Instant?
+        phase = .searching
         detectionTimes = []
         detectionRate = nil
-        camera.setPaused(false)
-        defer { camera.discardFrames() }
+        defer {
+            camera.discardFrames()
+            haptics.apply(HapticFeedback(strength: .off))
+        }
+        for try await sample in camera.frames() {
+            try Task.checkCancellation()
+            let boxes = try await vision.detect(frame: sample.frame, category: query.label)
+            try Task.checkCancellation()
+            recordDetection()
+            let box = boxes.first
+            scanPreview = ScanPreview(image: sample.frame.image, detections: boxes, target: box)
+            var centered = box?.isCentered(in: SignBoundingBox.beepZone) == true
+            if centered, let box, let requested = query.requestedGateID {
+                let reading = try await vision.readSign(frame: sample.frame, category: query.label, box: box)
+                try Task.checkCancellation()
+                centered = reading?.shows(gate: requested) == true
+            }
+            let now = ContinuousClock.now
+            if let started = beepStarted, now - started >= beepLength {
+                haptics.apply(HapticFeedback(strength: .off))
+                beepStarted = nil
+            }
+            if centered, now >= nextBeep {
+                haptics.apply(HapticFeedback(strength: .high))
+                beepStarted = now
+                nextBeep = now + beepInterval
+            }
+        }
+        try Task.checkCancellation()
+        throw CaptureError.unavailable
+    }
+
+    /// Searches until the same sign has stayed roughly centered for `confirmationDuration`.
+    /// Reminders play in the background while detection continues; one still playing is cut off when a sign is found.
+    private func findSign(for query: SignQuery, rejected: inout RejectedSigns) async throws -> [Sighting] {
+        var streak = SightingStreak(duration: confirmationDuration)
+        var nextReminder = ContinuousClock.now.advanced(by: searchReminderInterval)
+        var reminder: Task<Void, Never>?
+        detectionTimes = []
+        detectionRate = nil
+        defer {
+            reminder?.cancel()
+            camera.discardFrames()
+        }
         for try await sample in camera.frames() {
             try Task.checkCancellation()
             let boxes = try await vision.detect(frame: sample.frame, category: query.label)
             try Task.checkCancellation()
             recordDetection()
             let box = rejected.eligible(boxes, at: sample.timestamp).first
-            scanPreview = ScanPreview(detections: boxes, target: box)
+            scanPreview = ScanPreview(image: sample.frame.image, detections: boxes, target: box)
             if let sightings = streak.observe(box, in: sample) {
-                camera.setPaused(true)
+                if let reminder {
+                    reminder.cancel()
+                    await reminder.value
+                }
                 return sightings
             }
             haptics.apply(HapticFeedback(strength: box.map { .guiding(closeness: $0.centeringCloseness) } ?? .off))
-            if ContinuousClock.now >= nextReminder {
-                let announcedAt = ContinuousClock.now
-                try await announce(.stillSearching, for: query)
-                try Task.checkCancellation()
-                phase = .searching
-                streak = SightingStreak()
-                detectionTimes = []
-                detectionRate = nil
-                // Keep a ten-second cadence while skipping intervals occupied by long playback.
-                nextReminder = announcedAt.advanced(by: searchReminderInterval)
-                if nextReminder <= .now {
-                    nextReminder = .now.advanced(by: searchReminderInterval)
-                }
+            let now = ContinuousClock.now
+            if now >= nextReminder {
+                nextReminder = now.advanced(by: searchReminderInterval)
+                // A reminder still playing is superseded by the next one.
+                reminder?.cancel()
+                let feedback = SpeechFeedback(query: query, event: .stillSearching)
+                reminder = Task { try? await self.speech.speak(feedback) }
             }
         }
         try Task.checkCancellation()

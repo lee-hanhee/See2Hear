@@ -231,3 +231,6 @@ xcuserdata/
 # Accidental Xcode copies of test_tts/round2/clips
 /clips/
 /clips 2/
+
+# Local Python environments
+.venv*/

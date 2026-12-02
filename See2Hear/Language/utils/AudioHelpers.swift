@@ -16,12 +16,54 @@ func requestSpeechPermissions() async throws {
     }
 }
 
+/// Listening and speaking overlap (the greeting plays while the microphone is already open), so both share one
+/// play-and-record configuration, and the session deactivates only once neither is using it.
+enum SharedAudioSession {
+    private static let lock = NSLock()
+    nonisolated(unsafe) private static var users = 0
+
+    static func acquire() throws {
+        lock.lock()
+        defer { lock.unlock() }
+        if users == 0 {
+            let session = AVAudioSession.sharedInstance()
+            try session.setCategory(.playAndRecord, mode: .measurement, options: [.duckOthers, .defaultToSpeaker])
+            try session.setActive(true, options: .notifyOthersOnDeactivation)
+        }
+        users += 1
+    }
+
+    static func release() {
+        lock.lock()
+        defer { lock.unlock() }
+        users -= 1
+        if users == 0 {
+            try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+        }
+    }
+}
+
+/// Drops leading words of the app's own prompt that the open microphone picked up while it played.
+func strippingEcho(of prompt: String, from transcript: String) -> String {
+    func normalized(_ word: Substring) -> String {
+        word.lowercased().filter { $0.isLetter || $0.isNumber }
+    }
+    let promptWords = Set(prompt.split(whereSeparator: \.isWhitespace).map(normalized))
+    var words = transcript.split(whereSeparator: \.isWhitespace)[...]
+    while let first = words.first, promptWords.contains(normalized(first)) {
+        words.removeFirst()
+    }
+    return words.joined(separator: " ")
+}
+
 /// Keep the last usable transcript across repeated partial results and empty final results.
+/// Leading words of `echo` are dropped, so the greeting heard through the microphone isn't taken as speech.
 struct UtteranceTranscript {
+    var echo = ""
     private(set) var text = ""
 
     mutating func update(_ result: String) -> Bool {
-        let result = result.trimmingCharacters(in: .whitespacesAndNewlines)
+        let result = strippingEcho(of: echo, from: result).trimmingCharacters(in: .whitespacesAndNewlines)
         guard !result.isEmpty, result != text else { return false }
         text = result
         return true
@@ -38,15 +80,16 @@ final class ListenSession: @unchecked Sendable {
     private var silenceTimerTask: Task<Void, Never>?
     private var maxDurationTask: Task<Void, Never>?
     private var continuation: CheckedContinuation<String, Error>?
-    private var transcript = UtteranceTranscript()
+    private var transcript: UtteranceTranscript
     private var isCompleted = false
 
     private let listeningHaptics: Bool
     /// Receives each partial and final transcript on the recognizer's callback queue.
     private let onTranscript: @Sendable (String) -> Void
 
-    init(recognizer: SFSpeechRecognizer, listeningHaptics: Bool,
+    init(recognizer: SFSpeechRecognizer, listeningHaptics: Bool, echo: String = "",
          onTranscript: @escaping @Sendable (String) -> Void = { _ in }) {
+        self.transcript = UtteranceTranscript(echo: echo)
         self.listeningHaptics = listeningHaptics
         self.onTranscript = onTranscript
         self.recognizer = recognizer
@@ -56,14 +99,12 @@ final class ListenSession: @unchecked Sendable {
 
     func run() async throws -> String {
         try Task.checkCancellation()
-        let audioSession = AVAudioSession.sharedInstance()
-        try audioSession.setCategory(.playAndRecord, mode: .measurement, options: [.duckOthers, .defaultToSpeaker])
-        try audioSession.setActive(true, options: .notifyOthersOnDeactivation)
+        try SharedAudioSession.acquire()
 
         let inputNode = audioEngine.inputNode
         let format = inputNode.outputFormat(forBus: 0)
         guard format.channelCount > 0, format.sampleRate > 0 else {
-            try? audioSession.setActive(false, options: .notifyOthersOnDeactivation)
+            SharedAudioSession.release()
             throw SpeechError.recognizerUnavailable
         }
         inputNode.installTap(onBus: 0, bufferSize: 1024, format: format) { [request] buffer, _ in
@@ -79,7 +120,7 @@ final class ListenSession: @unchecked Sendable {
             request.endAudio()
             recognitionTask?.cancel()
             recognitionTask = nil
-            try? audioSession.setActive(false, options: .notifyOthersOnDeactivation)
+            SharedAudioSession.release()
         }
         try Task.checkCancellation()
         audioEngine.prepare()
@@ -201,11 +242,9 @@ final class SpeakSession: NSObject, AVSpeechSynthesizerDelegate, @unchecked Send
     @MainActor
     func speak(_ text: String, locale: Locale) async throws {
         try Task.checkCancellation()
-        let audioSession = AVAudioSession.sharedInstance()
-        try audioSession.setCategory(.playback, mode: .voicePrompt, options: [.duckOthers])
-        try audioSession.setActive(true, options: .notifyOthersOnDeactivation)
-
-        defer { try? audioSession.setActive(false, options: .notifyOthersOnDeactivation) }
+        // Playback-only would cut off a recording in progress, so speech shares the play-and-record session.
+        try SharedAudioSession.acquire()
+        defer { SharedAudioSession.release() }
 
         let utterance = AVSpeechUtterance(string: text)
         utterance.voice = preferredVoice(for: locale)
