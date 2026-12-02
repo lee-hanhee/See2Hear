@@ -208,7 +208,7 @@ final class SpeakSession: NSObject, AVSpeechSynthesizerDelegate, @unchecked Send
         defer { try? audioSession.setActive(false, options: .notifyOthersOnDeactivation) }
 
         let utterance = AVSpeechUtterance(string: text)
-        utterance.voice = AVSpeechSynthesisVoice(language: locale.identifier)
+        utterance.voice = preferredVoice(for: locale)
 
         try await withCheckedThrowingContinuation { (cont: CheckedContinuation<Void, Error>) in
             lock.lock()
@@ -254,4 +254,21 @@ final class SpeakSession: NSObject, AVSpeechSynthesizerDelegate, @unchecked Send
             cont?.resume()
         }
     }
+}
+
+/// Name of the voice the app speaks with when the phone has it installed.
+private let preferredVoiceName = "Allison"
+
+/// Picks Allison, preferring her Enhanced or Premium download, and otherwise the highest-quality installed voice
+/// for the locale. `AVSpeechSynthesisVoice(language:)` alone returns the basic compact voice, and on iOS 26 it
+/// ignores the voice chosen in Settings.
+private func preferredVoice(for locale: Locale) -> AVSpeechSynthesisVoice? {
+    let language = locale.identifier.replacingOccurrences(of: "_", with: "-")
+    let candidates = AVSpeechSynthesisVoice.speechVoices().filter {
+        $0.language == language && !$0.voiceTraits.contains(.isNoveltyVoice)
+    }
+    func rank(_ voice: AVSpeechSynthesisVoice) -> Int {
+        (voice.name == preferredVoiceName ? 10 : 0) + voice.quality.rawValue
+    }
+    return candidates.max { rank($0) < rank($1) } ?? AVSpeechSynthesisVoice(language: language)
 }
