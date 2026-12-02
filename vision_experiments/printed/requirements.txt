@@ -1,0 +1,10 @@
+# Environment for finetune.py. Install torch first on Linux/NVIDIA (see README.md).
+torch
+torchvision
+ultralytics==8.3.253
+onnx==1.18.0
+onnxruntime==1.23.2
+onnx2torch==1.5.15
+coremltools==9.0
+pypdfium2
+opencv-python-headless
