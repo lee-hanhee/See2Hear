@@ -246,6 +246,10 @@ final class TestVideoRequests: SpeechInterfacing {
         return query
     }
 
+    func greet() async throws {
+        try await speech.greet()
+    }
+
     func speak(_ feedback: SpeechFeedback) async throws {
         try await speech.speak(feedback)
     }

@@ -30,6 +30,10 @@ protocol SpeechInterfacing {
     /// Throw on failure or cancellation and release the microphone on exit.
     func listenForQuery() async throws -> SignQuery?
 
+    /// Invites the first request when a session starts, which also confirms the Start press.
+    /// Return once playback finishes. Throw on failure and stop playback on cancellation.
+    func greet() async throws
+
     /// Announces one event for the supplied query. Return once playback finishes.
     /// Throw on failure and stop playback on cancellation.
     func speak(_ feedback: SpeechFeedback) async throws
@@ -161,6 +165,12 @@ final class SpeechInterface: SpeechInterfacing {
 
     func speak(_ feedback: SpeechFeedback) async throws {
         try await speakText(formatFeedback(feedback))
+    }
+
+    static let greeting = "Where would you like to go? You can ask for a washroom, a restaurant, or a gate."
+
+    func greet() async throws {
+        try await speakText(Self.greeting)
     }
 
     private func speakText(_ text: String) async throws {
