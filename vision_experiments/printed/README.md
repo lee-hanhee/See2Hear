@@ -17,6 +17,17 @@ python3 -m venv .venv-printed
 .venv-printed/bin/python vision_experiments/printed/finetune.py
 ```
 
+To generate the data once (in parallel on all CPU cores) and then train from it, which keeps
+a GPU busy instead of waiting on frame generation:
+
+```sh
+.venv-printed/bin/python vision_experiments/printed/generate_data.py --out data/printed_dataset
+.venv-printed/bin/python vision_experiments/printed/finetune.py --data data/printed_dataset
+```
+
+`generate_data.py` writes 360 x 640 detector frames with `labels.json` boxes and `.npz` reader
+crops per category, plus `training_sample.jpg`. Defaults: 6000 frames and 1200 crops per category.
+
 The device defaults to CUDA, then Apple MPS, then CPU. Useful flags: `--categories gate`,
 `--detector-epochs`, `--reader-epochs`, `--skip-export`, `--photos photos.json`
 (labeled phone photos of the printouts), `--backgrounds DIR` (sign-free photos to place

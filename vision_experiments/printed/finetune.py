@@ -29,6 +29,7 @@ import copy
 import io
 import json
 import math
+import os
 from pathlib import Path
 import random
 import shutil
@@ -214,33 +215,76 @@ def letterbox_tensor(image):
     return tensor, (left, top, scale)
 
 
-def detector_batch(rng, size, category, pages, photos, backdrops):
+def detector_sample(rng, category, pages, photos, backdrops):
+    """One detector training frame (360 x 640, the app's frame at detector scale) and its target boxes."""
     positives = pages_with(pages, category)
     others = [p for p in pages if p not in positives]
+    roll = rng.random()
+    if photos and roll < 0.25:
+        photo = rng.choice(photos)
+        image, signs = camera_effects(rng, np.asarray(photo["image"])), photo["signs"]
+    elif roll < 0.75:
+        image, signs = synthetic_frame(rng, pages, (360, 640), backdrops, rng.choice(positives))
+    elif roll < 0.9 and others:
+        image, signs = synthetic_frame(rng, pages, (360, 640), backdrops, rng.choice(others))
+    else:
+        image, signs = synthetic_frame(rng, pages, (360, 640), backdrops)
+    boxes = [s["box"] for s in signs if s["category"] == category and s.get("visible", 1) >= 0.6]
+    return image, boxes
+
+
+def to_batch(samples):
+    """Letterbox (image, boxes) pairs into a YOLO batch: images and normalized xywh targets."""
     images, targets = [], []
-    for index in range(size):
-        roll = rng.random()
-        if photos and roll < 0.25:
-            photo = rng.choice(photos)
-            image, signs = camera_effects(rng, np.asarray(photo["image"])), photo["signs"]
-        elif roll < 0.75:
-            image, signs = synthetic_frame(rng, pages, (360, 640), backdrops, rng.choice(positives))
-        elif roll < 0.9 and others:
-            image, signs = synthetic_frame(rng, pages, (360, 640), backdrops, rng.choice(others))
-        else:
-            image, signs = synthetic_frame(rng, pages, (360, 640), backdrops)
+    for index, (image, boxes) in enumerate(samples):
         tensor, (left, top, scale) = letterbox_tensor(image)
         images.append(tensor)
-        for sign in signs:
-            if sign["category"] != category or sign.get("visible", 1) < 0.6:
-                continue
-            x1, y1, x2, y2 = (v * scale for v in sign["box"])
-            x1, x2 = x1 + left, x2 + left
-            y1, y2 = y1 + top, y2 + top
+        for box in boxes:
+            x1, y1, x2, y2 = (v * scale for v in box)
+            x1, x2, y1, y2 = x1 + left, x2 + left, y1 + top, y2 + top
             targets.append([index, (x1 + x2) / 2 / CANVAS, (y1 + y2) / 2 / CANVAS, (x2 - x1) / CANVAS, (y2 - y1) / CANVAS])
     targets = torch.tensor(targets, dtype=torch.float32).reshape(-1, 5)
     batch = {"batch_idx": targets[:, 0], "cls": torch.zeros(len(targets), 1), "bboxes": targets[:, 1:]}
     return torch.stack(images), batch
+
+
+def detector_batch(rng, size, category, pages, photos, backdrops):
+    return to_batch([detector_sample(rng, category, pages, photos, backdrops) for _ in range(size)])
+
+
+def saved_detector_batches(data, category, size, seed):
+    """Endless batches drawn at random from frames written by generate_data.py."""
+    root = Path(data) / "detector" / category
+    entries = json.loads((root / "labels.json").read_text())
+    rng = random.Random(seed)
+    while True:
+        picks = [rng.choice(entries) for _ in range(size)]
+        yield to_batch([(Image.open(root / e["image"]).convert("RGB"), e["boxes"]) for e in picks])
+
+
+class DetectorBatches(torch.utils.data.IterableDataset):
+    """Endless detector batches, generated in parallel worker processes (frame synthesis is the bottleneck)."""
+
+    def __init__(self, seed, size, category, pages, photos, backdrops):
+        super().__init__()
+        self.seed, self.size, self.category = seed, size, category
+        self.pages, self.photos, self.backdrops = pages, photos, backdrops
+
+    def __iter__(self):
+        info = torch.utils.data.get_worker_info()
+        cv2.setNumThreads(1)
+        torch.set_num_threads(1)
+        rng = random.Random(self.seed + 7919 * (info.id + 1 if info else 0))
+        while True:
+            yield detector_batch(rng, self.size, self.category, self.pages, self.photos, self.backdrops)
+
+
+def cpu_workers():
+    try:
+        available = len(os.sched_getaffinity(0))  # respects SLURM CPU limits
+    except AttributeError:
+        available = os.cpu_count() or 2
+    return max(1, min(16, available - 1))
 
 
 def load_detector(path):
@@ -258,6 +302,14 @@ def load_detector(path):
     return model
 
 
+def quiet_onnxruntime():
+    """Explicit thread counts, so onnxruntime does not try to pin threads to cores a SLURM job lacks."""
+    options = ort.SessionOptions()
+    options.intra_op_num_threads = 4
+    options.inter_op_num_threads = 1
+    return options
+
+
 def detector_output(model, tensor):
     head = model.model[-1]
     head.export, head.format = True, "onnx"
@@ -270,7 +322,7 @@ def detector_output(model, tensor):
 
 def check_detector(model, path):
     dummy = torch.rand((1, 3, CANVAS, CANVAS), generator=torch.Generator().manual_seed(7))
-    session = ort.InferenceSession(str(path), providers=["CPUExecutionProvider"])
+    session = ort.InferenceSession(str(path), quiet_onnxruntime(), providers=["CPUExecutionProvider"])
     reference = session.run(["detections"], {"image": dummy.numpy()})[0]
     ours = detector_output(model, dummy).numpy()
     error = float(np.abs(ours - reference).max())
@@ -325,12 +377,25 @@ def train_detector(category, args, pages, photos, backdrops):
     optimizer = torch.optim.AdamW(params, lr=args.detector_lr, weight_decay=5e-4)
     steps = args.detector_epochs * args.steps_per_epoch
     scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, steps, eta_min=args.detector_lr * 0.05)
-    rng = random.Random(args.seed)
+    if args.data:
+        batches = saved_detector_batches(args.data, category, args.batch, args.seed)
+        print(f"{category} detector: training on pre-generated frames in {args.data}", flush=True)
+    else:
+        workers = args.workers if args.workers is not None else cpu_workers()
+        loader = torch.utils.data.DataLoader(
+            DetectorBatches(args.seed, args.batch, category, pages, photos, backdrops),
+            batch_size=None,
+            num_workers=workers,
+            prefetch_factor=4 if workers else None,
+            persistent_workers=bool(workers),
+        )
+        batches = iter(loader)
+        print(f"{category} detector: generating frames with {workers} worker processes", flush=True)
     for epoch in range(args.detector_epochs):
         model.train()
         running = 0.0
         for _ in range(args.steps_per_epoch):
-            images, batch = detector_batch(rng, args.batch, category, pages, photos, backdrops)
+            images, batch = next(batches)
             batch = {k: v.to(device) for k, v in batch.items()}
             loss, _ = criterion(model(images.to(device)), batch)
             loss = loss.sum()
@@ -407,7 +472,7 @@ def freeze_norms(model):
 
 def check_reader(model, path):
     example = torch.rand((4, 3, CROP_SIZE[1], CROP_SIZE[0]), generator=torch.Generator().manual_seed(7))
-    session = ort.InferenceSession(str(path), providers=["CPUExecutionProvider"])
+    session = ort.InferenceSession(str(path), quiet_onnxruntime(), providers=["CPUExecutionProvider"])
     reference = np.concatenate([session.run(None, {"crop": x[None].numpy()})[0] for x in example])
     with torch.no_grad():
         ours = model.eval()(example).numpy()
@@ -431,10 +496,24 @@ def jittered(rng, box, amount, size):
     return [max(0, out[0]), max(0, out[1]), min(size[0], out[2]), min(size[1], out[3])]
 
 
-def reader_samples(rng, category, pages, photos, backdrops, count):
-    """Crops of printed signs exactly as the app crops them, plus 'unreadable' negatives."""
+def gate_headers(rng, count):
+    """Synthetic gate headers for every digit, including gates 5 and 6, which are not on the printouts."""
     from readers.train import synthetic_gate
 
+    crops, labels = [], []
+    try:
+        for gate in range(1, 7):
+            for _ in range(max(10, count // 30)):
+                crops.append(synthetic_gate(rng, str(gate)))
+                labels.append(gate)
+    except OSError:
+        print("DejaVuSans.ttf not found; skipping synthetic gate headers", flush=True)
+        return [], []
+    return crops, labels
+
+
+def reader_samples(rng, category, pages, photos, backdrops, count, headers=True):
+    """Crops of printed signs exactly as the app crops them, plus 'unreadable' negatives."""
     crops, labels = [], []
     positives = pages_with(pages, category)
     others = [p for p in pages if p not in positives]
@@ -461,16 +540,10 @@ def reader_samples(rng, category, pages, photos, backdrops, count):
                 box = [x, y, x + bw, y + bh]
             crops.append(sign_pixels(image, box, category))
             labels.append(0)
-    if category == "gate":
-        # Keep every digit in play, including gates 5 and 6, which are not on the printouts.
-        try:
-            for gate in range(1, 7):
-                for _ in range(max(10, count // 30)):
-                    crops.append(synthetic_gate(rng, str(gate)))
-                    labels.append(gate)
-        except OSError:
-            print("DejaVuSans.ttf not found; skipping synthetic gate headers (pip install fonttools "
-                  "won't help - install the DejaVu fonts or copy DejaVuSans.ttf next to this script)", flush=True)
+    if headers and category == "gate":
+        extra_crops, extra_labels = gate_headers(rng, count)
+        crops += extra_crops
+        labels += extra_labels
     return np.stack(crops), np.array(labels)
 
 
@@ -483,16 +556,17 @@ def reader_accuracy(model, crops, labels, device):
 
 
 def train_reader(category, args, pages, photos, backdrops):
-    from readers.export_coreml import export as export_coreml
-    from readers.train import export as export_onnx
-
     classes = 7 if category == "gate" else 4
     path = VISION / "readers/models" / f"{category}_sign.onnx"
     model = load_reader(path, classes)
     check_reader(model, path)
     device = torch.device(args.device)
     rng = random.Random(args.seed + 1)
-    crops, labels = reader_samples(rng, category, pages, photos, backdrops, args.reader_samples)
+    if args.data:
+        saved = np.load(Path(args.data) / "reader" / f"{category}.npz")
+        crops, labels = saved["crops"], saved["labels"]
+    else:
+        crops, labels = reader_samples(rng, category, pages, photos, backdrops, args.reader_samples)
     held_crops, held_labels = reader_samples(random.Random(98), category, pages, photos, backdrops, 200)
     print(f"{category} reader label counts {dict(sorted(Counter(labels.tolist()).items()))}", flush=True)
     before = reader_accuracy(model, held_crops, held_labels, device)
@@ -535,6 +609,9 @@ def train_reader(category, args, pages, photos, backdrops):
     print(f"{category} reader: printed-sign accuracy {before:.0%} before, {after:.0%} after", flush=True)
     model = model.eval().cpu()
     if not args.skip_export:
+        from readers.export_coreml import export as export_coreml
+        from readers.train import export as export_onnx
+
         example = (torch.from_numpy(crops[:1]).float() / 255,)
         onnx_path = args.output / "onnx" / f"{category}_sign_printed"
         export_onnx(model, example, ("crop",), onnx_path)
@@ -543,6 +620,49 @@ def train_reader(category, args, pages, photos, backdrops):
 
 
 # ---------------------------------------------------------------- main
+
+
+def save_sample(path, categories, pages, photos, backdrops):
+    """One JPEG per run: for each category, four detector inputs (640 letterbox, target boxes in
+    green) and four sign-reader crops with their labels, exactly as training generates them."""
+    from PIL import ImageDraw
+
+    rng = random.Random(5)
+    rows = []
+    for category in categories:
+        if not pages_with(pages, category):
+            continue
+        images, batch = detector_batch(rng, 4, category, pages, photos, backdrops)
+        boxes = torch.cat([batch["batch_idx"][:, None], batch["bboxes"]], 1).tolist()
+        row = Image.new("RGB", (4 * 320, 320 + 160), (30, 30, 30))
+        for i, tensor in enumerate(images):
+            tile = Image.fromarray((tensor.permute(1, 2, 0).numpy() * 255).astype(np.uint8))
+            draw = ImageDraw.Draw(tile)
+            for index, cx, cy, w, h in boxes:
+                if int(index) == i:
+                    draw.rectangle([(cx - w / 2) * CANVAS, (cy - h / 2) * CANVAS, (cx + w / 2) * CANVAS,
+                                    (cy + h / 2) * CANVAS], outline=(0, 255, 0), width=4)
+            draw.text((10, 10), f"{category} detector", fill=(255, 255, 0))
+            row.paste(tile.resize((320, 320)), (i * 320, 0))
+        crops, labels = reader_samples(rng, category, pages, photos, backdrops, 4)
+        names = GATES if category == "gate" else ARROWS
+        for i, (crop, label) in enumerate(zip(crops[:4], labels[:4])):
+            tile = Image.fromarray(np.ascontiguousarray(crop.transpose(1, 2, 0))).resize((300, 150))
+            ImageDraw.Draw(tile).text((6, 4), f"reader: {names[label] or 'none'}", fill=(255, 255, 0))
+            row.paste(tile, (i * 320 + 10, 325))
+        rows.append(row)
+    sheet = Image.new("RGB", (4 * 320, sum(r.height for r in rows)), (30, 30, 30))
+    for i, row in enumerate(rows):
+        sheet.paste(row, (0, i * row.height))
+    sheet.save(path, quality=90)
+
+
+
+def load_backdrops(folder):
+    if not folder:
+        return []
+    return [Image.open(p).convert("RGB") for p in sorted(Path(folder).iterdir())
+            if p.suffix.lower() in (".jpg", ".jpeg", ".png")]
 
 
 def publish(source, destination):
@@ -571,6 +691,8 @@ def main():
     parser.add_argument("--skip-export", action="store_true", help="Train and report only")
     parser.add_argument("--seed", type=int, default=1773)
     parser.add_argument("--batch", type=int, default=8)
+    parser.add_argument("--data", type=Path, help="Train on data pre-generated by generate_data.py")
+    parser.add_argument("--workers", type=int, help="Frame-generation processes (default: CPU cores - 1, max 16)")
     parser.add_argument("--steps-per-epoch", type=int, default=40)
     parser.add_argument("--detector-epochs", type=int, default=25)
     parser.add_argument("--detector-lr", type=float, default=5e-4)
@@ -581,25 +703,18 @@ def main():
     parser.add_argument("--frozen-blocks", type=int, default=0, help="MobileNetV3 feature blocks kept fixed")
     args = parser.parse_args()
     args.work.mkdir(parents=True, exist_ok=True)
+    cv2.setNumThreads(1)  # avoid oversubscribing the cores a cluster job is given
     random.seed(args.seed)
     np.random.seed(args.seed)
     torch.manual_seed(args.seed)
 
     pages = load_pages(args.pdf, args.labels)
     photos = load_photos(args.photos)
-    backdrops = (
-        [Image.open(p).convert("RGB") for p in sorted(args.backgrounds.iterdir()) if p.suffix.lower() in (".jpg", ".jpeg", ".png")]
-        if args.backgrounds
-        else []
-    )
+    backdrops = load_backdrops(args.backgrounds)
     print(f"{len(pages)} pages, {len(photos)} photos, {len(backdrops)} backgrounds, device {args.device}", flush=True)
-    preview = args.work / "preview"
-    preview.mkdir(exist_ok=True)
-    rng = random.Random(5)
-    for i in range(6):
-        image, _ = synthetic_frame(rng, pages, FRAME, backdrops, rng.choice(pages))
-        image.save(preview / f"sample_{i}.jpg")
-    print(f"Example training frames: {preview.relative_to(REPO) if preview.is_relative_to(REPO) else preview}", flush=True)
+    sample = args.work / "training_sample.jpg"
+    save_sample(sample, args.categories, pages, photos, backdrops)
+    print(f"What the models train on: {sample}", flush=True)
 
     for category in args.categories:
         if not pages_with(pages, category):
