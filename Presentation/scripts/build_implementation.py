@@ -285,7 +285,7 @@ def build_02_vision_distance_and_reading() -> Path:
 
 def build_03_language_understanding() -> Path:
     c = SvgCanvas(
-        title="Fast parser and Qwen2.5-1.5B resolve queries offline",
+        title="Language Subsystem",
         aria_label=(
             "On-device STT routes through a fast rule-based Parser before falling back to "
             "Qwen2.5-1.5B (4-bit MLX), either outputting a validated request or clarifying via multi-turn dialogue."
@@ -389,7 +389,7 @@ def build_03_language_understanding() -> Path:
 
 def build_04_language_feedback() -> Path:
     c = SvgCanvas(
-        title="Deterministic speech templates guarantee concise, grounded audio",
+        title="Language Subsystem",
         aria_label=(
             "Three deterministic speech templates—Searching, Recovery, and Verified—route directly "
             "to on-device TTS with no LLM generation at output."
@@ -454,7 +454,7 @@ def build_04_language_feedback() -> Path:
 
 def build_05_haptic_design() -> Path:
     c = SvgCanvas(
-        title="Core Haptics ramps intensity smoothly toward frame center",
+        title="Haptic Subsystem",
         aria_label=(
             "Apple Core Haptics runs a continuous 400 millisecond looping pulse that dynamically "
             "ramps from Off, through Guiding (10 to 75 percent intensity as the sign nears center), "

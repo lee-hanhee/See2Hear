@@ -22,9 +22,9 @@
 <rect x="55.0" y="114.0" width="920.0" height="744.0" rx="28.0" fill="#F1F7F5" stroke="#D9E8E4" stroke-width="1.8"/>
 <rect x="120.0" y="176.0" width="330.0" height="564.0" rx="42.0" fill="#1F2C47" stroke="#121B2D" stroke-width="3.0" filter="url(#soft-shadow)"/>
 <rect x="132.0" y="188.0" width="306.0" height="540.0" rx="32.0" fill="#0D1321"/>
-<rect x="132.0" y="188.0" width="306.0" height="540.0" rx="30.0" fill="#A60D0D"/>
+<rect x="132.0" y="188.0" width="306.0" height="540.0" rx="30.0" fill="#0040B3"/>
 <rect x="237.0" y="198.0" width="96.0" height="22.0" rx="11.0" fill="#0B101B"/>
-<text x="285.0" y="432.0" font-family="Lato, Helvetica, Arial, sans-serif" font-size="58.0" font-weight="700" fill="#FFFFFF" text-anchor="middle">Stop</text>
+<text x="285.0" y="432.0" font-family="Lato, Helvetica, Arial, sans-serif" font-size="58.0" font-weight="700" fill="#FFFFFF" text-anchor="middle">Start</text>
 <circle cx="285.0" cy="556.0" r="48.0" fill="#FFFFFF" opacity="0.18"/>
 <g transform="translate(285.0 556.0) scale(1.450)" fill="none" stroke="#FFFFFF" stroke-width="3.0" stroke-linecap="round" stroke-linejoin="round"><rect x="-6.5" y="-16" width="13" height="22" rx="6.5"/><path d="M-12.5 -2 V1 A12.5 12.5 0 0 0 12.5 1 V-2 M0 13.5 V19 M-6 19 H6"/></g>
 <rect x="510.0" y="240.0" width="412.0" height="166.0" rx="22.0" fill="#FFFFFF" stroke="#E07F3F" stroke-width="2.6" filter="url(#soft-shadow)"/>

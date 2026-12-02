@@ -8,7 +8,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from svg_kit import (
-    APP_RED,
+    APP_BLUE,
     DIM_BORDER,
     DIM_FILL,
     NAVY,
@@ -197,9 +197,9 @@ def build_01_user_query(variant: str) -> Path:
     if variant == "photo":
         px, py = 120, 176
         sx, sy, sw, sh = draw_phone_frame(c, px, py, w=330, h=564)
-        c.rect(sx, sy, sw, sh, fill=APP_RED, rx=30)
+        c.rect(sx, sy, sw, sh, fill=APP_BLUE, rx=30)
         draw_phone_notch(c, sx, sy, sw)
-        c.text(sx + sw / 2, sy + 244, "Stop", size=58, weight=700, color=WHITE, anchor="middle")
+        c.text(sx + sw / 2, sy + 244, "Start", size=58, weight=700, color=WHITE, anchor="middle")
         c.circle(sx + sw / 2, sy + 368, 48, fill=WHITE, opacity=0.18)
         c.icon("mic", sx + sw / 2, sy + 368, color=WHITE, scale=1.45, stroke_w=3.0)
 

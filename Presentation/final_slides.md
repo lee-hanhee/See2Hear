@@ -106,18 +106,18 @@ For Section 2 (User Interaction), both a **real airport photo mockup** (`png/use
 **Figure:** [vision distance and reading (svg)](svg/implementation/02_vision_distance_and_reading.svg) · [png](png/implementation/02_vision_distance_and_reading.png)  
 **20-second script:** On the slow track, targeted crops focus each reader on what matters: the top two-thirds of gate displays for digits one through six, and the destination row for directional arrows. Meanwhile, our custom distance network fuses three inputs—full scene, sign crop, and box geometry—to classify near, medium, or far.
 
-### 3.3 — Fast parser and Qwen2.5-1.5B resolve queries offline
-**Slide title:** Fast parser and Qwen2.5-1.5B resolve queries offline  
+### 3.3 — Language Subsystem (Query Understanding)
+**Slide title:** Language Subsystem  
 **Figure:** [language understanding (svg)](svg/implementation/03_language_understanding.svg) · [png](png/implementation/03_language_understanding.png)  
 **20-second script:** Moving to Language. Apple’s on-device speech recognizer listens with an adaptive pause—short when a request sounds complete, longer when waiting for a gate number. A fast rule-based parser handles clear requests immediately, while ambiguous phrasing falls back to on-device Qwen2.5-1.5B, which asks short follow-up questions before starting a search.
 
-### 3.4 — Deterministic speech templates guarantee concise, grounded audio
-**Slide title:** Deterministic speech templates guarantee concise, grounded audio  
+### 3.4 — Language Subsystem (Spoken Feedback)
+**Slide title:** Language Subsystem  
 **Figure:** [language feedback (svg)](svg/implementation/04_language_feedback.svg) · [png](png/implementation/04_language_feedback.png)  
 **20-second script:** For spoken output, we intentionally avoid free-form LLM generation. Every search event maps to a short deterministic template—covering search progress, wrong-gate or retry recovery, and final distance plus arrow guidance. Apple’s text-to-speech ducks background audio and cancels immediately if the user taps stop, keeping spoken instructions fast and reliable.
 
-### 3.5 — Core Haptics ramps intensity smoothly toward frame center
-**Slide title:** Core Haptics ramps intensity smoothly toward frame center  
+### 3.5 — Haptic Subsystem
+**Slide title:** Haptic Subsystem  
 **Figure:** [haptic design (svg)](svg/implementation/05_haptic_design.svg) · [png](png/implementation/05_haptic_design.png)  
 **20-second script:** Next, Haptics bridges the eyes-free aiming gap without cluttering audio. Using Apple Core Haptics, one continuous four-hundred-millisecond looping pulse updates intensity and sharpness with zero restart lag. Vibration stays off over empty space, ramps smoothly from ten to seventy-five percent as a sign centers, and locks at one hundred percent.
 
