@@ -637,13 +637,13 @@ class SvgCanvas:
                 self.icon(icon_name, cx, cy, color=DIM_TEXT, scale=0.80, stroke_w=2.4)
 
     def draw_zoom_breadcrumb(self, active: Iterable[str], y: float = 26) -> None:
-        """Icon-only top-right 4-subsystem breadcrumb (0 words): eye, mic, hub, vibrate."""
+        """Icon-only top-right 4-subsystem breadcrumb (0 words): eye, mic, vibrate, hub."""
         active_set = set(active)
         chips = [
             ("vision", "eye"),
             ("language", "mic"),
-            ("orchestration", "hub"),
             ("haptic", "vibrate"),
+            ("orchestration", "hub"),
         ]
         r = 22
         gap = 16

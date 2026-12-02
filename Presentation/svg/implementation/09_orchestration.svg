@@ -11,11 +11,11 @@
 <g transform="translate(1343.0 48.0) scale(0.800)" fill="none" stroke="#95A4AE" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M-19 0 Q0 -14 19 0 Q0 14 -19 0 Z"/><circle cx="0" cy="0" r="5.5"/></g>
 <circle cx="1403.0" cy="48.0" r="22.0" fill="#F5F8F7" stroke="#CDD9D6" stroke-width="1.6"/>
 <g transform="translate(1403.0 48.0) scale(0.800)" fill="none" stroke="#95A4AE" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="-6.5" y="-16" width="13" height="22" rx="6.5"/><path d="M-12.5 -2 V1 A12.5 12.5 0 0 0 12.5 1 V-2 M0 13.5 V19 M-6 19 H6"/></g>
-<circle cx="1463.0" cy="48.0" r="24.5" fill="none" stroke="#E07F3F" stroke-width="2.8"/>
-<circle cx="1463.0" cy="48.0" r="22.0" fill="#1F2C47"/>
-<g transform="translate(1463.0 48.0) scale(0.850)" fill="none" stroke="#E07F3F" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="0" cy="0" r="6.5"/><circle cx="-14" cy="-12" r="3.5"/><circle cx="14" cy="-12" r="3.5"/><circle cx="-14" cy="12" r="3.5"/><circle cx="14" cy="12" r="3.5"/><path d="M-5 -4.5 L-11 -9.5 M5 -4.5 L11 -9.5 M-5 4.5 L-11 9.5 M5 4.5 L11 9.5"/></g>
-<circle cx="1523.0" cy="48.0" r="22.0" fill="#F5F8F7" stroke="#CDD9D6" stroke-width="1.6"/>
-<g transform="translate(1523.0 48.0) scale(0.800)" fill="none" stroke="#95A4AE" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="-8.5" y="-16" width="17" height="32" rx="3.8"/><path d="M-15.5 -8 Q-20 0 -15.5 8 M15.5 -8 Q20 0 15.5 8"/><path d="M-21 -12 Q-27 0 -21 12 M21 -12 Q27 0 21 12" opacity="0.65"/></g>
+<circle cx="1463.0" cy="48.0" r="22.0" fill="#F5F8F7" stroke="#CDD9D6" stroke-width="1.6"/>
+<g transform="translate(1463.0 48.0) scale(0.800)" fill="none" stroke="#95A4AE" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="-8.5" y="-16" width="17" height="32" rx="3.8"/><path d="M-15.5 -8 Q-20 0 -15.5 8 M15.5 -8 Q20 0 15.5 8"/><path d="M-21 -12 Q-27 0 -21 12 M21 -12 Q27 0 21 12" opacity="0.65"/></g>
+<circle cx="1523.0" cy="48.0" r="24.5" fill="none" stroke="#E07F3F" stroke-width="2.8"/>
+<circle cx="1523.0" cy="48.0" r="22.0" fill="#1F2C47"/>
+<g transform="translate(1523.0 48.0) scale(0.850)" fill="none" stroke="#E07F3F" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="0" cy="0" r="6.5"/><circle cx="-14" cy="-12" r="3.5"/><circle cx="14" cy="-12" r="3.5"/><circle cx="-14" cy="12" r="3.5"/><circle cx="14" cy="12" r="3.5"/><path d="M-5 -4.5 L-11 -9.5 M5 -4.5 L11 -9.5 M-5 4.5 L-11 9.5 M5 4.5 L11 9.5"/></g>
 <path d="M275.0 290.0 L390.0 290.0" fill="none" stroke="#3F8080" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-teal)"/>
 <text x="321.0" y="272.0" font-family="Lato, Helvetica, Arial, sans-serif" font-size="20.0" font-weight="700" fill="#3F8080" text-anchor="middle">Start</text>
 <path d="M720.0 290.0 L1130.0 290.0" fill="none" stroke="#3F8080" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-teal)"/>

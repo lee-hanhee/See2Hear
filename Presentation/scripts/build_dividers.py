@@ -16,7 +16,7 @@ OUT_DIR = SVG_OUT / "dividers"
 
 # (slug, title lines, 2x2 icon motif for the right panel)
 SECTIONS = [
-    ("design", ["Design and", "Subsystems"], ["eye", "mic", "hub", "vibrate"]),
+    ("design", ["Design and", "Subsystems"], ["eye", "mic", "vibrate", "hub"]),
     ("evaluation", ["Evaluation &", "Discussion"], ["target", "check", "bolt", "chat"]),
 ]
 

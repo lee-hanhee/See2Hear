@@ -448,163 +448,11 @@ def build_04_language_feedback() -> Path:
 
 
 # ----------------------------------------------------------------------
-# 05 — ORCHESTRATION (1/2): 2 Consecutive Sightings + 2-Frame Agreement
+# 05 — HAPTIC (1/1): Continuous Closeness Ramp (10% -> 75%) + High 100%
 # ----------------------------------------------------------------------
 
 
-def build_05_orchestration_centering_voting() -> Path:
-    c = SvgCanvas(
-        title="Two sightings and full agreement filter motion blur",
-        aria_label=(
-            "Two consecutive centered sightings (t1, t2) inside the middle 24 percent zone "
-            "lock the target and pause capture, followed by a parallel 2-second High haptic pulse "
-            "and 2/2 agreement read on those 2 frames."
-        ),
-    )
-    c.draw_zoom_breadcrumb(["orchestration"])
-
-    # Left Panel: 1 · LOCK (2 consecutive sightings t1, t2)
-    c.mint_panel(55, 112, 700, 738, rx=28)
-    c.pill(405, 160, 210, 42, "1 · LOCK", fill=TEAL, stroke=None, text_color=WHITE, size=17)
-
-    fx, fy, fw, fh = 115, 224, 580, 404
-    c.white_card(fx, fy, fw, fh, stroke=NAVY, stroke_w=2.8, rx=20)
-    c.line(fx + fw / 2, fy + 16, fx + fw / 2, fy + fh - 16, stroke=MINT_BORDER, stroke_w=1.8, dash="6 6")
-    c.line(fx + 16, fy + fh / 2, fx + fw - 16, fy + fh / 2, stroke=MINT_BORDER, stroke_w=1.8, dash="6 6")
-
-    zw, zh = 330, 214
-    zx, zy = fx + (fw - zw) / 2, fy + (fh - zh) / 2
-    c.rect(zx, zy, zw, zh, fill=ORANGE_SOFT, stroke=ORANGE, stroke_w=3.2, rx=14, dash="8 5")
-    c.pill(fx + fw / 2, zy - 22, 92, 34, "24%", fill=ORANGE, stroke=None, text_color=WHITE, size=17)
-
-    # 2 overlapping consecutive sighting boxes (t1, t2)
-    bw, bh = 186, 68
-    bcx, bcy = fx + fw / 2 - bw / 2, fy + fh / 2 - bh / 2
-
-    x1, y1 = bcx - 28, bcy - 22
-    c.rect(x1, y1, bw, bh, fill=TEAL, stroke=None, rx=9, opacity=0.18)
-    c.rect(x1, y1, bw, bh, fill="none", stroke=TEAL, stroke_w=3.0, rx=9, dash="7 5")
-    c.pill(x1 + 24, y1 - 16, 46, 26, "t1", fill=TEAL, stroke=None, text_color=WHITE, size=15)
-
-    c.rect(bcx + 14, bcy + 12, bw, bh, fill=NAVY, stroke=ORANGE, stroke_w=3.4, rx=9)
-    c.icon("arrow_left", bcx + 56, bcy + 12 + bh / 2, color=WHITE, scale=0.9, stroke_w=3.2)
-    c.icon("restaurant", bcx + 108, bcy + 12 + bh / 2, color=WHITE, scale=0.95, stroke_w=2.4)
-    c.line(bcx + 138, bcy + 12 + bh / 2, bcx + 184, bcy + 12 + bh / 2, stroke=MUTED_ON_DARK, stroke_w=6)
-    c.pill(bcx + 14 + bw - 24, bcy + 12 + bh + 16, 46, 26, "t2", fill=ORANGE, stroke=None, text_color=WHITE, size=15)
-
-    c.polyline_arrow([(405, 628), (405, 706)], color=ORANGE, stroke_w=3.8)
-    c.rect(282, 716, 246, 64, fill=NAVY, stroke=ORANGE, stroke_w=2.8, rx=32)
-    c.icon_badge(322, 748, 22, "lock", fill=ORANGE, icon_scale=0.82)
-    c.text(426, 757, "2 Frames", size=24, weight=700, color=WHITE, anchor="middle")
-
-    # Bridge arrow
-    c.polyline_arrow([(755, 480), (836, 480)], color=ORANGE, stroke_w=4.2)
-
-    # Right Panel: 2 · AGREE (Parallel High 2s + 2 large sighting tiles -> 2/2)
-    c.rect(840, 112, 705, 738, fill=ORANGE_SOFT, stroke=ORANGE_BORDER, stroke_w=2.0, rx=28)
-    c.pill(1192, 160, 220, 42, "2 · AGREE", fill=ORANGE, stroke=None, text_color=WHITE, size=17)
-
-    # Parallel 2s High Pulse bar
-    c.white_card(892, 230, 600, 88, stroke=ORANGE, stroke_w=2.6, rx=20)
-    c.icon_badge(952, 274, 28, "vibrate", fill=ORANGE, icon_scale=0.95)
-    c.text(1004, 284, "High · 2s", size=27, weight=700, color=NAVY, anchor="start")
-    c.circle(1434, 274, 26, fill=ORANGE_SOFT, stroke=ORANGE, stroke_w=2.4)
-    c.icon("parallel", 1434, 274, color=ORANGE, scale=1.0, stroke_w=2.6)
-
-    # 2 large side-by-side frame tiles (#1, #2)
-    tile_w, tile_h = 264, 184
-    gap = 72
-    start_x = 892
-    tile_y = 368
-    for idx in range(2):
-        tx = start_x + idx * (tile_w + gap)
-        c.rect(tx, tile_y, tile_w, tile_h, fill=NAVY, stroke=ORANGE, stroke_w=3.2, rx=18)
-        c.text(tx + 34, tile_y + 38, f"#{idx + 1}", size=20, weight=700, color=ORANGE, anchor="start")
-        c.icon_badge(tx + tile_w - 34, tile_y + 34, 16, "check", fill=TEAL, icon_scale=0.62)
-        c.icon("arrow_left", tx + 92, tile_y + 114, color=WHITE, scale=1.65, stroke_w=3.4)
-        c.icon("distance", tx + 178, tile_y + 114, color=TEAL, scale=1.45, stroke_w=2.8)
-        c.line(tx + tile_w / 2, tile_y + tile_h, tx + tile_w / 2, 594, stroke=ORANGE, stroke_w=3.4)
-
-    c.line(start_x + tile_w / 2, 594, start_x + tile_w + gap + tile_w / 2, 594, stroke=ORANGE, stroke_w=3.4)
-    c.polyline_arrow([(1192, 594), (1192, 646)], color=ORANGE, stroke_w=3.8)
-
-    # Hero verdict card: 2/2 · ← 5–15 m
-    c.rect(932, 650, 520, 142, fill=NAVY, rx=20)
-    c.add(f'<path d="M942 650 A10 10 0 0 0 932 660 V782 A10 10 0 0 0 942 792 Z" fill="{ORANGE}"/>')
-    c.pill(1036, 721, 108, 48, "2/2", fill=ORANGE, stroke=None, text_color=WHITE, size=24)
-    c.icon("arrow_left", 1152, 721, color=WHITE, scale=1.4, stroke_w=3.4)
-    c.text(1312, 734, "5–15 m", size=40, weight=700, color=WHITE, anchor="middle")
-
-    return c.save(OUT_DIR / "05_orchestration_centering_voting.svg")
-
-
-# ----------------------------------------------------------------------
-# 06 — ORCHESTRATION (2/2): Recovery Rows & Passenger 1-Button UI
-# ----------------------------------------------------------------------
-
-
-def build_06_orchestration_recovery_ui() -> Path:
-    c = SvgCanvas(
-        title="Automated error recovery runs behind one accessible button",
-        aria_label=(
-            "Orchestration handles Wrong Gate suppression, Blurry retries up to 3 times, "
-            "and Lost Sign rescanning behind a single full-screen high-contrast Start button "
-            "with VoiceOver and Auto-Stop."
-        ),
-    )
-    c.draw_zoom_breadcrumb(["orchestration"])
-
-    # Left Panel: RECOVERY
-    c.mint_panel(55, 112, 865, 738, rx=28)
-    c.pill(488, 160, 210, 42, "RECOVERY", fill=NAVY, stroke=None, text_color=WHITE, size=17)
-
-    rows = [
-        ("Wrong Gate", "cross", ORANGE, "Skip", 242),
-        ("Blurry", "retry", ORANGE, "Retry ×3", 442),
-        ("Lost Sign", "search", TEAL, "Rescan", 642),
-    ]
-
-    for trigger, icon_name, col, action, ry in rows:
-        rh = 144
-        cy = ry + rh / 2
-
-        c.white_card(102, ry, 286, rh, stroke=col, stroke_w=2.6, rx=20)
-        c.icon_badge(245, ry + 50, 28, icon_name, fill=col)
-        c.text(245, ry + 116, trigger, size=25, weight=700, color=NAVY, anchor="middle")
-
-        c.polyline_arrow([(388, cy), (470, cy)], color=col, stroke_w=3.8)
-        c.dark_card(474, ry, 396, rh, title=action, accent=col, title_size=32)
-
-    # Right Panel: 1-BUTTON UI
-    c.mint_panel(960, 112, 585, 738, rx=28)
-    c.pill(1252, 160, 210, 42, "1-BUTTON", fill=TEAL, stroke=None, text_color=WHITE, size=17)
-
-    px, py, pw, ph = 1106, 214, 292, 466
-    c.rect(px, py, pw, ph, fill=NAVY, stroke="#121B2D", stroke_w=3.0, rx=38, extra='filter="url(#soft-shadow)"')
-    sx, sy, sw, sh = px + 11, py + 11, pw - 22, ph - 22
-    c.rect(sx, sy, sw, sh, fill=APP_BLUE, rx=28)
-    c.rect(sx + (sw - 84) / 2, sy + 10, 84, 18, fill="#0B101B", rx=9)
-    c.text(sx + sw / 2, sy + 230, "Start", size=58, weight=700, color=WHITE, anchor="middle")
-    c.pill(sx + sw / 2, sy + 368, 128, 40, ">7:1", fill=NAVY, stroke=WHITE, text_color=WHITE, size=20)
-
-    # Bottom 2 accessibility cards
-    c.white_card(1002, 712, 240, 96, stroke=TEAL, stroke_w=2.4, rx=18)
-    c.icon_badge(1054, 760, 22, "speaker", fill=TEAL, icon_scale=0.82)
-    c.text(1092, 769, "VoiceOver", size=22, weight=700, color=NAVY, anchor="start")
-
-    c.white_card(1262, 712, 240, 96, stroke=ORANGE, stroke_w=2.4, rx=18)
-    c.icon_badge(1312, 760, 22, "shield", fill=ORANGE, icon_scale=0.82)
-    c.text(1348, 769, "Auto-Stop", size=22, weight=700, color=NAVY, anchor="start")
-
-    return c.save(OUT_DIR / "06_orchestration_recovery_ui.svg")
-
-
-# ----------------------------------------------------------------------
-# 07 — HAPTIC (1/1): Continuous Closeness Ramp (10% -> 75%) + High 100%
-# ----------------------------------------------------------------------
-
-
-def build_07_haptic_design() -> Path:
+def build_05_haptic_design() -> Path:
     c = SvgCanvas(
         title="Core Haptics ramps intensity smoothly toward frame center",
         aria_label=(
@@ -708,7 +556,159 @@ def build_07_haptic_design() -> Path:
         else:
             c.icon_badge(1390, cy, 32, right_icon, fill=col if kind != "off" else SLATE, icon_scale=1.15)
 
-    return c.save(OUT_DIR / "07_haptic_design.svg")
+    return c.save(OUT_DIR / "05_haptic_design.svg")
+
+
+# ----------------------------------------------------------------------
+# 06 — ORCHESTRATION (1/2): 2 Consecutive Sightings + 2-Frame Agreement
+# ----------------------------------------------------------------------
+
+
+def build_06_orchestration_centering_voting() -> Path:
+    c = SvgCanvas(
+        title="Two sightings and full agreement filter motion blur",
+        aria_label=(
+            "Two consecutive centered sightings (t1, t2) inside the middle 24 percent zone "
+            "lock the target and pause capture, followed by a parallel 2-second High haptic pulse "
+            "and 2/2 agreement read on those 2 frames."
+        ),
+    )
+    c.draw_zoom_breadcrumb(["orchestration"])
+
+    # Left Panel: 1 · LOCK (2 consecutive sightings t1, t2)
+    c.mint_panel(55, 112, 700, 738, rx=28)
+    c.pill(405, 160, 210, 42, "1 · LOCK", fill=TEAL, stroke=None, text_color=WHITE, size=17)
+
+    fx, fy, fw, fh = 115, 224, 580, 404
+    c.white_card(fx, fy, fw, fh, stroke=NAVY, stroke_w=2.8, rx=20)
+    c.line(fx + fw / 2, fy + 16, fx + fw / 2, fy + fh - 16, stroke=MINT_BORDER, stroke_w=1.8, dash="6 6")
+    c.line(fx + 16, fy + fh / 2, fx + fw - 16, fy + fh / 2, stroke=MINT_BORDER, stroke_w=1.8, dash="6 6")
+
+    zw, zh = 330, 214
+    zx, zy = fx + (fw - zw) / 2, fy + (fh - zh) / 2
+    c.rect(zx, zy, zw, zh, fill=ORANGE_SOFT, stroke=ORANGE, stroke_w=3.2, rx=14, dash="8 5")
+    c.pill(fx + fw / 2, zy - 22, 92, 34, "24%", fill=ORANGE, stroke=None, text_color=WHITE, size=17)
+
+    # 2 overlapping consecutive sighting boxes (t1, t2)
+    bw, bh = 186, 68
+    bcx, bcy = fx + fw / 2 - bw / 2, fy + fh / 2 - bh / 2
+
+    x1, y1 = bcx - 28, bcy - 22
+    c.rect(x1, y1, bw, bh, fill=TEAL, stroke=None, rx=9, opacity=0.18)
+    c.rect(x1, y1, bw, bh, fill="none", stroke=TEAL, stroke_w=3.0, rx=9, dash="7 5")
+    c.pill(x1 + 24, y1 - 16, 46, 26, "t1", fill=TEAL, stroke=None, text_color=WHITE, size=15)
+
+    c.rect(bcx + 14, bcy + 12, bw, bh, fill=NAVY, stroke=ORANGE, stroke_w=3.4, rx=9)
+    c.icon("arrow_left", bcx + 56, bcy + 12 + bh / 2, color=WHITE, scale=0.9, stroke_w=3.2)
+    c.icon("restaurant", bcx + 108, bcy + 12 + bh / 2, color=WHITE, scale=0.95, stroke_w=2.4)
+    c.line(bcx + 138, bcy + 12 + bh / 2, bcx + 184, bcy + 12 + bh / 2, stroke=MUTED_ON_DARK, stroke_w=6)
+    c.pill(bcx + 14 + bw - 24, bcy + 12 + bh + 16, 46, 26, "t2", fill=ORANGE, stroke=None, text_color=WHITE, size=15)
+
+    c.polyline_arrow([(405, 628), (405, 706)], color=ORANGE, stroke_w=3.8)
+    c.rect(282, 716, 246, 64, fill=NAVY, stroke=ORANGE, stroke_w=2.8, rx=32)
+    c.icon_badge(322, 748, 22, "lock", fill=ORANGE, icon_scale=0.82)
+    c.text(426, 757, "2 Frames", size=24, weight=700, color=WHITE, anchor="middle")
+
+    # Bridge arrow
+    c.polyline_arrow([(755, 480), (836, 480)], color=ORANGE, stroke_w=4.2)
+
+    # Right Panel: 2 · AGREE (Parallel High 2s + 2 large sighting tiles -> 2/2)
+    c.rect(840, 112, 705, 738, fill=ORANGE_SOFT, stroke=ORANGE_BORDER, stroke_w=2.0, rx=28)
+    c.pill(1192, 160, 220, 42, "2 · AGREE", fill=ORANGE, stroke=None, text_color=WHITE, size=17)
+
+    # Parallel 2s High Pulse bar
+    c.white_card(892, 230, 600, 88, stroke=ORANGE, stroke_w=2.6, rx=20)
+    c.icon_badge(952, 274, 28, "vibrate", fill=ORANGE, icon_scale=0.95)
+    c.text(1004, 284, "High · 2s", size=27, weight=700, color=NAVY, anchor="start")
+    c.circle(1434, 274, 26, fill=ORANGE_SOFT, stroke=ORANGE, stroke_w=2.4)
+    c.icon("parallel", 1434, 274, color=ORANGE, scale=1.0, stroke_w=2.6)
+
+    # 2 large side-by-side frame tiles (#1, #2)
+    tile_w, tile_h = 264, 184
+    gap = 72
+    start_x = 892
+    tile_y = 368
+    for idx in range(2):
+        tx = start_x + idx * (tile_w + gap)
+        c.rect(tx, tile_y, tile_w, tile_h, fill=NAVY, stroke=ORANGE, stroke_w=3.2, rx=18)
+        c.text(tx + 34, tile_y + 38, f"#{idx + 1}", size=20, weight=700, color=ORANGE, anchor="start")
+        c.icon_badge(tx + tile_w - 34, tile_y + 34, 16, "check", fill=TEAL, icon_scale=0.62)
+        c.icon("arrow_left", tx + 92, tile_y + 114, color=WHITE, scale=1.65, stroke_w=3.4)
+        c.icon("distance", tx + 178, tile_y + 114, color=TEAL, scale=1.45, stroke_w=2.8)
+        c.line(tx + tile_w / 2, tile_y + tile_h, tx + tile_w / 2, 594, stroke=ORANGE, stroke_w=3.4)
+
+    c.line(start_x + tile_w / 2, 594, start_x + tile_w + gap + tile_w / 2, 594, stroke=ORANGE, stroke_w=3.4)
+    c.polyline_arrow([(1192, 594), (1192, 646)], color=ORANGE, stroke_w=3.8)
+
+    # Hero verdict card: 2/2 · ← 5–15 m
+    c.rect(932, 650, 520, 142, fill=NAVY, rx=20)
+    c.add(f'<path d="M942 650 A10 10 0 0 0 932 660 V782 A10 10 0 0 0 942 792 Z" fill="{ORANGE}"/>')
+    c.pill(1036, 721, 108, 48, "2/2", fill=ORANGE, stroke=None, text_color=WHITE, size=24)
+    c.icon("arrow_left", 1152, 721, color=WHITE, scale=1.4, stroke_w=3.4)
+    c.text(1312, 734, "5–15 m", size=40, weight=700, color=WHITE, anchor="middle")
+
+    return c.save(OUT_DIR / "06_orchestration_centering_voting.svg")
+
+
+# ----------------------------------------------------------------------
+# 07 — ORCHESTRATION (2/2): Recovery Rows & Passenger 1-Button UI
+# ----------------------------------------------------------------------
+
+
+def build_07_orchestration_recovery_ui() -> Path:
+    c = SvgCanvas(
+        title="Automated error recovery runs behind one accessible button",
+        aria_label=(
+            "Orchestration handles Wrong Gate suppression, Blurry retries up to 3 times, "
+            "and Lost Sign rescanning behind a single full-screen high-contrast Start button "
+            "with VoiceOver and Auto-Stop."
+        ),
+    )
+    c.draw_zoom_breadcrumb(["orchestration"])
+
+    # Left Panel: RECOVERY
+    c.mint_panel(55, 112, 865, 738, rx=28)
+    c.pill(488, 160, 210, 42, "RECOVERY", fill=NAVY, stroke=None, text_color=WHITE, size=17)
+
+    rows = [
+        ("Wrong Gate", "cross", ORANGE, "Skip", 242),
+        ("Blurry", "retry", ORANGE, "Retry ×3", 442),
+        ("Lost Sign", "search", TEAL, "Rescan", 642),
+    ]
+
+    for trigger, icon_name, col, action, ry in rows:
+        rh = 144
+        cy = ry + rh / 2
+
+        c.white_card(102, ry, 286, rh, stroke=col, stroke_w=2.6, rx=20)
+        c.icon_badge(245, ry + 50, 28, icon_name, fill=col)
+        c.text(245, ry + 116, trigger, size=25, weight=700, color=NAVY, anchor="middle")
+
+        c.polyline_arrow([(388, cy), (470, cy)], color=col, stroke_w=3.8)
+        c.dark_card(474, ry, 396, rh, title=action, accent=col, title_size=32)
+
+    # Right Panel: 1-BUTTON UI
+    c.mint_panel(960, 112, 585, 738, rx=28)
+    c.pill(1252, 160, 210, 42, "1-BUTTON", fill=TEAL, stroke=None, text_color=WHITE, size=17)
+
+    px, py, pw, ph = 1106, 214, 292, 466
+    c.rect(px, py, pw, ph, fill=NAVY, stroke="#121B2D", stroke_w=3.0, rx=38, extra='filter="url(#soft-shadow)"')
+    sx, sy, sw, sh = px + 11, py + 11, pw - 22, ph - 22
+    c.rect(sx, sy, sw, sh, fill=APP_BLUE, rx=28)
+    c.rect(sx + (sw - 84) / 2, sy + 10, 84, 18, fill="#0B101B", rx=9)
+    c.text(sx + sw / 2, sy + 230, "Start", size=58, weight=700, color=WHITE, anchor="middle")
+    c.pill(sx + sw / 2, sy + 368, 128, 40, ">7:1", fill=NAVY, stroke=WHITE, text_color=WHITE, size=20)
+
+    # Bottom 2 accessibility cards
+    c.white_card(1002, 712, 240, 96, stroke=TEAL, stroke_w=2.4, rx=18)
+    c.icon_badge(1054, 760, 22, "speaker", fill=TEAL, icon_scale=0.82)
+    c.text(1092, 769, "VoiceOver", size=22, weight=700, color=NAVY, anchor="start")
+
+    c.white_card(1262, 712, 240, 96, stroke=ORANGE, stroke_w=2.4, rx=18)
+    c.icon_badge(1312, 760, 22, "shield", fill=ORANGE, icon_scale=0.82)
+    c.text(1348, 769, "Auto-Stop", size=22, weight=700, color=NAVY, anchor="start")
+
+    return c.save(OUT_DIR / "07_orchestration_recovery_ui.svg")
 
 
 # ----------------------------------------------------------------------
@@ -721,11 +721,11 @@ def build_08_subsystem_comparison() -> Path:
         title="See2Hear adapts task-specific modules for airport sign guidance",
         aria_label=(
             "Module-level comparison contrasting Existing Approaches with See2Hear across "
-            "Vision (9 Models), Language (Parser + LLM), Orchestration (2/2 Agree), "
-            "and Haptic (Closeness Ramp)."
+            "Vision (9 Models), Language (Parser + LLM), Haptic (Closeness Ramp), "
+            "and Orchestration (2/2 Agree)."
         ),
     )
-    c.draw_zoom_breadcrumb(["vision", "language", "orchestration", "haptic"])
+    c.draw_zoom_breadcrumb(["vision", "language", "haptic", "orchestration"])
     c.mint_panel(55, 112, 1490, 738, rx=28)
 
     c1_x = 166
@@ -748,8 +748,8 @@ def build_08_subsystem_comparison() -> Path:
     rows = [
         ("eye", "Generic OCR", "9 Models", 272),
         ("mic", "Fixed Rules", "Parser + LLM", 410),
-        ("hub", "1 Frame", "2/2 Agree", 548),
-        ("vibrate", "Basic Buzz", "Closeness Ramp", 686),
+        ("vibrate", "Basic Buzz", "Closeness Ramp", 548),
+        ("hub", "1 Frame", "2/2 Agree", 686),
     ]
 
     for idx, (icon_name, existing_txt, s2h_txt, ry) in enumerate(rows):
@@ -929,9 +929,9 @@ def build_all() -> list[Path]:
         build_02_vision_distance_and_reading(),
         build_03_language_understanding(),
         build_04_language_feedback(),
-        build_05_orchestration_centering_voting(),
-        build_06_orchestration_recovery_ui(),
-        build_07_haptic_design(),
+        build_05_haptic_design(),
+        build_06_orchestration_centering_voting(),
+        build_07_orchestration_recovery_ui(),
         build_08_subsystem_comparison(),
         build_09_orchestration(),
         build_10_visual_eval(),
