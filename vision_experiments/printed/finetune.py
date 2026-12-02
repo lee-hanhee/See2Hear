@@ -54,6 +54,10 @@ from readers.networks import CropReader  # noqa: E402
 from readers.preprocess import ARROWS, GATES, CROP_SIZE, sign_pixels  # noqa: E402
 
 CATEGORIES = ("gate", "restaurant", "washroom")
+# The printed gate reader adds two direction-board rows to the shipped classes (unreadable, gates 1-6).
+# The app maps 7 to gates 1-2 pointing right and 8 to gates 3-6 pointing left (CoreMLSignRecognizer).
+GATE_DIRECTIONS = ("1-2", "3-6")
+GATE_CLASSES = 7 + len(GATE_DIRECTIONS)
 FRAME = (1080, 1920)  # upright portrait capture size used by the app
 CANVAS = 640
 DETECTOR_SCALE = CANVAS / FRAME[1]  # detector frames are rendered at 360 x 640
@@ -197,6 +201,48 @@ def synthetic_frame(rng, pages, frame_size, backdrops, page=None):
     return camera_effects(rng, frame), signs
 
 
+DISTRACTOR_TEXT = (
+    "EXIT", "Sortie", "Baggage Claim", "Information", "Taxi", "Security", "Check-in", "Arrivals", "Departures",
+    "Parking", "Elevator", "Stairs", "Pharmacy", "Duty Free", "Lounge", "Customs", "Lost & Found", "Car Rental",
+    "Ground Transportation", "Prayer Room", "Nursery", "Shops", "Currency Exchange", "Bus", "Train",
+)
+
+
+def distractor_sheet(rng):
+    """A printed page of sign-like panels that are none of the targets: negatives for every detector,
+    and 'none' crops for the readers. Their boxes are labeled category "other"."""
+    from PIL import ImageDraw, ImageFont
+
+    w, h = (1650, 1275) if rng.random() < 0.6 else (1275, 1650)
+    page = Image.new("RGB", (w, h), PAPER)
+    draw = ImageDraw.Draw(page)
+    signs = []
+    colors = [(30, 30, 32), (20, 60, 140), (0, 110, 60), (240, 200, 0), (170, 20, 20), (70, 70, 70), (250, 250, 250)]
+    for _ in range(rng.randint(1, 3)):
+        pw, ph = rng.randint(w // 3, w - 80), rng.randint(h // 9, h // 3)
+        x, y = rng.randint(30, w - pw - 30), rng.randint(30, h - ph - 30)
+        color = rng.choice(colors)
+        ink = (20, 20, 20) if sum(color) > 450 else (245, 245, 245)
+        draw.rectangle((x, y, x + pw, y + ph), fill=color, outline=(90, 90, 90), width=3)
+        size = max(14, int(ph * rng.uniform(0.3, 0.55)))
+        try:
+            font = ImageFont.load_default(size=size)
+        except TypeError:  # Pillow < 10.1
+            font = ImageFont.load_default()
+        draw.text((x + ph * 0.25, y + ph / 2), rng.choice(DISTRACTOR_TEXT), font=font, fill=ink, anchor="lm")
+        if rng.random() < 0.6:
+            # A round badge with an arrow, like the real direction signs.
+            r, cx, cy = ph * 0.33, x + pw - ph * 0.55, y + ph / 2
+            draw.ellipse((cx - r, cy - r, cx + r, cy + r), fill=ink)
+            angle = rng.choice((0, math.pi / 2, math.pi, -math.pi / 2, -math.pi / 4))
+            tip = (cx + 0.7 * r * math.cos(angle), cy - 0.7 * r * math.sin(angle))
+            left = (cx + 0.5 * r * math.cos(angle + 2.4), cy - 0.5 * r * math.sin(angle + 2.4))
+            right = (cx + 0.5 * r * math.cos(angle - 2.4), cy - 0.5 * r * math.sin(angle - 2.4))
+            draw.polygon([tip, left, right], fill=color)
+        signs.append({"category": "other", "box": [x, y, x + pw, y + ph]})
+    return {"page": 0, "image": page, "signs": signs}
+
+
 def pages_with(pages, category):
     return [p for p in pages if any(s["category"] == category for s in p["signs"])]
 
@@ -223,10 +269,13 @@ def detector_sample(rng, category, pages, photos, backdrops):
     if photos and roll < 0.25:
         photo = rng.choice(photos)
         image, signs = camera_effects(rng, np.asarray(photo["image"])), photo["signs"]
-    elif roll < 0.75:
+    elif roll < 0.6:
         image, signs = synthetic_frame(rng, pages, (360, 640), backdrops, rng.choice(positives))
-    elif roll < 0.9 and others:
+    elif roll < 0.72 and others:
         image, signs = synthetic_frame(rng, pages, (360, 640), backdrops, rng.choice(others))
+    elif roll < 0.9:
+        # Sign-like panels that are none of the targets: the detector must not box them.
+        image, signs = synthetic_frame(rng, pages, (360, 640), backdrops, distractor_sheet(rng))
     else:
         image, signs = synthetic_frame(rng, pages, (360, 640), backdrops)
     boxes = [s["box"] for s in signs if s["category"] == category and s.get("visible", 1) >= 0.6]
@@ -320,6 +369,22 @@ def detector_output(model, tensor):
         head.export = False
 
 
+def export_detector_onnx(model, path):
+    """The ONNX half of detection/export.py, without coremltools (for machines that lack it)."""
+    model = copy.deepcopy(model).cpu().float().eval()
+    head = model.model[-1]
+    head.export, head.dynamic, head.format = True, False, "onnx"
+    dummy = torch.rand((1, 3, CANVAS, CANVAS), generator=torch.Generator().manual_seed(42))
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with torch.no_grad():
+        reference = model(dummy).numpy()
+        torch.onnx.export(model, dummy, str(path), dynamo=False, opset_version=17,
+                          input_names=["image"], output_names=["detections"])
+    session = ort.InferenceSession(str(path), quiet_onnxruntime(), providers=["CPUExecutionProvider"])
+    np.testing.assert_allclose(session.run(["detections"], {"image": dummy.numpy()})[0], reference, atol=3e-3, rtol=2e-4)
+    print(f"Saved {path} (convert to Core ML with convert_coreml.py)", flush=True)
+
+
 def check_detector(model, path):
     dummy = torch.rand((1, 3, CANVAS, CANVAS), generator=torch.Generator().manual_seed(7))
     session = ort.InferenceSession(str(path), quiet_onnxruntime(), providers=["CPUExecutionProvider"])
@@ -331,24 +396,29 @@ def check_detector(model, path):
     print(f"Rebuilt {path.name} from ONNX (max difference {error:.1e})", flush=True)
 
 
-def detector_recall(model, rng, category, pages, backdrops, device, frames=60):
-    """Share of held-out synthetic sign views where the top box overlaps a true sign (IoU >= 0.5)."""
-    from inference import decode
-
-    hits = total = 0
-    model = model.to(device)
+def detector_validation(rng, category, pages, backdrops, frames=60):
+    """A fixed set of held-out synthetic full-resolution frames with their true boxes."""
+    samples = []
     for _ in range(frames):
         image, signs = synthetic_frame(rng, pages, FRAME, backdrops, rng.choice(pages_with(pages, category)))
         truth = [s["box"] for s in signs if s["category"] == category and s.get("visible", 1) >= 0.6]
-        if not truth:
-            continue
-        tensor, (left, top, scale) = letterbox_tensor(image)
+        if truth:
+            samples.append((letterbox_tensor(image), image.size, truth))
+    return samples
+
+
+def detector_recall(model, samples, device):
+    """Share of validation frames where the top box overlaps a true sign (IoU >= 0.5)."""
+    from inference import decode
+
+    hits = 0
+    model = model.to(device)
+    for (tensor, (left, top, scale)), size, truth in samples:
         output = detector_output(model, tensor[None].to(device)).cpu().numpy()
-        found = decode(output, image.size, (left, top, scale, scale))
-        total += 1
+        found = decode(output, size, (left, top, scale, scale))
         if found and max(iou(found[0][0], t) for t in truth) >= 0.5:
             hits += 1
-    return hits / max(total, 1)
+    return hits / max(len(samples), 1)
 
 
 def iou(a, b):
@@ -362,11 +432,12 @@ def train_detector(category, args, pages, photos, backdrops):
     from ultralytics.cfg import get_cfg
     from ultralytics.utils.loss import v8DetectionLoss
 
-    path = VISION / "detection/models" / f"{category}.onnx"
+    path = starting_model(args, f"{category}_printed.onnx", VISION / "detection/models" / f"{category}.onnx")
     model = load_detector(path)
     check_detector(model, path)
     device = torch.device(args.device)
-    before = detector_recall(copy.deepcopy(model), random.Random(99), category, pages, backdrops, device)
+    validation = detector_validation(random.Random(99), category, pages, backdrops)
+    before = detector_recall(model, validation, device)
     model.to(device)
     model.args = get_cfg()
     criterion = v8DetectionLoss(model)
@@ -405,12 +476,21 @@ def train_detector(category, args, pages, photos, backdrops):
             optimizer.step()
             scheduler.step()
             running += loss.item()
-        print(f"{category} detector epoch {epoch + 1}/{args.detector_epochs} loss {running / args.steps_per_epoch:.3f}", flush=True)
-    after = detector_recall(copy.deepcopy(model), random.Random(99), category, pages, backdrops, device)
+        recall = detector_recall(model, validation, device)
+        print(f"{category} detector epoch {epoch + 1}/{args.detector_epochs} loss {running / args.steps_per_epoch:.3f} "
+              f"validation recall {recall:.0%}", flush=True)
+        if args.save_every and (epoch + 1) % args.save_every == 0:
+            path = args.work / "checkpoints" / f"{category}_detector_epoch{epoch + 1:03d}.pt"
+            path.parent.mkdir(parents=True, exist_ok=True)
+            torch.save({"model": copy.deepcopy(model).cpu().float().eval(), "train_args": {}}, path)
+            print(f"Saved {path}", flush=True)
+    after = detector_recall(model, validation, device)
     print(f"{category} detector: printed-sign recall {before:.0%} before, {after:.0%} after", flush=True)
     checkpoint = args.work / f"{category}_detector.pt"
     torch.save({"model": copy.deepcopy(model).cpu().float().eval(), "train_args": {}}, checkpoint)
-    if not args.skip_export:
+    if args.onnx_only:
+        export_detector_onnx(model, args.output / "onnx" / f"{category}_printed.onnx")
+    elif not args.skip_export:
         from export import export_models
 
         # export_models names files after the category; rename them to the printed variant.
@@ -423,7 +503,15 @@ def train_detector(category, args, pages, photos, backdrops):
 # ---------------------------------------------------------------- sign readers
 
 
-def load_reader(path, classes):
+def starting_model(args, printed_name, shipped):
+    """With --resume, start from the last fine-tuned model when there is one; otherwise from the shipped one."""
+    printed = args.output / "onnx" / printed_name
+    path = printed if args.resume and printed.exists() else shipped
+    print(f"Starting from {path.relative_to(REPO) if path.is_relative_to(REPO) else path}", flush=True)
+    return path
+
+
+def load_reader(path):
     """Rebuild a CropReader from its ONNX graph. Batch norms were folded into the convolutions,
     so each one becomes an identity that stays in eval mode while the folded weights train."""
     graph = onnx.load(str(path)).graph
@@ -433,6 +521,9 @@ def load_reader(path, classes):
     def value(name):
         return torch.from_numpy(constants[aliases.get(name, name)].copy())
 
+    gemm = next(n for n in graph.node if n.op_type in ("Gemm", "MatMul"))
+    readout_shape = constants[aliases.get(gemm.input[1], gemm.input[1])].shape
+    classes = readout_shape[0] if readout_shape[1] == 576 * 3 else readout_shape[1]
     model = CropReader(classes, pretrained=False)
     convs = [n for n in graph.node if n.op_type == "Conv"]
     modules = [(name, m) for name, m in model.named_modules() if isinstance(m, nn.Conv2d)]
@@ -455,13 +546,24 @@ def load_reader(path, classes):
         else:
             conv.bias.data.copy_(bias)
     linear = model.readout[-1]
-    gemm = next(n for n in graph.node if n.op_type in ("Gemm", "MatMul"))
     weight = value(gemm.input[1])
     linear.weight.data.copy_(weight if weight.shape == linear.weight.shape else weight.T)
     add = gemm if gemm.op_type == "Gemm" else next(n for n in graph.node if n.op_type == "Add" and gemm.output[0] in n.input)
     bias_name = add.input[2] if add.op_type == "Gemm" else next(i for i in add.input if i != gemm.output[0])
     linear.bias.data.copy_(value(bias_name))
     return model
+
+
+def widen_readout(model, classes):
+    """Add output classes to a reader, keeping the shipped weights for the existing ones."""
+    old = model.readout[-1]
+    new = nn.Linear(old.in_features, classes)
+    with torch.no_grad():
+        new.weight.normal_(0, 0.01)
+        new.bias.fill_(float(old.bias.min()))
+        new.weight[: old.out_features] = old.weight
+        new.bias[: old.out_features] = old.bias
+    model.readout[-1] = new
 
 
 def freeze_norms(model):
@@ -484,6 +586,8 @@ def check_reader(model, path):
 
 def reader_label(sign, category):
     if category == "gate":
+        if sign.get("gates"):
+            return 7 + GATE_DIRECTIONS.index(sign["gates"])
         return GATES.index(sign.get("gate"))
     return ARROWS.index(sign.get("arrow"))
 
@@ -529,9 +633,11 @@ def reader_samples(rng, category, pages, photos, backdrops, count, headers=True)
                 box = jittered(rng, sign["box"], rng.choice((0, 0.04, 0.08, 0.12)), image.size)
                 crops.append(sign_pixels(image, box, category))
                 labels.append(reader_label(sign, category))
-        if rng.random() < 0.2:
-            # Something the detector might wrongly box: another sign or background.
-            image, signs = synthetic_frame(rng, pages, FRAME, backdrops, rng.choice(others) if others else None)
+        if rng.random() < 0.3:
+            # Something the detector might wrongly box: another sign, a sign-like distractor, or background.
+            choice = rng.random()
+            negative = distractor_sheet(rng) if choice < 0.5 else rng.choice(others) if others and choice < 0.85 else None
+            image, signs = synthetic_frame(rng, pages, FRAME, backdrops, negative)
             w, h = image.size
             box = rng.choice([s["box"] for s in signs]) if signs and rng.random() < 0.6 else None
             if box is None:
@@ -556,10 +662,11 @@ def reader_accuracy(model, crops, labels, device):
 
 
 def train_reader(category, args, pages, photos, backdrops):
-    classes = 7 if category == "gate" else 4
-    path = VISION / "readers/models" / f"{category}_sign.onnx"
-    model = load_reader(path, classes)
+    path = starting_model(args, f"{category}_sign_printed.onnx", VISION / "readers/models" / f"{category}_sign.onnx")
+    model = load_reader(path)
     check_reader(model, path)
+    if category == "gate" and model.readout[-1].out_features < GATE_CLASSES:
+        widen_readout(model, GATE_CLASSES)
     device = torch.device(args.device)
     rng = random.Random(args.seed + 1)
     if args.data:
@@ -604,19 +711,29 @@ def train_reader(category, args, pages, photos, backdrops):
             loss.backward()
             optimizer.step()
             correct += (logits.argmax(1) == y).sum().item()
-        print(f"{category} reader epoch {epoch + 1}/{args.reader_epochs} training accuracy {correct / len(targets):.3f}", flush=True)
+        accuracy = reader_accuracy(model, held_crops, held_labels, device)
+        print(f"{category} reader epoch {epoch + 1}/{args.reader_epochs} training accuracy {correct / len(targets):.3f} "
+              f"validation accuracy {accuracy:.0%}", flush=True)
+        if args.save_every and (epoch + 1) % args.save_every == 0:
+            path = args.work / "checkpoints" / f"{category}_sign_epoch{epoch + 1:03d}.pt"
+            path.parent.mkdir(parents=True, exist_ok=True)
+            torch.save(copy.deepcopy(model).cpu().state_dict(), path)
+            print(f"Saved {path}", flush=True)
     after = reader_accuracy(model, held_crops, held_labels, device)
     print(f"{category} reader: printed-sign accuracy {before:.0%} before, {after:.0%} after", flush=True)
     model = model.eval().cpu()
     if not args.skip_export:
-        from readers.export_coreml import export as export_coreml
         from readers.train import export as export_onnx
+
+        if not args.onnx_only:
+            from readers.export_coreml import export as export_coreml
 
         example = (torch.from_numpy(crops[:1]).float() / 255,)
         onnx_path = args.output / "onnx" / f"{category}_sign_printed"
         export_onnx(model, example, ("crop",), onnx_path)
-        (args.output / "coreml").mkdir(parents=True, exist_ok=True)
-        export_coreml(onnx_path.with_suffix(".onnx"), args.output / "coreml")
+        if not args.onnx_only:
+            (args.output / "coreml").mkdir(parents=True, exist_ok=True)
+            export_coreml(onnx_path.with_suffix(".onnx"), args.output / "coreml")
 
 
 # ---------------------------------------------------------------- main
@@ -645,7 +762,7 @@ def save_sample(path, categories, pages, photos, backdrops):
             draw.text((10, 10), f"{category} detector", fill=(255, 255, 0))
             row.paste(tile.resize((320, 320)), (i * 320, 0))
         crops, labels = reader_samples(rng, category, pages, photos, backdrops, 4)
-        names = GATES if category == "gate" else ARROWS
+        names = GATES + tuple(f"gates {g}" for g in GATE_DIRECTIONS) if category == "gate" else ARROWS
         for i, (crop, label) in enumerate(zip(crops[:4], labels[:4])):
             tile = Image.fromarray(np.ascontiguousarray(crop.transpose(1, 2, 0))).resize((300, 150))
             ImageDraw.Draw(tile).text((6, 4), f"reader: {names[label] or 'none'}", fill=(255, 255, 0))
@@ -689,7 +806,12 @@ def main():
     parser.add_argument("--output", type=Path, default=HERE / "models")
     parser.add_argument("--work", type=Path, default=REPO / "data/.printed_training")
     parser.add_argument("--skip-export", action="store_true", help="Train and report only")
+    parser.add_argument("--onnx-only", action="store_true",
+                        help="Save only .onnx files (no coremltools needed); convert later with convert_coreml.py")
     parser.add_argument("--seed", type=int, default=1773)
+    parser.add_argument("--resume", action="store_true",
+                        help="Start from the last fine-tuned models in --output/onnx instead of the shipped ones")
+    parser.add_argument("--save-every", type=int, default=10, help="Save weights every N epochs (0 = off)")
     parser.add_argument("--batch", type=int, default=8)
     parser.add_argument("--data", type=Path, help="Train on data pre-generated by generate_data.py")
     parser.add_argument("--workers", type=int, help="Frame-generation processes (default: CPU cores - 1, max 16)")

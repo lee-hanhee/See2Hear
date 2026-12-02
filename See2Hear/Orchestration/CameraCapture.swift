@@ -7,14 +7,7 @@ protocol FrameCapturing: Sendable {
     /// Delivers the newest frame each time the consumer asks; frames that arrive in between are dropped.
     func frames() -> AsyncThrowingStream<CapturedFrame, Error>
     func discardFrames()
-    /// Holds a recorded source at its current position while a sign is read. Frames are not delivered while paused.
-    func setPaused(_ paused: Bool)
     func stop()
-}
-
-extension FrameCapturing {
-    /// A live camera cannot pause the scene, so it keeps running.
-    func setPaused(_ paused: Bool) {}
 }
 
 enum CaptureError: LocalizedError {

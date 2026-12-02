@@ -45,8 +45,6 @@ final class TestVideoPlayback: FrameCapturing, @unchecked Sendable {
     private var timer: DispatchSourceTimer?
     /// When video time zero played; `nil` until the next frame request.
     private var origin: ContinuousClock.Instant?
-    /// When the current pause began; the origin moves forward by the paused time on resume.
-    private var pausedAt: ContinuousClock.Instant?
     private var reader: AVAssetReader?
     private var output: AVAssetReaderTrackOutput?
     /// A decoded frame that is still ahead of the playback position.
@@ -73,19 +71,7 @@ final class TestVideoPlayback: FrameCapturing, @unchecked Sendable {
     func restart() {
         queue.async {
             self.origin = nil
-            self.pausedAt = nil
             self.closeReader()
-        }
-    }
-
-    func setPaused(_ paused: Bool) {
-        queue.async {
-            if paused {
-                if self.pausedAt == nil { self.pausedAt = .now }
-            } else if let pausedAt = self.pausedAt {
-                self.pausedAt = nil
-                self.origin = self.origin.map { $0 + (.now - pausedAt) }
-            }
         }
     }
 
@@ -113,7 +99,6 @@ final class TestVideoPlayback: FrameCapturing, @unchecked Sendable {
             self.timer?.cancel()
             self.timer = nil
             self.origin = nil
-            self.pausedAt = nil
             self.closeReader()
         }
     }
@@ -134,7 +119,8 @@ final class TestVideoPlayback: FrameCapturing, @unchecked Sendable {
     }
 
     private func tick() {
-        guard consumer != nil, pausedAt == nil, let video, let origin else { return }
+        // Keeps playing between frame requests, so the preview never freezes while the app speaks.
+        guard let video, let origin else { return }
         let elapsed = (ContinuousClock.now - origin) / .seconds(1) * Self.playbackRate
         let loopStart = (elapsed / video.duration).rounded(.down) * video.duration
         do {
@@ -195,7 +181,6 @@ final class TestVideoPlayback: FrameCapturing, @unchecked Sendable {
     }
 
     private func deliver(_ buffer: CMSampleBuffer, timestamp: Double, orientation: CGImagePropertyOrientation) {
-        guard let consumer else { return }
         guard let pixels = CMSampleBufferGetImageBuffer(buffer) else {
             finishStream(throwing: CaptureError.frame)
             return
@@ -205,7 +190,7 @@ final class TestVideoPlayback: FrameCapturing, @unchecked Sendable {
             finishStream(throwing: CaptureError.frame)
             return
         }
-        consumer.yield(CapturedFrame(frame: CameraFrame(image: rgb), timestamp: timestamp))
+        consumer?.yield(CapturedFrame(frame: CameraFrame(image: rgb), timestamp: timestamp))
         Task { @MainActor [preview] in preview.image = rgb }
     }
 

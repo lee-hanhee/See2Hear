@@ -53,6 +53,24 @@ private extension SignBoundingBox {
 }
 
 extension SignBoundingBox {
+    /// The box center as a fraction of the frame size on each axis (0...1, from the top left).
+    var centerFraction: (x: Double, y: Double) {
+        ((Double(x) + Double(width) / 2) / Double(frameWidth), (Double(y) + Double(height) / 2) / Double(frameHeight))
+    }
+
+    /// Where a box center must stay for the sign to be read, as fractions of the frame: horizontally
+    /// centered (within 15% of the frame width of the middle) and between 20% and 80% of the frame height.
+    static let readyZone = (x: 0.35...0.65, y: 0.2...0.8)
+
+    /// Beep mode: the box center must be close to the middle of the frame horizontally.
+    static let beepZone = (x: 0.45...0.55, y: 0.2...0.8)
+
+    var nearCenter: Bool { isCentered(in: Self.readyZone) }
+
+    func isCentered(in zone: (x: ClosedRange<Double>, y: ClosedRange<Double>)) -> Bool {
+        zone.x.contains(centerFraction.x) && zone.y.contains(centerFraction.y)
+    }
+
     /// Fraction of the frame size that gives full guiding strength on each axis.
     fileprivate static let centeredTolerance = 0.12
 
@@ -78,19 +96,36 @@ struct Sighting {
     let track: TrackedSign
 }
 
-/// Confirms a candidate once consecutive detector outputs each contain a box, wherever the boxes are.
+/// Confirms a candidate once the same sign (overlapping boxes) has stayed horizontally centered for `duration`
+/// seconds of frame time. A miss or off-center frame is ignored unless it lasts longer than the 0.5 s tracking
+/// window; a different sign starts the streak over.
 struct SightingStreak {
-    static let length = 2
-    private var sightings: [Sighting] = []
+    let duration: TimeInterval
+    private var startedAt: TimeInterval?
+    /// The two most recent sightings, which the slow track reads.
+    private var recent: [Sighting] = []
 
-    /// Returns the streak's sightings, oldest first, once it is long enough.
+    init(duration: TimeInterval) {
+        self.duration = duration
+    }
+
+    /// Returns the two latest sightings, oldest first, once the sign has been held long enough.
     mutating func observe(_ box: SignBoundingBox?, in sample: CapturedFrame) -> [Sighting]? {
-        guard let box else {
-            sightings = []
+        let time = sample.timestamp
+        guard let box, box.nearCenter else {
+            if let last = recent.last, time - last.track.timestamp > 0.5 { reset() }
             return nil
         }
-        sightings.append(Sighting(frame: sample.frame, track: TrackedSign(box: box, timestamp: sample.timestamp)))
-        return sightings.count >= Self.length ? Array(sightings.suffix(Self.length)) : nil
+        if let last = recent.last, last.track.overlap(with: box, at: time) < 0.40 { reset() }
+        let start = startedAt ?? time
+        startedAt = start
+        recent = Array((recent + [Sighting(frame: sample.frame, track: TrackedSign(box: box, timestamp: time))]).suffix(2))
+        return recent.count == 2 && time - start >= duration ? recent : nil
+    }
+
+    private mutating func reset() {
+        startedAt = nil
+        recent = []
     }
 }
 
@@ -105,6 +140,8 @@ struct SignBatch {
         case speak(SpeechFeedback)
         case unreadableGate
         case wrongGate(Int)
+        /// A direction row for other gates: skipped without an announcement.
+        case otherGates
     }
     var observations: [Observation] = []
 
@@ -117,13 +154,17 @@ struct SignBatch {
         var arrow: ArrowDirection?
         switch query.label {
         case .gate:
-            guard case .gate(let number) = majority(observations.compactMap(\.reading)) else {
+            let reading = majority(observations.compactMap(\.reading))
+            switch reading {
+            case .gate(let number):
+                guard number == query.requestedGateID else { return .wrongGate(number) }
+            case .gateDirection(let gates, let direction):
+                guard let requested = query.requestedGateID, gates.contains(requested) else { return .otherGates }
+                arrow = direction
+            case .arrow, nil:
                 return .unreadableGate
             }
-            guard number == query.requestedGateID else {
-                return .wrongGate(number)
-            }
-            voters = observations.filter { $0.reading == .gate(number) }
+            voters = observations.filter { $0.reading == reading }
         case .restaurant, .washroom:
             voters = observations
             if case .arrow(let direction) = majority(observations.compactMap(\.reading)) { arrow = direction }

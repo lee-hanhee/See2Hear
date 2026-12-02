@@ -75,6 +75,12 @@
 			path = test_tts/round2/clips;
 			sourceTree = "<group>";
 		};
+		1A00000000000000000000A1 /* Printed Models */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			name = "Printed Models";
+			path = vision_experiments/printed/models/coreml;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -99,6 +105,7 @@
 				1500000000000000000000FF /* Vision Models */,
 				1800000000000000000000FF /* Vision Benchmark */,
 				8388F59E30BE4428002D404A /* clips */,
+				1A00000000000000000000A1 /* Printed Models */,
 			);
 			sourceTree = "<group>";
 		};
@@ -155,6 +162,7 @@
 			);
 			fileSystemSynchronizedGroups = (
 				140000000000000000000002 /* See2Hear */,
+				1A00000000000000000000A1 /* Printed Models */,
 			);
 			name = See2Hear;
 			packageProductDependencies = (
@@ -303,6 +311,7 @@
 		14000000000000000000000D /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = 6WKU7R88W4;
@@ -312,7 +321,6 @@
 				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "See2Hear uses on-device speech recognition to understand your sign request.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				MARKETING_VERSION = 0.1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = org.example.See2Hear;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -325,6 +333,7 @@
 		14000000000000000000000E /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = 6WKU7R88W4;
@@ -334,7 +343,6 @@
 				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "See2Hear uses on-device speech recognition to understand your sign request.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				MARKETING_VERSION = 0.1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = org.example.See2Hear;
 				PRODUCT_NAME = "$(TARGET_NAME)";

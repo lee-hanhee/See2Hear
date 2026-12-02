@@ -1,5 +1,5 @@
 {
- "description": "Signs on each page of printed_signs.pdf. Boxes are [x1, y1, x2, y2] as fractions of the page after `rotate` (degrees counter-clockwise) makes the sign upright. Each box covers what the detector should find: the whole gate screen, or the destination row for washroom and restaurant.",
+ "description": "Signs on each page of printed_signs.pdf. Boxes are [x1, y1, x2, y2] as fractions of the page after `rotate` (degrees counter-clockwise) makes the sign upright. Each box covers what the detector should find: the whole gate screen, or the destination row for washroom and restaurant. Gate direction rows carry \"gates\" (a range on the board, such as \"3-6\") and \"arrow\" instead of \"gate\"; the gate reader learns each row as its own class (see GATE_CLASSES in finetune.py).",
  "pages": [
   {
    "page": 1,
@@ -40,6 +40,28 @@
       0.7725
      ],
      "arrow": "left"
+    },
+    {
+     "category": "gate",
+     "box": [
+      0.1485,
+      0.222,
+      0.903,
+      0.4039
+     ],
+     "gates": "3-6",
+     "arrow": "left"
+    },
+    {
+     "category": "gate",
+     "box": [
+      0.1242,
+      0.3294,
+      0.9091,
+      0.5059
+     ],
+     "gates": "1-2",
+     "arrow": "right"
     }
    ]
   },

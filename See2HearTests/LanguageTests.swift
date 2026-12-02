@@ -15,6 +15,18 @@ struct LanguageTests {
         #expect(transcript.text == "I want to look for a restaurant")
     }
 
+    @Test("The greeting picked up by the microphone is not taken as speech")
+    @MainActor
+    func greetingEcho() {
+        var transcript = UtteranceTranscript(echo: SpeechInterface.greeting)
+        #expect(!transcript.update("Where do you want to go"))
+        #expect(transcript.text.isEmpty)
+        #expect(transcript.update("Where do you want to go washroom"))
+        #expect(transcript.text == "washroom")
+        #expect(transcript.update("I need gate 5"))
+        #expect(transcript.text == "I need gate 5")
+    }
+
     @Test("An empty final result preserves recognized words for the language model")
     func emptyFinalSpeechResult() {
         var transcript = UtteranceTranscript()
@@ -354,7 +366,7 @@ struct LanguageTests {
     func searchAnnouncements(label: SignLabel, gateID: Int?, destination: String) throws {
         let query = try #require(SignQuery(queryID: UUID(), label: label, requestedGateID: gateID))
         #expect(formatFeedback(SpeechFeedback(query: query, event: .searchStarted))
-            == "Confirmed. Let’s look for \(destination).")
+            == "I'll help you go to \(destination).")
         #expect(formatFeedback(SpeechFeedback(query: query, event: .stillSearching))
             == "Still looking for \(destination). Continue to move your phone slowly.")
     }

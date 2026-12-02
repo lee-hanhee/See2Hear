@@ -139,7 +139,8 @@ final class SpeechInterface: SpeechInterfacing {
 
         heardText = ""
         activity = .listening
-        let session = ListenSession(recognizer: recognizer, listeningHaptics: listeningHaptics) { text in
+        let session = ListenSession(recognizer: recognizer, listeningHaptics: listeningHaptics,
+                                    echo: Self.greeting) { text in
             Task { @MainActor [weak self] in self?.heardText = text }
         }
         activeListenSession = session
@@ -169,18 +170,20 @@ final class SpeechInterface: SpeechInterfacing {
         try await speakText(formatFeedback(feedback))
     }
 
-    static let greeting = "Where would you like to go? You can ask for a washroom, a restaurant, or a gate."
+    static let greeting = "Where do you want to go?"
 
     func greet() async throws {
         try await speakText(Self.greeting)
     }
 
+    /// New speech supersedes speech still playing. Listening may run alongside, and keeps its status.
     private func speakText(_ text: String) async throws {
-        activity = .speaking
-        defer { activity = .idle }
+        if activity == .idle { activity = .speaking }
+        defer { if activity == .speaking { activity = .idle } }
+        activeSpeakSession?.cancel()
         let session = SpeakSession()
         activeSpeakSession = session
-        defer { activeSpeakSession = nil }
+        defer { if activeSpeakSession === session { activeSpeakSession = nil } }
 
         try await withTaskCancellationHandler {
             try await session.speak(text, locale: locale)

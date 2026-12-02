@@ -31,4 +31,15 @@ protocol VisionModelInvoking: Sendable {
 enum SignReading: Equatable {
     case gate(Int)
     case arrow(ArrowDirection)
+    /// A direction-board row covering several gates, such as "Gates 3-6" with a left arrow.
+    case gateDirection(gates: ClosedRange<Int>, arrow: ArrowDirection)
+
+    /// Whether this reading answers a request for the gate: its own screen or a row that covers it.
+    func shows(gate number: Int) -> Bool {
+        switch self {
+        case .gate(let gate): gate == number
+        case .gateDirection(let gates, _): gates.contains(number)
+        case .arrow: false
+        }
+    }
 }
