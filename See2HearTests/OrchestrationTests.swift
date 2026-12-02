@@ -123,6 +123,16 @@ struct OrchestrationTests {
         #expect(rig.haptics.changes.last?.strength == .off)
     }
 
+    @Test("Start greets once before the first listen, and later rounds listen without a greeting")
+    func greetsOnStart() async throws {
+        let rig = try RoundFixture(label: .washroom)
+        rig.start()
+        defer { rig.coordinator.stop() }
+        try await until { rig.language.listenCount == 2 }
+        #expect(rig.language.greetsBeforeFirstListen == 1)
+        #expect(rig.language.greetCount == 1)
+    }
+
     @Test("An unsupported query aborts without guiding or speaking")
     func invalidQuery() async throws {
         let rig = try RoundFixture(label: .restaurant)
@@ -580,6 +590,9 @@ private final class LanguageFixture: SpeechInterfacing {
     private var playback: AsyncStream<Void>.Continuation?
     var playbackWasCancelled = false
     var listenCount = 0
+    var greetCount = 0
+    /// Greetings played before the session's first listen.
+    var greetsBeforeFirstListen: Int?
     var spoken: [SpeechFeedback] = []
     var spokeAt: ContinuousClock.Instant?
     var delayQuery = false
@@ -594,11 +607,16 @@ private final class LanguageFixture: SpeechInterfacing {
     init(query: SignQuery) { self.query = query }
 
     func listenForQuery() async throws -> SignQuery? {
+        if listenCount == 0 { greetsBeforeFirstListen = greetCount }
         listenCount += 1
         if delayQuery { await withCheckedContinuation { pendingQuery = $0 } }
         if listenCount == 1 { return invalidInput ? nil : query }
         try await Task.sleep(for: .seconds(60))
         return nil
+    }
+
+    func greet() async throws {
+        greetCount += 1
     }
 
     func releasePlayback() {

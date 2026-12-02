@@ -90,6 +90,7 @@ final class SearchCoordinator {
 
     private func runSession() async throws {
         try await camera.start()
+        try await speech.greet()
         while !Task.isCancelled {
             phase = .listening
             let round = Task { try await self.runRound() }

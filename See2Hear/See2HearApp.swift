@@ -114,7 +114,8 @@ private struct SearchView: View {
             ScanPreviewView(session: session, testVideo: mode == .test ? testVideo : nil, preview: coordinator.scanPreview,
                             detectionRate: coordinator.detectionRate)
                 .padding(12)
-                .opacity(coordinator.phase == .searching || coordinator.phase == .reading ? 1 : 0)
+                // Visible for the whole session, including while the app listens or speaks.
+                .opacity(canStart ? 0 : 1)
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
         }
