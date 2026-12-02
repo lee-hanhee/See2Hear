@@ -162,3 +162,32 @@ For Section 2 (User Interaction), both a **real airport photo mockup** (`png/use
 **Slide title:** Evaluation: Vision
 **Figure:** [SVG](svg/implementation/11_visual_eval.svg) · [PNG](png/implementation/11_visual_eval.png)
 **20-second script:** Next, we isolate reading and distance using annotated boxes. Gate reading covers digits five and six. Arrow reading pools restaurant and washroom examples, while distance estimation pools all three sign categories. We sum counts before calculating percentages, giving each example equal weight. Dashes indicate classes without actual examples.
+
+---
+
+## Section 5 — Evaluation & Discussion
+
+### 5.1 — See2Hear running live
+**Slide title:** See2Hear running live  
+**Figure:** [live demo (svg)](svg/evaluation/01_live_demo.svg) · [png](png/evaluation/01_live_demo.png) + [phone GIF](gif/evaluation/01_live_demo.gif) — title is embedded in this figure (leave the Google Slides title field empty); the SVG leaves the left panel empty — in Google Slides (10″ × 5.625″) place the GIF at x 1.25″, y 0.82″, size 2.57″ × 4.42″.  
+**20-second script:** On to evaluation. This is See2Hear running live in the airport, recorded straight from the phone's screen. As the passenger walks, the detector boxes washroom and restaurant signs about twenty-one times per second. Everything runs on the phone itself, with no internet. Next, we measure how accurate each subsystem actually is.
+
+### 5.2 — Comparing See2Hear with others
+**Slide title:** Comparing See2Hear with others  
+**Figure:** [app comparison (svg)](svg/evaluation/02_pugh_chart.svg) · [png](png/evaluation/02_pugh_chart.png) — title is embedded in this figure (leave the Google Slides title field empty). Feature checklist: a check means the app has the feature; sources are documented in `scripts/build_evaluation.py`. Approved exception to the 20-word cap (29 words).  
+**20-second script:** How does See2Hear compare with apps people already use? Seeing AI and Lookout work only partly offline and lack sign search and haptic guidance. Be My Eyes and Aira read any sign through human helpers, but need internet and a person on call. Only See2Hear checks every box, fully on-device.
+
+### 5.3 — Design trade-offs: specialized and small, by choice
+**Slide title:** Design trade-offs: specialized and small, by choice  
+**Figure:** [discussion (svg)](svg/evaluation/03_discussion.svg) · [png](png/evaluation/03_discussion.png)  
+**20-second script:** Building on that comparison, each advantage came from a deliberate design trade-off. We specialized in airport signs rather than any environment. We chose small on-device models, nine compact vision networks and a sub-billion-parameter language model, accepting some accuracy for real-time speed. And fixed speech templates trade flexibility for concise, grounded answers.
+
+### 5.4 — Next steps: faster, broader, and tested with users
+**Slide title:** Next steps: faster, broader, and tested with users  
+**Figure:** [future directions (svg)](svg/evaluation/04_future_directions.svg) · [png](png/evaluation/04_future_directions.png)  
+**20-second script:** Looking ahead, we see five directions. We have only measured speed on an iPhone 17 Pro, so we will benchmark newer and older devices. We would add exit, baggage, and security signs, port to Android, smart glasses, and Apple Watch, test camera and haptics integration, and run studies with blind travellers.
+
+### 5.5 — See2Hear picks up where assistance stops
+**Slide title:** See2Hear picks up where assistance stops  
+**Figure:** [conclusion (svg)](svg/evaluation/05_conclusion.svg) · [png](png/evaluation/05_conclusion.png)  
+**20-second script:** To conclude: airport assistance stops at the gate, and See2Hear picks up right there. With only a phone, it hears a spoken request, guides the camera with haptics, reads the sign, and speaks the answer, in real time, fully on-device, with no internet. Point. Feel. Hear. Thank you.

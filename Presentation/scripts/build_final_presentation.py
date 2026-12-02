@@ -7,6 +7,7 @@ Generates all 25 presentation SVGs + 31 standalone vector icons across:
   - Presentation/svg/user_interaction/photo/     (4 slides — real airport frames)
   - Presentation/svg/user_interaction/vector/    (4 slides — pure vector art)
   - Presentation/svg/implementation/             (8 slides — zoom-in / zoom-out)
+  - Presentation/svg/evaluation/                 (evaluation & discussion; GIFs in Presentation/gif/)
   - Presentation/svg/icons/                      (31 reusable standalone icons)
 
 Validates XML well-formedness, 1600x900 viewBox, embedded Lato CSS, embedded
@@ -28,6 +29,7 @@ from pathlib import Path
 
 import build_background
 import build_dataset
+import build_evaluation
 import build_implementation
 import build_interactions
 import build_user_interaction
@@ -35,8 +37,10 @@ from svg_kit import PNG_OUT, PRES_ROOT, SVG_OUT, export_standalone_icons
 
 SVG_NS = "{http://www.w3.org/2000/svg}"
 MAX_WORDS_MANAGED = 20
-MANAGED_SECTIONS = {"dataset", "interactions", "user_interaction", "implementation"}
+MANAGED_SECTIONS = {"dataset", "interactions", "user_interaction", "implementation", "evaluation"}
 COVER_SLIDES = {"00_title.svg"}
+# Per-slide word-limit exceptions (approved): the app comparison needs app names and feature labels.
+WORD_LIMIT_OVERRIDES = {"evaluation/02_pugh_chart.svg": 40}
 CHROME_BIN = Path("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
 
 
@@ -137,6 +141,7 @@ def main() -> None:
     paths.extend(build_interactions.build_all())
     paths.extend(build_user_interaction.build_all())
     paths.extend(build_implementation.build_all())
+    paths.extend(build_evaluation.build_all())
 
     print(f"Exported {len(icon_paths)} standalone icons to Presentation/svg/icons/")
     print(f"Generated {len(paths)} presentation SVGs:\n")
@@ -148,9 +153,10 @@ def main() -> None:
         section = path.relative_to(SVG_OUT).parts[0]
         kb = path.stat().st_size / 1024.0
         flags: list[str] = []
-        if section in MANAGED_SECTIONS and body_words > MAX_WORDS_MANAGED:
-            violations.append((rel, f"{body_words} body words (> {MAX_WORDS_MANAGED})"))
-            flags.append("[EXCEEDS 20-WORD BODY LIMIT]")
+        limit = WORD_LIMIT_OVERRIDES.get(path.relative_to(SVG_OUT).as_posix(), MAX_WORDS_MANAGED)
+        if section in MANAGED_SECTIONS and body_words > limit:
+            violations.append((rel, f"{body_words} body words (> {limit})"))
+            flags.append(f"[EXCEEDS {limit}-WORD BODY LIMIT]")
         if path.name not in COVER_SLIDES and not embedded_title:
             violations.append((rel, "missing embedded slide title"))
             flags.append("[MISSING TITLE]")
