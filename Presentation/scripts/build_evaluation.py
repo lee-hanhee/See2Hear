@@ -86,32 +86,30 @@ def build_01_live_demo() -> Path:
 
 
 # ----------------------------------------------------------------------
-# 02 — Feature checklist: See2Hear vs. current assistive apps
+# 02 — App comparison: See2Hear vs. current assistive apps (4 criteria)
 # ----------------------------------------------------------------------
 
 PUGH_TITLE = "Evaluation: App Comparison"
 
-# True = the app provides the feature (See2Hear has all of them).
+# True = the app meets the criterion (See2Hear checks all four).
 # Evidence (checked Dec 2026):
-#   Seeing AI — Short Text runs on-device; scene/AI descriptions need the cloud;
-#     World channel spatial audio needs LiDAR and tracks objects, not signs; no spoken request or haptic guidance.
-#   Lookout (Android) — Text mode works in airplane mode, other modes are not documented as offline;
-#     Find mode gives direction + distance for a preset object list (not signs); Image Q&A by voice;
-#     haptics only confirm actions.
-#   Be My Eyes — volunteers over live video, Be My AI via OpenAI; both need internet.
-#   Aira — trained human visual interpreters over live video (free at partner airports) who read
-#     signs/displays and guide to gates; needs internet and a human on the call.
+#   See2Hear — Specialized for airport signs (Accuracy); 20+ FPS live sweep + haptics (Responsiveness);
+#     no subscription or cloud fees (Cost); 100% offline/on-device (On-Device).
+#   Seeing AI (Microsoft) — Real-time Short Text OCR (Responsiveness) and 100% free (Cost); generic OCR
+#     lacks distant airport sign search & arrow/distance (no Accuracy check); Scene/AI needs cloud (no On-Device).
+#   Lookout (Google, Android) — Real-time Text mode (Responsiveness) and 100% free (Cost); Find mode covers
+#     preset household objects, not airport signs (no Accuracy check); Images Q&A needs cloud (no On-Device).
+#   Be My Eyes — Live human volunteers + Be My AI read airport signs (Accuracy) and free for blind users (Cost);
+#     call-connect / cloud round-trip latency (no Responsiveness); internet required (no On-Device).
+#   Aira Explorer — Trained human Visual Interpreters read airport signs (Accuracy); live call latency (no
+#     Responsiveness); paid subscription ~$26/mo+ outside partner airports like YKF (no Cost); internet required (no On-Device).
 PUGH_APPS = ["See2Hear", "Seeing AI", "Lookout", "Be My Eyes", "Aira"]
 PUGH_ROWS: list[tuple[str, str, list[bool]]] = [
-    # icon, label, has-feature for [Seeing AI, Lookout, Be My Eyes, Aira]
-    ("wifi_off", "Works offline", [False, False, False, False]),
-    ("brain", "Autonomous", [True, True, False, False]),
-    ("gate", "Finds airport signs", [False, False, True, True]),
-    ("distance", "Distance & direction", [False, False, True, True]),
-    ("vibrate", "Haptic guidance", [False, False, False, False]),
-    ("mic", "Voice query", [False, True, True, True]),
-    ("bolt", "Low latency", [True, True, False, False]),
-    ("phone", "No extra hardware", [True, True, True, True]),
+    # icon, label, checks for [Seeing AI, Lookout, Be My Eyes, Aira] (See2Hear checks all 4)
+    ("target", "Accuracy", [False, False, True, True]),
+    ("bolt", "Responsiveness", [True, True, False, False]),
+    ("dollar", "Cost", [True, True, True, False]),
+    ("wifi_off", "On-Device", [False, False, False, False]),
 ]
 
 
@@ -119,24 +117,24 @@ def build_02_pugh_chart() -> Path:
     c = SvgCanvas(
         title=PUGH_TITLE,
         aria_label=(
-            f"{PUGH_TITLE}. Feature checklist: See2Hear checks all eight features (works offline, autonomous, "
-            "finds airport signs, distance and direction, haptic guidance, voice query, low latency, no extra "
-            "hardware); Seeing AI, Lookout, Be My Eyes and Aira each check only some."
+            f"{PUGH_TITLE}. Binary comparison across four criteria — Accuracy, Responsiveness, Cost, and "
+            "On-Device — comparing See2Hear against Seeing AI, Lookout, Be My Eyes, and Aira. Only See2Hear "
+            "checks all four."
         ),
     )
     c.mint_panel(PANEL_X, TOP, PANEL_W, BOTTOM - TOP, rx=28)
 
-    label_x = 80
+    label_x = 84
     col_x0, col_w, col_gap = 470, 200, 13
     col_cx = [col_x0 + i * (col_w + col_gap) + col_w / 2 for i in range(len(PUGH_APPS))]
-    head_y, head_h = TOP + 22, 80
-    row_y0 = head_y + head_h + 14
-    row_h = (BOTTOM - 22 - row_y0) / len(PUGH_ROWS)
+    head_y, head_h = TOP + 26, 82
+    row_y0 = head_y + head_h + 22
+    row_h = (BOTTOM - 26 - row_y0) / len(PUGH_ROWS)
 
-    # Zebra strips behind feature rows
+    # Zebra strips behind criterion rows
     for i in range(len(PUGH_ROWS)):
         if i % 2 == 0:
-            c.rect(72, row_y0 + i * row_h + 4, 1456, row_h - 8, fill=WHITE, rx=14)
+            c.rect(72, row_y0 + i * row_h + 8, 1456, row_h - 16, fill=WHITE, rx=18)
 
     # Headers (same style for every app)
     for i, (name, cx) in enumerate(zip(PUGH_APPS, col_cx)):
@@ -146,18 +144,18 @@ def build_02_pugh_chart() -> Path:
 
     # See2Hear column: orange outline only, so it stays part of the comparison
     pad = 6
-    c.rect(col_x0 - pad, head_y - pad, col_w + 2 * pad, BOTTOM - 16 - head_y + 2 * pad,
+    c.rect(col_x0 - pad, head_y - pad, col_w + 2 * pad, BOTTOM - 20 - head_y + 2 * pad,
            fill="none", stroke=ORANGE, stroke_w=3.2, rx=20)
 
-    # Feature rows: check where the app has the feature, blank where it does not
+    # Criterion rows: check where the app meets the criterion, blank where it does not
     for r, (icon_name, label, has) in enumerate(PUGH_ROWS):
         cy = row_y0 + r * row_h + row_h / 2
-        c.icon_badge(label_x + 28, cy, 22, icon_name, fill=TEAL, icon_scale=0.78)
-        c.text(label_x + 64, cy + 8, label, size=24, weight=700, color=NAVY, anchor="start")
-        c.icon_badge(col_cx[0], cy, 21, "check", fill=ORANGE, icon_scale=0.78)
+        c.icon_badge(label_x + 30, cy, 26, icon_name, fill=TEAL, icon_scale=0.92)
+        c.text(label_x + 74, cy + 9, label, size=27, weight=700, color=NAVY, anchor="start")
+        c.icon_badge(col_cx[0], cy, 26, "check", fill=ORANGE, icon_scale=0.96)
         for cx, ok in zip(col_cx[1:], has):
             if ok:
-                c.icon_badge(cx, cy, 21, "check", fill=TEAL, icon_scale=0.78)
+                c.icon_badge(cx, cy, 26, "check", fill=TEAL, icon_scale=0.96)
 
     return c.save(OUT_DIR / "02_pugh_chart.svg")
 

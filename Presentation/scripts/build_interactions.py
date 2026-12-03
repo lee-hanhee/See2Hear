@@ -29,7 +29,7 @@ def build_01_system_architecture() -> Path:
         fit_below_title=True,
         aria_label=(
             "See2Hear system architecture: Voice and Camera feed Language (Parser and Qwen2.5-1.5B), "
-            "Vision (9 Core ML models), and central Orchestration on-device, which triggers TTS and "
+            "Vision (3 model families), and central Orchestration on-device, which triggers TTS and "
             "Off/Guide/High haptics completely offline."
         ),
     )
@@ -51,12 +51,12 @@ def build_01_system_architecture() -> Path:
     c.text(466, 258, "Language", size=27, weight=700, color=WHITE, anchor="middle")
     c.text(466, 294, "Parser + Qwen2.5-1.5B", size=18.5, weight=400, color=MUTED_ON_DARK, anchor="middle")
 
-    # Vision: 9 Core ML
+    # Vision: 3 model families
     c.rect(314, 358, 296, 188, fill=NAVY, rx=18)
     c.add(f'<path d="M323 358 A9 9 0 0 0 314 367 V537 A9 9 0 0 0 323 546 Z" fill="{ORANGE}"/>')
     c.icon_badge(466, 414, 28, "eye", fill=ORANGE)
     c.text(466, 476, "Vision", size=27, weight=700, color=WHITE, anchor="middle")
-    c.text(466, 512, "9 Core ML", size=19.5, weight=400, color=MUTED_ON_DARK, anchor="middle")
+    c.text(466, 512, "3 model families", size=19.5, weight=400, color=MUTED_ON_DARK, anchor="middle")
 
     # Central Orchestration hub with icon-only action strips
     ox, oy, ow, oh = 766, 114, 292, 598

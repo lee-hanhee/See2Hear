@@ -352,32 +352,37 @@ def build_03_language_understanding() -> Path:
     # Bottom Multi-Turn Dialogue Strip
     c.rect(55, 574, 1490, 270, fill=ORANGE_SOFT, stroke=ORANGE_BORDER, stroke_w=1.8, rx=28)
 
-    # 1. User
-    c.white_card(106, 636, 300, 148, stroke=TEAL, stroke_w=2.4, rx=20)
-    c.icon_badge(164, 710, 26, "mic", fill=TEAL, icon_scale=0.95)
-    c.text(210, 720, "“My gate”", size=29, weight=700, color=NAVY, anchor="start")
+    # 1. User: "I'm looking for gate [inaudible]"
+    c.white_card(96, 636, 430, 148, stroke=TEAL, stroke_w=2.4, rx=20)
+    c.icon_badge(148, 710, 26, "mic", fill=TEAL, icon_scale=0.95)
+    c.text(194, 700, "“I’m looking for", size=25, weight=700, color=NAVY, anchor="start")
+    c.add(
+        f'<text x="194" y="734" font-family="Lato, sans-serif" font-size="25" font-weight="700" '
+        f'fill="{NAVY}" text-anchor="start">gate '
+        f'<tspan fill="{SLATE}" font-weight="400">[inaudible]</tspan>”</text>'
+    )
 
-    c.polyline_arrow([(406, 710), (464, 710)], color=ORANGE, stroke_w=3.4)
+    c.polyline_arrow([(526, 710), (576, 710)], color=ORANGE, stroke_w=3.4)
 
-    # 2. See2Hear
-    c.white_card(468, 636, 326, 148, stroke=ORANGE, stroke_w=2.6, rx=20)
-    c.icon_badge(526, 710, 26, "speaker", fill=ORANGE, icon_scale=0.95)
-    c.text(572, 720, "“Which?”", size=29, weight=700, color=NAVY, anchor="start")
+    # 2. See2Hear: "Which gate?"
+    c.white_card(580, 636, 320, 148, stroke=ORANGE, stroke_w=2.6, rx=20)
+    c.icon_badge(632, 710, 26, "speaker", fill=ORANGE, icon_scale=0.95)
+    c.text(676, 719, "“Which gate?”", size=27, weight=700, color=NAVY, anchor="start")
 
-    c.polyline_arrow([(794, 710), (852, 710)], color=ORANGE, stroke_w=3.4)
+    c.polyline_arrow([(900, 710), (950, 710)], color=ORANGE, stroke_w=3.4)
 
-    # 3. User
-    c.white_card(856, 636, 224, 148, stroke=TEAL, stroke_w=2.4, rx=20)
-    c.icon_badge(916, 710, 26, "mic", fill=TEAL, icon_scale=0.95)
-    c.text(972, 721, "“5”", size=34, weight=700, color=NAVY, anchor="start")
+    # 3. User: "5"
+    c.white_card(954, 636, 186, 148, stroke=TEAL, stroke_w=2.4, rx=20)
+    c.icon_badge(1006, 710, 26, "mic", fill=TEAL, icon_scale=0.95)
+    c.text(1054, 721, "“5”", size=32, weight=700, color=NAVY, anchor="start")
 
-    c.polyline_arrow([(1080, 710), (1142, 710)], color=TEAL, stroke_w=3.6)
+    c.polyline_arrow([(1140, 710), (1192, 710)], color=TEAL, stroke_w=3.6)
 
     # 4. Confirmed Gate 5
-    c.rect(1146, 636, 348, 148, fill=NAVY, rx=20)
-    c.add(f'<path d="M1156 636 A10 10 0 0 0 1146 646 V774 A10 10 0 0 0 1156 784 Z" fill="{TEAL}"/>')
-    c.icon_badge(1224, 710, 28, "check", fill=TEAL, icon_scale=1.0)
-    c.text(1278, 722, "Gate 5", size=36, weight=700, color=WHITE, anchor="start")
+    c.rect(1196, 636, 308, 148, fill=NAVY, rx=20)
+    c.add(f'<path d="M1206 636 A10 10 0 0 0 1196 646 V774 A10 10 0 0 0 1206 784 Z" fill="{TEAL}"/>')
+    c.icon_badge(1260, 710, 27, "check", fill=TEAL, icon_scale=1.0)
+    c.text(1310, 721, "Gate 5", size=34, weight=700, color=WHITE, anchor="start")
 
     return c.save(OUT_DIR / "03_language_understanding.svg")
 

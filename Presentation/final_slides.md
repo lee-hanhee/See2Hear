@@ -189,8 +189,8 @@ For Section 2 (User Interaction), both a **real airport photo mockup** (`png/use
 
 ### 5.4 — Evaluation: App Comparison
 **Slide title:** Evaluation: App Comparison  
-**Figure:** [app comparison (svg)](svg/evaluation/02_pugh_chart.svg) · [png](png/evaluation/02_pugh_chart.png) — title is embedded in this figure (leave the Google Slides title field empty). Feature checklist: a check means the app has the feature; sources are documented in `scripts/build_evaluation.py`. Approved exception to the 20-word cap (29 words).  
-**20-second script:** Against four popular assistive apps, only See2Hear checks every box. Seeing AI and Lookout work only partly offline and lack sign search and haptic guidance. Be My Eyes and Aira read any sign through human helpers, but need internet and a person on call. See2Hear does it all on-device.
+**Figure:** [app comparison (svg)](svg/evaluation/02_pugh_chart.svg) · [png](png/evaluation/02_pugh_chart.png) — title is embedded in this figure (leave the Google Slides title field empty). Binary checklist across Accuracy, Responsiveness, Cost, and On-Device; sources are documented in `scripts/build_evaluation.py`.  
+**20-second script:** Comparing See2Hear across accuracy, responsiveness, cost, and on-device execution highlights clear trade-offs. Seeing AI and Lookout are free and partly offline, but struggle on distant airport signs. Be My Eyes and Aira achieve human-level accuracy, yet require internet—and Aira charges outside partner airports. Only See2Hear runs fast, free, and fully on-device.
 
 ### 5.5 — Discussion: Trade-Offs
 **Slide title:** Discussion: Trade-Offs  
