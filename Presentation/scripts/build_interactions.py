@@ -28,7 +28,7 @@ def build_01_system_architecture() -> Path:
         title="System Architecture",
         fit_below_title=True,
         aria_label=(
-            "See2Hear system architecture: Voice and Camera feed Language (Parser and Qwen2.5-1.5B), "
+            "See2Hear system architecture: Voice and Camera feed Language (Parser and Qwen3-0.6B), "
             "Vision (3 model families), and central Orchestration on-device, which triggers TTS and "
             "Off/Guide/High haptics completely offline."
         ),
@@ -44,12 +44,12 @@ def build_01_system_architecture() -> Path:
     c.icon("camera", 164, 616, color=TEAL, scale=1.65, stroke_w=2.8)
 
     # Middle-left subsystem cards
-    # Language (Input): Parser + Qwen2.5-1.5B
+    # Language (Input): Parser + Qwen3-0.6B
     c.rect(314, 140, 296, 188, fill=NAVY, rx=18)
     c.add(f'<path d="M323 140 A9 9 0 0 0 314 149 V319 A9 9 0 0 0 323 328 Z" fill="{ORANGE}"/>')
     c.icon_badge(466, 196, 28, "mic", fill=ORANGE)
     c.text(466, 258, "Language", size=27, weight=700, color=WHITE, anchor="middle")
-    c.text(466, 294, "Parser + Qwen2.5-1.5B", size=18.5, weight=400, color=MUTED_ON_DARK, anchor="middle")
+    c.text(466, 294, "Parser + Qwen3-0.6B", size=18.5, weight=400, color=MUTED_ON_DARK, anchor="middle")
 
     # Vision: 3 model families
     c.rect(314, 358, 296, 188, fill=NAVY, rx=18)
@@ -122,7 +122,7 @@ def build_02_fast_slow_loop() -> Path:
         fit_below_title=True,
         aria_label=(
             "Orchestration separates a fast YOLO11n search loop with Guiding haptics from a slow "
-            "parallel pass triggered after 2 sightings: a 2-second High haptic pulse and 2/2 agreement read."
+            "parallel pass triggered after 1s centered: a 2-second High haptic pulse and 2/2 agreement read."
         ),
     )
 
@@ -161,12 +161,12 @@ def build_02_fast_slow_loop() -> Path:
     )
 
     # ------------------------------------------------------------------
-    # Middle Bridge: 2 Sightings (synced to SightingStreak.length = 2)
+    # Middle Bridge: 1s Centered (synced to SearchCoordinator.confirmationDuration = 1)
     # ------------------------------------------------------------------
     c.polyline_arrow([(800, 358), (800, 404)], color=ORANGE, stroke_w=4.0)
     c.rect(632, 408, 336, 68, fill=NAVY, stroke=ORANGE, stroke_w=3.2, rx=34)
     c.icon_badge(678, 442, 23, "target", fill=ORANGE, icon_scale=0.85)
-    c.text(822, 451, "2 Sightings", size=26, weight=700, color=WHITE, anchor="middle")
+    c.text(822, 451, "1s Centered", size=26, weight=700, color=WHITE, anchor="middle")
     c.polyline_arrow([(800, 476), (800, 518)], color=ORANGE, stroke_w=4.0)
 
     # ------------------------------------------------------------------
