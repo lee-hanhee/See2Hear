@@ -87,7 +87,7 @@ For Section 2 (User Interaction), both a **real airport photo mockup** (`png/use
 **Slide title:** Step 4: Spoken Feedback  
 **Figure (Photo UI variant):** [user feedback photo (svg)](svg/user_interaction/photo/04_user_feedback.svg) · [png](png/user_interaction/photo/04_user_feedback.png)  
 **Figure (Pure vector variant):** [user feedback vector (svg)](svg/user_interaction/vector/04_user_feedback.svg) · [png](png/user_interaction/vector/04_user_feedback.png)  
-**20-second script:** Once Vision finishes reading, Haptics turns off immediately and Language speaks the verified answer: “Restaurant sign is within five meters, follow the arrow to the left.” Notice the map on the right—only Orchestration and Language are active, delivering clear eyes-free guidance before waiting for the next request.
+**20-second script:** Once Vision finishes reading, Haptics turns off immediately and Language speaks the verified answer: “Restaurant sign is less than five meters away. Follow the arrow to the left.” Notice the map on the right—only Orchestration and Language are active, delivering clear eyes-free guidance before waiting for the next request.
 
 ---
 
@@ -109,7 +109,7 @@ For Section 2 (User Interaction), both a **real airport photo mockup** (`png/use
 ### 3.3 — Language Subsystem (Query Understanding)
 **Slide title:** Language Subsystem  
 **Figure:** [language understanding (svg)](svg/implementation/03_language_understanding.svg) · [png](png/implementation/03_language_understanding.png)  
-**20-second script:** Moving to Language. Apple’s on-device speech recognizer listens with an adaptive pause—short when a request sounds complete, longer when waiting for a gate number. A fast rule-based parser handles clear requests immediately, while ambiguous phrasing falls back to on-device Qwen2.5-1.5B, which asks short follow-up questions before starting a search.
+**20-second script:** Moving to Language. Apple’s on-device speech recognizer listens with an adaptive pause—short when a request sounds complete, longer when waiting for a gate number. A fast rule-based parser handles clear requests immediately, while ambiguous phrasing falls back to on-device Qwen3-0.6B, which asks short follow-up questions before starting a search.
 
 ### 3.4 — Language Subsystem (Spoken Feedback)
 **Slide title:** Language Subsystem  
@@ -119,7 +119,7 @@ For Section 2 (User Interaction), both a **real airport photo mockup** (`png/use
 ### 3.5 — Haptic Subsystem
 **Slide title:** Haptic Subsystem  
 **Figure:** [haptic design (svg)](svg/implementation/05_haptic_design.svg) · [png](png/implementation/05_haptic_design.png)  
-**20-second script:** Next, Haptics bridges the eyes-free aiming gap without cluttering audio. Using Apple Core Haptics, one continuous four-hundred-millisecond looping pulse updates intensity and sharpness with zero restart lag. Vibration stays off over empty space, ramps smoothly from ten to seventy-five percent as a sign centers, and locks at one hundred percent.
+**20-second script:** Next, Haptics bridges the eyes-free aiming gap without cluttering audio. Using Apple Core Haptics, one continuous thirty-second looping buzz updates intensity and sharpness with zero restart lag. Vibration stays off over empty space, ramps smoothly from three to seventy-five percent as a sign centers, and locks at one hundred percent.
 
 ### 3.6 — Orchestration Subsystem
 **Slide title:** Orchestration Subsystem  
@@ -139,7 +139,7 @@ For Section 2 (User Interaction), both a **real airport photo mockup** (`png/use
 ### 3.9 — Subsystem Comparison
 **Slide title:** Subsystem Comparison  
 **Figure:** [subsystem comparison (svg)](svg/implementation/08_subsystem_comparison.svg) · [png](png/implementation/08_subsystem_comparison.png)  
-**20-second script:** Zooming back out across all four modules, See2Hear adapts Approach One beyond existing task-specific apps like Seeing AI, Lookout, Find My Things, and Sullivan Plus. We replace generic OCR with nine airport sign-and-distance models, rigid menus with fast parsing plus Qwen2.5-1.5B, basic buzzes with closeness-ramped haptics, and two-frame agreement.
+**20-second script:** Zooming back out across all four modules, See2Hear adapts Approach One beyond existing task-specific apps like Seeing AI, Lookout, Find My Things, and Sullivan Plus. We replace generic OCR with nine airport sign-and-distance models, rigid menus with fast parsing plus Qwen3-0.6B, basic buzzes with closeness-ramped haptics, and two-frame agreement.
 
 ---
 
@@ -195,7 +195,7 @@ For Section 2 (User Interaction), both a **real airport photo mockup** (`png/use
 ### 5.5 — Discussion: Trade-Offs
 **Slide title:** Discussion: Trade-Offs  
 **Figure:** [discussion (svg)](svg/evaluation/03_discussion.svg) · [png](png/evaluation/03_discussion.png)  
-**20-second script:** Building on that comparison, each advantage came from a deliberate design trade-off. We specialized in airport signs rather than any environment. We chose small on-device models, nine compact vision networks and a 1.5-billion-parameter language model, accepting some accuracy for real-time speed. And fixed speech templates trade flexibility for concise, grounded answers.
+**20-second script:** Building on that comparison, each advantage came from a deliberate design trade-off. We specialized in airport signs rather than any environment. We chose small on-device models, nine compact vision networks and a 0.6-billion-parameter language model, accepting some accuracy for real-time speed. And fixed speech templates trade flexibility for concise, grounded answers.
 
 ### 5.6 — Discussion: Future Directions
 **Slide title:** Discussion: Future Directions  

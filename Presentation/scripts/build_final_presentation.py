@@ -48,7 +48,7 @@ CHROME_BIN = Path("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 def count_words(text: str) -> int:
     """Count whitespace-separated tokens containing at least one alphanumeric character.
 
-    Treats hyphenated/range/version tokens (e.g. 'Qwen2.5-1.5B', '5–15', '1–6', '>15m')
+    Treats hyphenated/range/version tokens (e.g. 'Qwen3-0.6B', '5–15', '1–6', '>15m')
     as 1 word while ignoring standalone symbols like '·', '←', '↑', '→', '+', '—', '/'.
     """
     return sum(1 for tok in text.split() if re.search(r"[A-Za-z0-9]", tok))

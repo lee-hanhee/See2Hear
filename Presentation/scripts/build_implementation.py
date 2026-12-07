@@ -279,7 +279,7 @@ def build_02_vision_distance_and_reading() -> Path:
 
 
 # ----------------------------------------------------------------------
-# 03 — LANGUAGE (1/2): STT -> Fast Parser + Qwen2.5-1.5B + Multi-Turn
+# 03 — LANGUAGE (1/2): STT -> Fast Parser + Qwen3-0.6B + Multi-Turn
 # ----------------------------------------------------------------------
 
 
@@ -288,7 +288,7 @@ def build_03_language_understanding() -> Path:
         title="Language Subsystem",
         aria_label=(
             "On-device STT routes through a fast rule-based Parser before falling back to "
-            "Qwen2.5-1.5B (4-bit MLX), either outputting a validated request or clarifying via multi-turn dialogue."
+            "Qwen3-0.6B (4-bit MLX), either outputting a validated request or clarifying via multi-turn dialogue."
         ),
     )
     c.draw_zoom_breadcrumb(["language"])
@@ -301,7 +301,7 @@ def build_03_language_understanding() -> Path:
     c.icon_badge(170, 297, 30, "mic", fill=TEAL, icon_scale=1.1)
     c.text(218, 307, "STT", size=30, weight=700, color=NAVY, anchor="start")
 
-    # Split to Upper Fast-Path Parser vs Lower Qwen2.5-1.5B
+    # Split to Upper Fast-Path Parser vs Lower Qwen3-0.6B
     c.polyline_arrow([(316, 266), (392, 266), (392, 198), (470, 198)], color=TEAL, stroke_w=3.4, radius=14)
     c.polyline_arrow([(316, 326), (392, 326), (392, 356), (470, 356)], color=NAVY, stroke_w=3.4, radius=14)
 
@@ -310,13 +310,13 @@ def build_03_language_understanding() -> Path:
     c.icon_badge(536, 198, 28, "bolt", fill=TEAL, icon_scale=1.05)
     c.text(588, 208, "Fast Parser", size=28, weight=700, color=NAVY, anchor="start")
 
-    # Fallback Qwen2.5-1.5B card
+    # Fallback Qwen3-0.6B card
     c.dark_card(
         474,
         282,
         412,
         148,
-        title="Qwen2.5-1.5B",
+        title="Qwen3-0.6B",
         subtitle="4-bit MLX",
         accent=ORANGE,
         title_size=32,
@@ -364,10 +364,11 @@ def build_03_language_understanding() -> Path:
 
     c.polyline_arrow([(526, 710), (576, 710)], color=ORANGE, stroke_w=3.4)
 
-    # 2. See2Hear: "Which gate?"
+    # 2. See2Hear: "Which gate number?"
     c.white_card(580, 636, 320, 148, stroke=ORANGE, stroke_w=2.6, rx=20)
     c.icon_badge(632, 710, 26, "speaker", fill=ORANGE, icon_scale=0.95)
-    c.text(676, 719, "“Which gate?”", size=27, weight=700, color=NAVY, anchor="start")
+    c.text(676, 700, "“Which gate", size=26, weight=700, color=NAVY, anchor="start")
+    c.text(676, 734, "number?”", size=26, weight=700, color=NAVY, anchor="start")
 
     c.polyline_arrow([(900, 710), (950, 710)], color=ORANGE, stroke_w=3.4)
 
@@ -453,7 +454,7 @@ def build_04_language_feedback() -> Path:
 
 
 # ----------------------------------------------------------------------
-# 05 — HAPTIC (1/1): Continuous Closeness Ramp (10% -> 75%) + High 100%
+# 05 — HAPTIC (1/1): Continuous Closeness Ramp (3% -> 75%) + High 100%
 # ----------------------------------------------------------------------
 
 
@@ -461,17 +462,17 @@ def build_05_haptic_design() -> Path:
     c = SvgCanvas(
         title="Haptic Subsystem",
         aria_label=(
-            "Apple Core Haptics runs a continuous 400 millisecond looping pulse that dynamically "
-            "ramps from Off, through Guiding (10 to 75 percent intensity as the sign nears center), "
-            "to High (100 percent for 2 seconds)."
+            "Apple Core Haptics runs a continuous 30 second looping buzz (with a 50 ms silent lead-in) "
+            "that dynamically ramps from Off, through Guiding (3 to 75 percent intensity and 0.30 to 0.60 "
+            "sharpness as the sign nears center), to High (100 percent intensity and 0.90 sharpness for 2 seconds)."
         ),
     )
     c.draw_zoom_breadcrumb(["haptic"])
 
-    # Top Panel: OFF -> GUIDING (10–75% ramp) -> HIGH (100%)
+    # Top Panel: OFF -> GUIDING (3–75% ramp) -> HIGH (100%)
     c.mint_panel(55, 112, 1490, 232, rx=26)
     c.text(104, 156, "Core Haptics", size=22, weight=700, color=TEAL, anchor="start")
-    c.pill(1414, 148, 150, 38, "400 ms", fill=WHITE, stroke=TEAL, text_color=NAVY, size=18)
+    c.pill(1414, 148, 150, 38, "30 s loop", fill=WHITE, stroke=TEAL, text_color=NAVY, size=18)
 
     base_y = 296
     c.line(104, base_y, 1496, base_y, stroke=DIVIDER, stroke_w=2.2)
@@ -480,12 +481,12 @@ def build_05_haptic_design() -> Path:
     c.line(120, base_y, 370, base_y, stroke=DIM_TEXT, stroke_w=5.0)
     c.text(245, 256, "OFF", size=20, weight=700, color=DIM_TEXT, anchor="middle")
 
-    # Phase 2: GUIDING — 3 ascending Teal bars (10% -> 40% -> 75% closeness ramp!)
+    # Phase 2: GUIDING — 3 ascending Teal bars (3% -> 39% -> 75% closeness ramp!)
     c.rect(424, base_y - 96, 468, 96, fill=TEAL, rx=12, opacity=0.10)
     ramp_bars = [(452, 22, 0.55), (610, 50, 0.78), (768, 82, 1.0)]
     for bx, bh, op in ramp_bars:
         c.rect(bx, base_y - bh, 94, bh, fill=TEAL, rx=8, opacity=op)
-    c.text(658, 186, "GUIDING  10–75%", size=20, weight=700, color=TEAL, anchor="middle")
+    c.text(658, 186, "GUIDING  3–75%", size=20, weight=700, color=TEAL, anchor="middle")
 
     # Phase 3: HIGH (100%)
     c.rect(960, base_y - 108, 452, 108, fill=ORANGE, rx=12, opacity=0.10)

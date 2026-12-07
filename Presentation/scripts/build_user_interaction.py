@@ -312,7 +312,7 @@ def build_02_user_sweep(variant: str) -> Path:
     c.white_card(668, 466, 268, 148, stroke=TEAL, stroke_w=2.4, rx=18, shadow=True)
     c.icon_badge(724, 530, 26, "vibrate", fill=TEAL, icon_scale=0.92)
     c.text(768, 532, "Guiding", size=25, weight=700, color=TEAL, anchor="start")
-    # 3 ascending mini-bars visualizing closeness ramp (10% -> 75%)
+    # 3 ascending mini-bars visualizing closeness ramp (3% -> 75%)
     for i, bh_bar in enumerate([12, 22, 34]):
         c.rect(770 + i * 24, 588 - bh_bar, 16, bh_bar, fill=TEAL, rx=4, opacity=0.45 + i * 0.27)
 
@@ -414,7 +414,7 @@ def build_04_user_feedback(variant: str) -> Path:
         title="Step 4: Spoken Feedback",
         aria_label=(
             "Step 4 User Feedback: Haptics turns off and Language speaks: "
-            "Restaurant sign is within 5 meters, follow the arrow to the left."
+            "Restaurant sign is less than 5 meters away. Follow the arrow to the left."
         ),
     )
     c.draw_step_bar(4)
@@ -451,8 +451,8 @@ def build_04_user_feedback(variant: str) -> Path:
 
         c.white_card(115, 494, 800, 234, stroke=ORANGE, stroke_w=2.8, rx=24, shadow=True)
         c.icon_badge(194, 611, 36, "speaker", fill=ORANGE, icon_scale=1.2)
-        c.text(260, 596, "“Restaurant sign is within 5 meters,", size=31, weight=700, color=NAVY, anchor="start")
-        c.text(260, 646, "follow the arrow to the left.”", size=31, weight=700, color=NAVY, anchor="start")
+        c.text(260, 596, "“Restaurant sign is less than 5 meters away.", size=28, weight=700, color=NAVY, anchor="start")
+        c.text(260, 646, "Follow the arrow to the left.”", size=28, weight=700, color=NAVY, anchor="start")
 
     else:
         draw_person_silhouette(c, 315, 765, facing="left", scale=1.18)
@@ -472,9 +472,9 @@ def build_04_user_feedback(variant: str) -> Path:
         # Single Slide-8-style spoken quote card on right
         c.white_card(452, 304, 480, 324, stroke=ORANGE, stroke_w=2.8, rx=24, shadow=True)
         c.icon_badge(692, 378, 36, "speaker", fill=ORANGE, icon_scale=1.2)
-        c.text(692, 468, "“Restaurant sign is", size=30, weight=700, color=NAVY, anchor="middle")
-        c.text(692, 514, "within 5 meters, follow", size=30, weight=700, color=NAVY, anchor="middle")
-        c.text(692, 560, "the arrow to the left.”", size=30, weight=700, color=NAVY, anchor="middle")
+        c.text(692, 468, "“Restaurant sign is", size=28, weight=700, color=NAVY, anchor="middle")
+        c.text(692, 514, "less than 5 meters away.", size=28, weight=700, color=NAVY, anchor="middle")
+        c.text(692, 560, "Follow the arrow to the left.”", size=28, weight=700, color=NAVY, anchor="middle")
 
     c.draw_subsystem_minimap(
         active_nodes=["orchestration", "language"],
