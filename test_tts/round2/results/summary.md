@@ -1,11 +1,13 @@
 # Round 2 spoken-query results
 
+> **Model-version note:** These results were recorded against an earlier app build running **`mlx-community/Qwen2.5-1.5B-Instruct-4bit`**. The current app ships **`mlx-community/Qwen3-0.6B-4bit`** with thinking disabled (`See2Hear/Language/SpeechInterface.swift`). Treat these numbers as a historical Round 2 benchmark until re-run on `Qwen3-0.6B-4bit` (note that `See2HearTests/SpokenQueryClipTests.swift` will also need `additionalContext: ["enable_thinking": false]` added to its `ChatSession` before re-running on Qwen3).
+>
 > **Where this ran:** The final results come from a **real iPhone 15 Pro Max (iOS 26.6)**, not the Simulator.
 > The Simulator was tried first. Neither real stage can run there, so its results are not counted here
 > (explained under "How testing was done").
 >
 > **Stages that ran on the iPhone:** on-device speech recognition ✅ · app parser ✅ · app conversation loop
-> (`resolveQueryConversation` + `decodeConversationReply`) ✅ · app LLM (Qwen2.5-1.5B-Instruct-4bit via MLX) ✅.
+> (`resolveQueryConversation` + `decodeConversationReply`) ✅ · app LLM (`Qwen2.5-1.5B-Instruct-4bit` via MLX) ✅.
 > Not run: microphone capture and listening timers (11 clips), and speech playback.
 
 ## Totals (296 manifest entries)
@@ -23,8 +25,8 @@ Of the 224 passes, the parser decided 111 and the LLM decided 113.
 | | |
 |---|---|
 | Device | iPhone 15 Pro Max (iPhone16,2), iOS 26.6, over USB, Developer Mode |
-| Xcode | 27.2 (27B52), iOS 27.2 SDK, Debug build |
-| Simulator (tried first) | iPhone 18 Pro, iOS 27.2 |
+| Xcode | Xcode 26.2, iOS 26.2 SDK, Debug build |
+| Simulator (tried first) | iOS 26.2 Simulator |
 | Test | `See2HearTests/SpokenQueryClipTests.swift` (Swift Testing). It only runs when `TEST_RUNNER_S2H_SPOKEN_CLIPS=1` is set |
 | Clips | `test_tts/round2/clips`, a synchronized folder in **See2HearTests only**. The voice folders are copied whole, so the test bundle has `manifest.json` + 296 wavs |
 
@@ -40,7 +42,7 @@ Of the 224 passes, the parser decided 111 and the LLM decided 113.
 - The private `SpeechInterface.llmInstructions` prompt and `mlxCacheLimitBytes` (20 MB), copied **exactly** into the test. If the app prompt changes, the test must be updated by hand.
 
 **What was changed for the phone only:**
-- Signing was overridden on the `xcodebuild` command line (`DEVELOPMENT_TEAM=89P3CZZP56`, `PRODUCT_BUNDLE_IDENTIFIER=com.ashmitab.local.$(TARGET_NAME)`), because `org.example.See2Hear` belongs to another team. No project setting was changed.
+- Signing was overridden on the `xcodebuild` command line (`DEVELOPMENT_TEAM=<YOUR_TEAM_ID>`, `PRODUCT_BUNDLE_IDENTIFIER=com.example.local.$(TARGET_NAME)`), because `org.example.See2Hear` belongs to another team. No project setting was changed.
 
 **What was skipped:**
 - The 11 `needsMicrophone` clips.

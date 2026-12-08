@@ -166,8 +166,7 @@ venv.bak/
 # Rope project settings
 .ropeproject
 
-# mkdocs/Zensical documentation
-/site
+# mkdocs/Zensical documentation (note: /site is tracked for See2Hear's GitHub Pages site)
 
 # mypy
 .mypy_cache/

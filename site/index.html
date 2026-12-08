@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>See2Hear — On-Device iOS Airport Sign Wayfinding</title>
+  <meta name="description" content="Interactive companion page for See2Hear: on-device iOS airport sign wayfinding for blind and low-vision passengers at Waterloo International Airport (YKF)." />
+  <link rel="icon" type="image/svg+xml" href="assets/app-icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;0,6..72,700;1,6..72,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="top-bar">
+    <div class="top-bar-inner">
+      <a class="brand" href="#top">
+        <img src="assets/app-icon.svg" alt="" width="26" height="26" />
+        <span>See2Hear</span>
+      </a>
+      <nav class="top-nav" aria-label="Section navigation">
+        <a href="#how-it-works" class="hide-mobile">How It Works</a>
+        <a href="#architecture" class="hide-mobile">Architecture</a>
+        <button id="theme-toggle" class="theme-btn" type="button" aria-label="Toggle dark mode">Dark mode</button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content" class="article">
+    <section class="pub-header" id="top" aria-labelledby="page-title">
+      <img class="pub-icon" src="assets/app-icon.svg" alt="See2Hear app icon" width="88" height="88" />
+      <h1 id="page-title" class="pub-title">See2Hear</h1>
+      <p class="pub-subtitle">On-Device iOS Airport Sign Wayfinding for Blind and Low-Vision Passengers</p>
+      <div class="pill-row">
+        <a class="pill-btn" href="#how-it-works">How It Works</a>
+        <a class="pill-btn secondary" href="#architecture">Architecture</a>
+      </div>
+    </section>
+
+    <p>
+      See2Hear helps blind and low-vision passengers find signs for washrooms, restaurants, and gates 1–6 at Waterloo International Airport (YKF). It uses vibrations to guide aiming and reads the sign’s direction and approximate distance aloud. Sign detection and spoken guidance run on the iPhone, with support for VoiceOver Magic Tap.
+    </p>
+
+    <h2 id="how-it-works">How It Works</h2>
+    <ol>
+      <li><strong>Ask.</strong> Say where you want to go, such as “Find a restaurant.” See2Hear confirms your destination.</li>
+      <li><strong>Sweep &amp; Feel.</strong> Pan the iPhone across the signs. The vibrations get stronger as the matching sign moves toward the center.</li>
+      <li><strong>Center &amp; Read.</strong> A strong pulse cues you to hold steady while See2Hear reads the sign.</li>
+      <li><strong>Hear the Answer.</strong> The vibrations stop and See2Hear announces the direction and approximate distance.</li>
+    </ol>
+
+    <div class="l-page" id="walkthrough">
+      <iframe
+        class="iframe-3d"
+        src="figures/airport-journey-3d.html"
+        height="680"
+        title="Four-scene 3D walkthrough of See2Hear at Waterloo International Airport"
+        loading="lazy"
+      ></iframe>
+    </div>
+    <p class="fig-caption">
+      <strong>Interactive walkthrough.</strong> Select <strong>Pause</strong> to explore a step at your own pace.
+    </p>
+
+    <h2 id="architecture">Architecture</h2>
+    <p>
+      The microphone captures the destination and the camera scans for signs. Four parts of the app work together to turn those inputs into vibrations and spoken directions.
+    </p>
+    <div class="l-page">
+      <div class="figure-card">
+        <img src="assets/01_system_architecture.png" loading="lazy" alt="The microphone feeds Language and the camera feeds Orchestration. Language and Vision share information with Orchestration, which controls the haptic feedback." />
+      </div>
+    </div>
+    <ul>
+      <li><strong>Orchestration</strong> coordinates the search, the hold-steady cue, and spoken guidance.</li>
+      <li><strong>Vision</strong> finds and reads signs and estimates how far away they are.</li>
+      <li><strong>Language</strong> interprets spoken destinations and reads the guidance aloud.</li>
+      <li><strong>Haptics</strong> guides aiming and signals when to hold steady.</li>
+    </ul>
+
+    <h2>Acknowledgments &amp; License</h2>
+    <p>
+      Built by <strong>Ashmita, Gabriel, Gordon, and Hanhee</strong> with <strong>DeafAI Inc.</strong> at <strong>Region of Waterloo International Airport (YKF)</strong>.
+    </p>
+    <p>See2Hear’s source code is licensed under the MIT License.</p>
+  </main>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      const themeBtn = document.getElementById('theme-toggle');
+      const saved = localStorage.getItem('see2hear-theme');
+      if (saved === 'dark') {
+        root.setAttribute('data-theme', 'dark');
+        themeBtn.textContent = 'Light mode';
+      }
+      themeBtn.addEventListener('click', () => {
+        const dark = root.getAttribute('data-theme') === 'dark';
+        if (dark) {
+          root.removeAttribute('data-theme');
+          localStorage.setItem('see2hear-theme', 'light');
+          themeBtn.textContent = 'Dark mode';
+        } else {
+          root.setAttribute('data-theme', 'dark');
+          localStorage.setItem('see2hear-theme', 'dark');
+          themeBtn.textContent = 'Light mode';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

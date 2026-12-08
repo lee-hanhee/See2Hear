@@ -18,9 +18,9 @@ Each kind of follow-up question has its own label
 
 | Label | Expected reply | Expected behaviour |
 |---|---|---|
-| `ACCEPT_WASHROOM` | `ready`, `washroom` | Says "Confirmed. Let's look for the washroom." and starts searching |
-| `ACCEPT_RESTAURANT` | `ready`, `restaurant` | Says "Confirmed. Let's look for a restaurant." and starts searching |
-| `ACCEPT_GATE_n` | `ready`, `gate`, `gateID` n (1 to 6) | Says "Confirmed. Let's look for Gate n." and starts searching |
+| `ACCEPT_WASHROOM` | `ready`, `washroom` | Says "I'll help you go to the washroom." and starts searching |
+| `ACCEPT_RESTAURANT` | `ready`, `restaurant` | Says "I'll help you go to a restaurant." and starts searching |
+| `ACCEPT_GATE_n` | `ready`, `gate`, `gateID` n (1 to 6) | Says "I'll help you go to Gate n." and starts searching |
 | `ASK_GATE_NUMBER` | `clarify` | Asks which gate number |
 | `ASK_WHICH_ONE` | `clarify` | Asks the passenger to choose between the options they named |
 | `ASK_DESTINATION` | `clarify` | Asks what they want: washroom, restaurant, or gate |
