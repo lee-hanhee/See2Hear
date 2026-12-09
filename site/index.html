@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>See2Hear — On-Device iOS Airport Sign Wayfinding</title>
-  <meta name="description" content="Interactive companion page for See2Hear: on-device iOS airport sign wayfinding for blind and low-vision passengers at Waterloo International Airport (YKF)." />
+  <meta name="description" content="Interactive companion page for See2Hear: on-device iOS airport sign wayfinding for low-vision passengers at Waterloo International Airport (YKF)." />
   <link rel="icon" type="image/svg+xml" href="assets/app-icon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -23,6 +23,7 @@
       <nav class="top-nav" aria-label="Section navigation">
         <a href="#how-it-works" class="hide-mobile">How It Works</a>
         <a href="#architecture" class="hide-mobile">Architecture</a>
+        <a href="https://github.com/lee-hanhee/See2Hear" target="_blank" rel="noopener noreferrer">GitHub</a>
         <button id="theme-toggle" class="theme-btn" type="button" aria-label="Toggle dark mode">Dark mode</button>
       </nav>
     </div>
@@ -32,15 +33,16 @@
     <section class="pub-header" id="top" aria-labelledby="page-title">
       <img class="pub-icon" src="assets/app-icon.svg" alt="See2Hear app icon" width="88" height="88" />
       <h1 id="page-title" class="pub-title">See2Hear</h1>
-      <p class="pub-subtitle">On-Device iOS Airport Sign Wayfinding for Blind and Low-Vision Passengers</p>
+      <p class="pub-subtitle">On-Device iOS Airport Sign Wayfinding for Low-Vision Passengers</p>
       <div class="pill-row">
         <a class="pill-btn" href="#how-it-works">How It Works</a>
         <a class="pill-btn secondary" href="#architecture">Architecture</a>
+        <a class="pill-btn secondary" href="https://github.com/lee-hanhee/See2Hear" target="_blank" rel="noopener noreferrer">GitHub</a>
       </div>
     </section>
 
     <p>
-      See2Hear helps blind and low-vision passengers find signs for washrooms, restaurants, and gates 1–6 at Waterloo International Airport (YKF). It uses vibrations to guide aiming and reads the sign’s direction and approximate distance aloud. Sign detection and spoken guidance run on the iPhone, with support for VoiceOver Magic Tap.
+      See2Hear helps low-vision passengers find signs for washrooms, restaurants, and gates 1–6 at Waterloo International Airport (YKF). It uses vibrations to guide aiming and reads the sign’s direction and approximate distance aloud. Sign detection and spoken guidance run on the iPhone, with support for VoiceOver Magic Tap.
     </p>
 
     <h2 id="how-it-works">How It Works</h2>
@@ -70,7 +72,7 @@
     </p>
     <div class="l-page">
       <div class="figure-card">
-        <img src="assets/01_system_architecture.png" loading="lazy" alt="The microphone feeds Language and the camera feeds Orchestration. Language and Vision share information with Orchestration, which controls the haptic feedback." />
+        <img src="assets/01_system_architecture.png" loading="lazy" alt="The microphone feeds Language, which outputs speech to Speaker, and the camera feeds Orchestration. Language and Vision share information with Orchestration, which controls the haptic feedback." />
       </div>
     </div>
     <ul>

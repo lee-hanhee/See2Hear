@@ -5,7 +5,7 @@
 <h1 align="center">See2Hear</h1>
 
 <p align="center">
-  On-device iOS airport sign wayfinding for blind and low-vision passengers.
+  On-device iOS airport sign wayfinding for low-vision passengers.
 </p>
 
 <p align="center">
@@ -43,7 +43,7 @@ See2Hear is an iOS 17+ SwiftUI app (Swift 6, iPhone 13+) developed with **DeafAI
 Four Swift subsystems under [`See2Hear/`](See2Hear) communicate through shared types in [`See2Hear/Contracts/`](See2Hear/Contracts):
 
 <p align="center">
-  <img src="site/assets/01_system_architecture.png" alt="See2Hear system architecture: Microphone feeds Language, Camera feeds Orchestration, Language and Vision exchange bidirectionally with Orchestration, and Orchestration drives Haptic." />
+  <img src="site/assets/01_system_architecture.png" alt="See2Hear system architecture: Microphone feeds Language, Language outputs speech to Speaker, Camera feeds Orchestration, Language and Vision exchange bidirectionally with Orchestration, and Orchestration drives Haptic." />
 </p>
 
 - **Orchestration** — Coordinates the session lifecycle ([`docs/orchestration-state-transitions.svg`](docs/orchestration-state-transitions.svg)), camera frames, tracking, and feedback dispatch.
