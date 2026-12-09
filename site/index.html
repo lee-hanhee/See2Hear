@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>See2Hear — On-Device iOS Airport Sign Wayfinding</title>
-  <meta name="description" content="Interactive companion page for See2Hear: on-device iOS airport sign wayfinding for low-vision passengers at Waterloo International Airport (YKF)." />
+  <meta name="description" content="See2Hear: on-device iOS airport sign wayfinding for low-vision passengers in the boarding area of the Region of Waterloo International Airport (CYKF)." />
   <link rel="icon" type="image/svg+xml" href="assets/app-icon.svg?v=2" />
   <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png?v=2" />
   <link rel="icon" type="image/png" sizes="192x192" href="assets/favicon-192.png?v=2" />
@@ -27,6 +27,7 @@
       <nav class="top-nav" aria-label="Section navigation">
         <a href="#how-it-works" class="hide-mobile">How It Works</a>
         <a href="#architecture" class="hide-mobile">Architecture</a>
+        <a href="#final-report" class="hide-mobile">Final Report</a>
         <a href="https://github.com/lee-hanhee/See2Hear" target="_blank" rel="noopener noreferrer">GitHub</a>
         <button id="theme-toggle" class="theme-btn" type="button" aria-label="Toggle dark mode">Dark mode</button>
       </nav>
@@ -39,14 +40,15 @@
       <h1 id="page-title" class="pub-title">See2Hear</h1>
       <p class="pub-subtitle">On-Device iOS Airport Sign Wayfinding for Low-Vision Passengers</p>
       <div class="pill-row">
-        <a class="pill-btn" href="#how-it-works">How It Works</a>
+        <a class="pill-btn" href="assets/See2Hear_Final_Report.pdf" target="_blank" rel="noopener noreferrer">Final Report (PDF)</a>
+        <a class="pill-btn secondary" href="#how-it-works">How It Works</a>
         <a class="pill-btn secondary" href="#architecture">Architecture</a>
         <a class="pill-btn secondary" href="https://github.com/lee-hanhee/See2Hear" target="_blank" rel="noopener noreferrer">GitHub</a>
       </div>
     </section>
 
     <p>
-      See2Hear helps low-vision passengers find signs for washrooms, restaurants, and gates 1–6 at Waterloo International Airport (YKF). It uses vibrations to guide aiming and reads the sign’s direction and approximate distance aloud. Sign detection and spoken guidance run on the iPhone, with support for VoiceOver Magic Tap.
+      Human airport assistance often ends once a passenger reaches the departure gate. See2Hear helps low-vision passengers independently locate washroom, restaurant, and gate 1–6 signs in the boarding area of the Region of Waterloo International Airport (CYKF). Using only an iPhone’s camera, microphone, speaker, and haptic engine, it guides camera aiming with vibrations and reads the sign’s direction and distance band aloud—running fully offline after initial setup, with VoiceOver Magic Tap support and zero recurring costs.
     </p>
 
     <h2 id="how-it-works">How It Works</h2>
@@ -72,7 +74,7 @@
 
     <h2 id="architecture">Architecture</h2>
     <p>
-      The microphone captures the destination and the camera scans for signs. Four parts of the app work together to turn those inputs into vibrations and spoken directions.
+      Rather than relying on a single cloud multimodal model, See2Hear coordinates small, specialized on-device models across four Swift subsystems. The microphone captures spoken requests, the camera scans for overhead signs, and the app delivers aiming vibrations and spoken directions through the speaker.
     </p>
     <div class="l-page">
       <div class="figure-card">
@@ -80,15 +82,23 @@
       </div>
     </div>
     <ul>
-      <li><strong>Orchestration</strong> coordinates the search, the hold-steady cue, and spoken guidance.</li>
-      <li><strong>Vision</strong> finds and reads signs and estimates how far away they are.</li>
-      <li><strong>Language</strong> interprets spoken destinations and reads the guidance aloud.</li>
-      <li><strong>Haptics</strong> guides aiming and signals when to hold steady.</li>
+      <li><strong>Orchestration</strong> runs a four-state loop (Listening, Searching, Reading, Speaking) coordinating camera frames, tracking, and feedback.</li>
+      <li><strong>Vision</strong> combines compact Core ML models—YOLO11n detectors, MobileNetV3-Small readers, and a lightweight distance network—running at ~29 FPS on iPhone 17 Pro.</li>
+      <li><strong>Language</strong> uses on-device speech recognition, a fast rule-based parser with a 4-bit Qwen3-0.6B (MLX) fallback for ambiguous requests, and interruptible spoken guidance templates.</li>
+      <li><strong>Haptics</strong> ramps vibration intensity from 3% to 75% as the sign approaches center, then holds at 100% for two seconds while the sign is read.</li>
     </ul>
+
+    <h2 id="final-report">Final Report</h2>
+    <p>
+      Our 14-page final report explains the entire project in detail—including the boarding-area accessibility gap, our CYKF airport video dataset (1,200 annotated frames across 12 videos) and 296-clip spoken-query dataset, modular subsystem design, vision and language evaluation (95.4% sign detection, 82% query interpretation, &lt;1 s voice latency), comparison with Seeing AI, Be My Eyes, and Aira, current limitations, and next steps with CNIB.
+    </p>
+    <p>
+      <a class="pill-btn" href="assets/See2Hear_Final_Report.pdf" target="_blank" rel="noopener noreferrer">Read Final Report (PDF, 3.1 MB)</a>
+    </p>
 
     <h2>Acknowledgments &amp; License</h2>
     <p>
-      Built by <strong>Ashmita, Gabriel, Gordon, and Hanhee</strong> with <strong>DeafAI Inc.</strong> at <strong>Region of Waterloo International Airport (YKF)</strong>.
+      Built by <strong>Ashmita Bhattacharyya, Gabriel Wu, Gordon Tan, and Hanhee Lee</strong> (Division of Engineering Science, University of Toronto) with <strong>DeafAI Inc.</strong> in coordination with the <strong>Region of Waterloo International Airport (CYKF)</strong>.
     </p>
     <p>See2Hear’s source code is licensed under the MIT License.</p>
   </main>
