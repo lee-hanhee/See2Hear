@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/app-icon.svg" width="96" alt="See2Hear app icon" />
+  <img src="site/assets/app-icon.svg" width="96" alt="See2Hear app icon" />
 </p>
 
 <h1 align="center">See2Hear</h1>
@@ -26,8 +26,8 @@ See2Hear is an iOS 17+ SwiftUI app (Swift 6, iPhone 13+) developed with **DeafAI
 
 <p align="center">
   <picture>
-    <source media="(prefers-reduced-motion: reduce)" srcset="Report/png/02_user_interaction_4step.png" />
-    <img src="Report/gif/system_pipeline.gif" alt="Four-step See2Hear walkthrough: (1) Ask — passenger speaks 'Find a restaurant' and the assistant confirms Restaurant; (2) Sweep &amp; Feel — sweeping spots the sign and ramps guiding haptics toward center; (3) Center &amp; Read — a high haptic pulse cues holding steady while See2Hear reads the sign; (4) Hear Answer — haptics stop and speech announces 'Restaurant sign is less than 5 meters away. Follow the arrow to the left.'" />
+    <source media="(prefers-reduced-motion: reduce)" srcset="site/assets/02_user_interaction_4step.png" />
+    <img src="site/assets/system_pipeline.gif" alt="Four-step See2Hear walkthrough: (1) Ask — passenger speaks 'Find a restaurant' and the assistant confirms Restaurant; (2) Sweep &amp; Feel — sweeping spots the sign and ramps guiding haptics toward center; (3) Center &amp; Read — a high haptic pulse cues holding steady while See2Hear reads the sign; (4) Hear Answer — haptics stop and speech announces 'Restaurant sign is less than 5 meters away. Follow the arrow to the left.'" />
   </picture>
 </p>
 
@@ -43,7 +43,7 @@ See2Hear is an iOS 17+ SwiftUI app (Swift 6, iPhone 13+) developed with **DeafAI
 Four Swift subsystems under [`See2Hear/`](See2Hear) communicate through shared types in [`See2Hear/Contracts/`](See2Hear/Contracts):
 
 <p align="center">
-  <img src="Report/png/01_system_architecture.png" alt="See2Hear system architecture: Microphone feeds Language, Camera feeds Orchestration, Language and Vision exchange bidirectionally with Orchestration, and Orchestration drives Haptic." />
+  <img src="site/assets/01_system_architecture.png" alt="See2Hear system architecture: Microphone feeds Language, Camera feeds Orchestration, Language and Vision exchange bidirectionally with Orchestration, and Orchestration drives Haptic." />
 </p>
 
 - **Orchestration** — Coordinates the session lifecycle ([`docs/orchestration-state-transitions.svg`](docs/orchestration-state-transitions.svg)), camera frames, tracking, and feedback dispatch.

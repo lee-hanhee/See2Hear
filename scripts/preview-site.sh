@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Stage site/ plus shared assets from docs/ and Report/ and serve locally.
+# Stage site/ and serve locally.
 # Usage:
 #   ./scripts/preview-site.sh              # Stage into temp dir and serve on http://127.0.0.1:8000
 #   ./scripts/preview-site.sh --port 8080  # Serve on custom port
@@ -30,17 +30,8 @@ done
 stage_site() {
   local dest="$1"
   rm -rf "$dest"
-  mkdir -p "$dest/assets"
+  mkdir -p "$dest"
   cp -R "$REPO_ROOT/site/." "$dest/"
-  cp "$REPO_ROOT/docs/app-icon.svg" "$dest/assets/"
-  cp "$REPO_ROOT/docs/orchestration-state-transitions.svg" "$dest/assets/"
-  local asset
-  for asset in "$REPO_ROOT/Report/png/"*.png "$REPO_ROOT/Report/gif/"*.gif; do
-    case "${asset##*/}" in
-      live_demo.gif|live_demo_poster.png) continue ;;
-    esac
-    cp "$asset" "$dest/assets/"
-  done
 }
 
 if [[ -n "$BUILD_ONLY" ]]; then

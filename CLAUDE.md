@@ -2,7 +2,7 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-See2Hear is an iOS 17+ SwiftUI app (Swift 6, iPhone 13+) that helps a blind or low-vision airport passenger find a sign. The passenger speaks a request (washroom, restaurant, or gate 1–6). The app then guides them to point the camera with haptics, reads the sign on-device, and speaks the result. The repo also holds the Python training and evaluation pipeline for the vision models (`vision_experiments/`) and presentation assets (`Presentation/`).
+See2Hear is an iOS 17+ SwiftUI app (Swift 6, iPhone 13+) that helps a blind or low-vision airport passenger find a sign. The passenger speaks a request (washroom, restaurant, or gate 1–6). The app then guides them to point the camera with haptics, reads the sign on-device, and speaks the result. The repo also holds the Python training and evaluation pipeline for the vision models (`vision_experiments/`) and the images used by the README and project site (`site/assets/`).
 
 `AGENTS.md` contains the team's agent rules. They apply here too: make minimal changes, trust `Contracts/` and validate only at external boundaries (audio, transcripts, LLM replies, camera frames), use exhaustive `switch` on project enums, never silence lint with misleading defaults, and write outcome-focused Swift Testing tests. Run lint and the relevant tests before finishing, and report any checks that could not run.
 
